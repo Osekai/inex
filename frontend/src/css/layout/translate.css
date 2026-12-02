@@ -1,0 +1,34 @@
+.translate-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2147483000;
+
+    .translate-box {
+        position: fixed;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    .translate-box-hover {
+        outline: 2px solid var(--col-sat-3);
+        outline-offset: 2px;
+        background: color-mix(in srgb, var(--col-sat-1) 20%, transparent);
+    }
+
+    .translate-box-located {
+        outline: 2px solid var(--col-sat-1);
+        outline-offset: 3px;
+        background: color-mix(in srgb, var(--col-sat-1) 30%, transparent);
+        animation: translate-located 1.2s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes translate-located {
+    0% {
+        outline-offset: 3px;
+    }
+    100% {
+        outline-offset: 6px;
+    }
+}

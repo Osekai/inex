@@ -1,0 +1,130 @@
+.translate-page {
+    --translate-split: 50%;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--col-vd);
+    z-index: 10;
+
+    &.dragging {
+        cursor: col-resize;
+        user-select: none;
+
+        iframe {
+            pointer-events: none;
+        }
+    }
+}
+
+.translate-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--col-d1);
+
+    .translate-bar-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-right: 6px;
+
+        .logo {
+            height: 26px;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+    }
+
+    searchable-dropdown {
+        min-width: 220px;
+    }
+
+    .icon-button.active {
+        background: var(--col-sat-1);
+        color: var(--col-text-l1);
+    }
+
+    .translate-path {
+        flex: 1;
+        max-width: 420px;
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+    .translate-status {
+        flex: 1;
+        margin: 0;
+        text-align: right;
+        color: var(--col-text-l2);
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.translate-frames {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: var(--translate-split) 10px 1fr;
+    padding: 0 10px 10px 10px;
+
+    iframe {
+        border: none;
+        border-radius: var(--border-radius);
+        background: var(--col-base);
+    }
+
+    .translate-weblate {
+        width: 100%;
+        height: 100%;
+    }
+
+    .translate-divider {
+        cursor: col-resize;
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 3px;
+            top: 50%;
+            width: 4px;
+            height: 48px;
+            margin-top: -24px;
+            border-radius: 4px;
+            background: var(--col-l5);
+        }
+
+        &:hover::after {
+            background: var(--col-sat-1);
+        }
+    }
+
+    .translate-inex {
+        position: relative;
+        overflow: hidden;
+        min-width: 0;
+
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-origin: top left;
+        }
+
+        &.mobile iframe {
+            left: 50%;
+            translate: -50% 0;
+        }
+    }
+}

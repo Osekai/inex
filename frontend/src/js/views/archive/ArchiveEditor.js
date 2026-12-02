@@ -72,30 +72,6 @@ export class ArchiveEditor {
         });
     }
 
-    // searchable-dropdown wrapper, .value works like a select's
-    static Dropdown(options, value, searchable = false, onChange = null) {
-        let dropdown = document.createElement("searchable-dropdown");
-        dropdown.searchable = searchable;
-
-        let index = 0;
-        for (let i = 0; i < options.length; i++) {
-            if (options[i].value == value) index = i;
-        }
-        dropdown.value = options[index]?.value ?? "";
-
-        dropdown.create(options, "name", index, null, (item) => {
-            // create() fires this for the default too, same check as the banner enum input
-            if (item.value == dropdown.value) return;
-            dropdown.value = item.value;
-            if (onChange != null) onChange(item.value);
-        });
-        // create always shows the first item, show the real selection
-        dropdown.querySelector(".dropdown").innerText = options[index]?.name ?? "";
-
-        if (D2._currentParent) D2._currentParent.appendChild(dropdown);
-        return dropdown;
-    }
-
     static DragArea(multiple, build = null) {
         let area = D2.Custom("image-drag-area", "");
         area.setAttribute("preview", "false");
@@ -273,7 +249,7 @@ export class ArchiveEditor {
                         inputs.Meta_Name = D2.Input("", "text", full.Meta_Name ?? "");
                     });
                     this.Field("Group", () => {
-                        inputs.Group_ID = this.Dropdown(groups, full.Group_ID);
+                        inputs.Group_ID = D2.Dropdown(groups, full.Group_ID);
                     });
                 });
                 D2.Div("archive-editor-row", () => {
@@ -424,7 +400,7 @@ export class ArchiveEditor {
                             });
                         });
 
-                        this.Dropdown(screens, screenshot.Game_Screen, true, async (value) => {
+                        D2.Dropdown(screens, screenshot.Game_Screen, true, async (value) => {
                             let resp = await DoRequest("POST", `/api/archive/screenshots/${screenshot.ID}/edit`, {"game_screen": value});
                             await this.Changed(resp);
                         });

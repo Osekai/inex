@@ -17,9 +17,19 @@ import {DoRequest} from "./js/utils/requests";
 import {Clubs2} from "./js/utils/Clubs2";
 import {io} from "socket.io-client";
 import {LoaderOverlay} from "./js/ui/loader-overlay";
+import {InitTranslateOverlay} from "./js/layout/translate";
 
 window.loader = createLazyLoadInstance();
 InitDragScroll();
+
+// the inex side of /translate
+if (window.be.lang && window.be.lang.translate) {
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", InitTranslateOverlay);
+    } else {
+        InitTranslateOverlay();
+    }
+}
 
 export * from './js/external.js';
 export * from './js/utils/usersettings.js';

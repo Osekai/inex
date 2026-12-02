@@ -63,6 +63,12 @@ define("SCRIPTS_API_URL", env('SCRIPTS_API_URL'));
 define("SCRIPTS26_ADDRESS", env('SCRIPTS26_ADDRESS'));
 define("SCRIPTS26_PASSWORD", env('SCRIPTS26_PASSWORD'));
 
+// weblate, for the /translate page
+define("WEBLATE_URL", env('WEBLATE_URL', "https://weblate.untone.uk"));
+define("WEBLATE_PROJECT", env('WEBLATE_PROJECT', "osekai-inex"));
+define("WEBLATE_COMPONENT", env('WEBLATE_COMPONENT', "web"));
+define("WEBLATE_TOKEN", env('WEBLATE_TOKEN'));
+
 define("FEATURE_FLAGS", [
     "profiles" => env('FEATUREFLAG_PROFILES', false),
     "snapshots" => env('FEATUREFLAG_SNAPSHOTS', false),

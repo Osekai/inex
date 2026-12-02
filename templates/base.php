@@ -35,6 +35,7 @@ if (Site::$base_loaded == false) {
             "messages" => (object)\Localization\Translations::Messages(),
             "languages" => \Localization\Languages::All(),
             "debug" => \Localization\Translations::Locale() === \Localization\Languages::$debugCode,
+            "translate" => \Localization\Translations::TranslateMode(),
         ]) ?>;
     </script>
 

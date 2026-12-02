@@ -17,5 +17,7 @@ class UpdateTranslations extends Task
         foreach (Translations::Compile() as $locale => $count) {
             $this->Log("$locale: $count messages");
         }
+
+        $this->Log("synced " . Translations::SyncUnits() . " weblate units");
     }
 }

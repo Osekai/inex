@@ -91,7 +91,7 @@ use Database\Session; ?>
                 }
                 ?>
 
-                <a class="navbar-right-button navbar-language-button" tooltip="<?= tr("language") ?>"
+                <a class="navbar-right-button navbar-language-button hidden" tooltip="<?= tr("language") ?>"
                    dropdown-button="language-dropdown">
                     <img src="<?= \Localization\Languages::$flagPath . \Localization\Languages::Get(\Localization\Translations::Locale())['Flag'] ?>.svg" alt="">
                 </a>

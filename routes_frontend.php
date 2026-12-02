@@ -146,6 +146,9 @@ $router->get('/legal/licences', function () {
 });
 
 
+$router->get('/translate', function () {
+    DrawViewWithTemplate("translate", "none");
+});
 $router->get('/guidelines', function () {
     DrawViewWithTemplate("communityguidelines", "page");
 });

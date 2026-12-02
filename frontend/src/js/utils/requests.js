@@ -28,7 +28,12 @@ export class RequestError extends Error {
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
 function cacheKey(method, url, data) {
-    return `${method}:${url}:${data != null ? JSON.stringify(data) : ""}`;
+    let key = `${method}:${url}:${data != null ? JSON.stringify(data) : ""}`;
+    // translate mode responses have markers in them, keep them apart
+    if (window.be.lang && window.be.lang.translate) {
+        key = "translate:" + key;
+    }
+    return key;
 }
 
 function getLoaderEl() {
@@ -188,6 +193,11 @@ async function doRequest(method, url, body = null, {
 
     if (body && !isFormData) {
         requestHeaders.set("Content-Type", "application/json");
+    }
+
+    // so php keeps translate mode on for requests from the /translate iframe
+    if (window.be.lang && window.be.lang.translate) {
+        requestHeaders.set("X-Translate-Mode", "1");
     }
 
     const requestBody = body

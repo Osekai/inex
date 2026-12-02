@@ -111,6 +111,27 @@ if (window.be.lang && window.be.lang.debug) {
     i18n.t = debugTranslate;
 }
 
+// translate mode markers: \uE002id\uE003text\uE004, the overlay finds and strips them
+// same as Translations::Mark in php
+export function markMessage(id, text) {
+    return "\uE002" + id + "\uE003" + text + "\uE004";
+}
+
+// translate mode (the inex side of /translate), every message gets wrapped in markers with its id
+if (window.be.lang && window.be.lang.translate) {
+    const translate = i18n._.bind(i18n);
+    const markedTranslate = (id, values, options) => {
+        let messageId = id;
+        if (typeof id === "object") {
+            messageId = id.id;
+        }
+
+        return markMessage(messageId, translate(id, values, options));
+    };
+    i18n._ = markedTranslate;
+    i18n.t = markedTranslate;
+}
+
 // for plain english strings from shared code that can't use the macros, marked with /*i18n*/ where they're written
 export function translateMessage(message, values = {}) {
     // lingui-extract-ignore

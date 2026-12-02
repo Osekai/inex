@@ -3,12 +3,15 @@
 
 namespace Localization;
 
+use Database\Connection;
 use MessageFormatter;
 
 class Translations
 {
     public static string $sourceLocale = "en"; 
     public static string $cookieName = "lang";
+    // set by the /translate page, holds the locale being translated
+    public static string $translateCookieName = "translate";
 
     // po files from weblate (the lang repo)
     public static string $poDir = ROOT . "/public/lang";
@@ -19,6 +22,7 @@ class Translations
 
     private static ?string $locale = null;
     private static ?array $messages = null;
+    private static ?bool $translateMode = null;
 
     // the languages we support, from the hardcoded list
     public static function Locales(): array
@@ -43,10 +47,38 @@ class Translations
         setcookie(self::$cookieName, $locale, time() + 31536000, "/");
     }
 
+    // translate mode is the inex side of /translate: every message gets wrapped in markers with its id for the overlay.
+    // the cookie is shared with normal tabs, so it only counts for pages loaded in an iframe and requests made from them
+    public static function TranslateMode(): bool
+    {
+        if (self::$translateMode !== null) return self::$translateMode;
+
+        self::$translateMode = false;
+
+        $locale = $_COOKIE[self::$translateCookieName] ?? null;
+        if ($locale === null) return false;
+        if ($locale === self::$sourceLocale) return false;
+        if ($locale === Languages::$debugCode) return false;
+        if (!in_array($locale, self::Locales(), true)) return false;
+
+        $inFrame = ($_SERVER["HTTP_SEC_FETCH_DEST"] ?? "") === "iframe";
+        // requests.js sends this from inside translate mode
+        $fromFrame = ($_SERVER["HTTP_X_TRANSLATE_MODE"] ?? "") === "1";
+
+        if ($inFrame || $fromFrame) {
+            self::$translateMode = true;
+        }
+        return self::$translateMode;
+    }
+
     // cookie first, then the browser's languages, then english
     private static function PickLocale(): string
     {
         $available = self::Locales();
+
+        if (self::TranslateMode()) {
+            return $_COOKIE[self::$translateCookieName];
+        }
 
         $cookie = $_COOKIE[self::$cookieName] ?? null;
         if ($cookie !== null && in_array($cookie, $available, true)) {
@@ -91,6 +123,23 @@ class Translations
 
     // translated plain text, not escaped
     public static function Text(string $message, ?array $values = null, ?string $context = null): string
+    {
+        $text = self::TranslateText($message, $values, $context);
+
+        if (self::TranslateMode()) {
+            return self::Mark(self::Id($message, $context), $text);
+        }
+        return $text;
+    }
+
+    // translate mode markers: \u{E002}id\u{E003}text\u{E004}, private use characters so they survive escaping
+    // same as markMessage in i18n.js
+    public static function Mark(string $id, string $text): string
+    {
+        return "\u{E002}" . $id . "\u{E003}" . $text . "\u{E004}";
+    }
+
+    private static function TranslateText(string $message, ?array $values, ?string $context): string
     {
         $messages = self::Messages();
         $id = self::Id($message, $context);
@@ -294,6 +343,65 @@ class Translations
             $counts[$locale] = count($messages);
         }
         return $counts;
+    }
+
+    // weblate's source units into Translations_Units, so /translate can go between lingui ids and weblate checksums
+    // checksums are the same in every language, so english covers all of them
+    public static function SyncUnits(): int
+    {
+        if (WEBLATE_TOKEN == null) {
+            throw new \Exception("WEBLATE_TOKEN isn't set");
+        }
+
+        $url = WEBLATE_URL . "/api/translations/" . WEBLATE_PROJECT . "/" . WEBLATE_COMPONENT . "/" . self::$sourceLocale . "/units/?page_size=1000";
+        $ids = [];
+
+        while ($url !== null) {
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                "Authorization: Token " . WEBLATE_TOKEN,
+                "Accept: application/json",
+            ]);
+            $response = curl_exec($ch);
+            $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+
+            if ($response === false || $status !== 200) {
+                throw new \Exception("weblate units request failed ($status): " . curl_error($ch));
+            }
+
+            $data = json_decode($response, true);
+
+            foreach ($data["results"] as $unit) {
+                // id_hash doesn't survive json as a number, the checksum in web_url is the same thing as hex
+                parse_str(parse_url($unit["web_url"], PHP_URL_QUERY) ?? "", $query);
+                if (!isset($query["checksum"])) continue;
+
+                $source = $unit["source"][0];
+                $context = $unit["context"] ?? "";
+                $id = self::Id($source, $context);
+
+                Connection::execOperation(
+                    "INSERT INTO `Translations_Units` (`Message_ID`, `Checksum`, `Source`, `Context`) VALUES (?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE `Checksum` = VALUES(`Checksum`), `Source` = VALUES(`Source`), `Context` = VALUES(`Context`)",
+                    "ssss", [$id, $query["checksum"], $source, $context]);
+
+                $ids[] = $id;
+            }
+
+            $url = $data["next"];
+        }
+
+        // strings that were removed from the source
+        if (count($ids) > 0) {
+            $placeholders = implode(", ", array_fill(0, count($ids), "?"));
+            Connection::execOperation(
+                "DELETE FROM `Translations_Units` WHERE `Message_ID` NOT IN ($placeholders)",
+                str_repeat("s", count($ids)), $ids);
+        }
+
+        return count($ids);
     }
 
     // translated, non fuzzy entries keyed by lingui id

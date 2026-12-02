@@ -312,6 +312,30 @@ export class D2 {
         return button;
     }
 
+    // searchable-dropdown wrapper, .value works like a select's. options are [{name, value}]
+    static Dropdown(options, value, searchable = false, onChange = null) {
+        let dropdown = document.createElement("searchable-dropdown");
+        dropdown.searchable = searchable;
+
+        let index = 0;
+        for (let i = 0; i < options.length; i++) {
+            if (options[i].value == value) index = i;
+        }
+        dropdown.value = options[index]?.value ?? "";
+
+        dropdown.create(options, "name", index, null, (item) => {
+            // create() fires this for the default too, same check as the banner enum input
+            if (item.value == dropdown.value) return;
+            dropdown.value = item.value;
+            if (onChange != null) onChange(item.value);
+        });
+        // create always shows the first item, show the real selection
+        dropdown.querySelector(".dropdown").innerText = options[index]?.name ?? "";
+
+        if (D2._currentParent) D2._currentParent.appendChild(dropdown);
+        return dropdown;
+    }
+
     static Copied() {
         const {x, y} = getMousePosition();
 
