@@ -61,7 +61,8 @@ export class ArchiveHome {
         let subtitle = document.getElementById("home_subtitle");
         subtitle.innerHTML = "";
         const oldestYear = oldest ?? 2007;
-        subtitle.appendChild(D2.TaggedText("span", plural(versions.length, {one: `archiving <0>#</0> osu! version from ${oldestYear} to now`, other: `archiving <0>#</0> osu! versions from ${oldestYear} to now`}), ["strong"]));
+        const versionCount = versions.length;
+        subtitle.appendChild(D2.TaggedText("span", plural(versionCount, {one: `archiving <0>#</0> osu! version from ${oldestYear} to now`, other: `archiving <0>#</0> osu! versions from ${oldestYear} to now`}), ["strong"]));
 
         let stats = [
             [versions.length.toLocaleString(), t`versions archived`],

@@ -51,7 +51,8 @@ function showBadge(badge, el = null, updateSection = true) {
 
 
     let badgeUsers = document.getElementById("badge-users");
-    D2.FillTagged(document.getElementById("badge-users-text"), plural(badge.Users.length, {one: "<0>#</0> user", other: "<0>#</0> users"}), [badgeUsers]);
+    let userCount = badge.Users.length;
+    D2.FillTagged(document.getElementById("badge-users-text"), plural(userCount, {one: "<0>#</0> user", other: "<0>#</0> users"}), [badgeUsers]);
     const firstAwarded = UTCify(badge.First_Date_Awarded);
     document.getElementById("badge-achieved").innerText = D2.TimeRelative(firstAwarded);
     document.getElementById("badge-achieved").setAttribute("tooltip", D2.TimeFull(firstAwarded, {time: "seconds"}));

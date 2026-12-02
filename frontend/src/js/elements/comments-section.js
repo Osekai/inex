@@ -309,7 +309,8 @@ class CommentsSection extends HTMLElement {
 
         if (toplevel && comment.Replies > 0) {
             var viewReplies = Div("button", "view-replies");
-            viewReplies.innerText = plural(comment.Replies, {one: "# Reply", other: "# Replies"});
+            var replyCount = comment.Replies;
+            viewReplies.innerText = plural(replyCount, {one: "# Reply", other: "# Replies"});
             viewReplies.prepend(LucideIcon("chevron-down"));
             toolbar.appendChild(viewReplies);
             viewReplies.classList.add("right");

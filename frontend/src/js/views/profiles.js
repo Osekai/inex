@@ -341,7 +341,8 @@ class Profiles {
                 }
                 D2.Div("footerarea", () => {
                     let percentage = stats.Quick.Percentage;
-                    D2.TaggedText("p", plural(stats.TotalAchieved, {one: `<0># medal</0> (${percentage}%)`, other: `<0># medals</0> (${percentage}%)`}), ["strong"]);
+                    let medalCount = stats.TotalAchieved;
+                    D2.TaggedText("p", plural(medalCount, {one: `<0># medal</0> (${percentage}%)`, other: `<0># medals</0> (${percentage}%)`}), ["strong"]);
                     // TODO: progress bar
                     let currentMedals = profile.User.user_achievements.length;
                     let nextClub = stats.Quick.Club.Next();
@@ -419,7 +420,8 @@ class Profiles {
                 let right = el.parentElement;
                 let badge = right.querySelector("[pr-el=medals-club-next-badge]");
                 let name = right.querySelector("[pr-el=medals-club-next-name]");
-                D2.FillTagged(right, plural(nextMedals - currentMedals, {one: "<0>#</0> medal until <1/> <2/>", other: "<0>#</0> medals until <1/> <2/>"}), [el, badge, name]);
+                let medalsToGo = nextMedals - currentMedals;
+                D2.FillTagged(right, plural(medalsToGo, {one: "<0>#</0> medal until <1/> <2/>", other: "<0>#</0> medals until <1/> <2/>"}), [el, badge, name]);
             } else {
                 el.innerText = "";
             }
@@ -432,7 +434,8 @@ class Profiles {
             let achieved = formatNumber(stats.TotalAchieved);
             let achievedEl = el.querySelector("[pr-el=medals-total-achieved]");
             let releasedEl = el.querySelector("[pr-el=medals-total-released]");
-            D2.FillTagged(el, plural(stats.TotalReleased, {one: `<0>${achieved}</0>/<1>#</1> medal achieved`, other: `<0>${achieved}</0>/<1>#</1> medals achieved`}), [achievedEl, releasedEl]);
+            let releasedCount = stats.TotalReleased;
+            D2.FillTagged(el, plural(releasedCount, {one: `<0>${achieved}</0>/<1>#</1> medal achieved`, other: `<0>${achieved}</0>/<1>#</1> medals achieved`}), [achievedEl, releasedEl]);
         });
 
 
@@ -470,7 +473,8 @@ class Profiles {
                     D2.Text("h3", medal.Name);
                     let percentage = Math.round(medal.Frequency * 100 * 10000) / 10000;
                     D2.TaggedText("p", t`<0>${percentage}%</0> of users`, ["strong"]);
-                    D2.Text("small", plural(Number(medal.Count_Achieved_By), {one: "# user", other: "# users"}));
+                    let userCount = Number(medal.Count_Achieved_By);
+                    D2.Text("small", plural(userCount, {one: "# user", other: "# users"}));
                 });
                 if (medal.Obtained_Date) {
                     let obtainedDate = D2.TimeFull(UTCify(medal.Obtained_Date));
@@ -607,7 +611,8 @@ class Profiles {
                     D2.Div("medal-favourite-text", () => {
                         D2.Text("h1", medal.Name);
                         let percentage = Math.round(medal.Frequency * 100 * 10000) / 10000;
-                        D2.TaggedText("h4", plural(Number(medal.Count_Achieved_By), {one: `<0>${percentage}%</0> of users · # user`, other: `<0>${percentage}%</0> of users · # users`}), ["strong"]);
+                        let userCount = Number(medal.Count_Achieved_By);
+                        D2.TaggedText("h4", plural(userCount, {one: `<0>${percentage}%</0> of users · # user`, other: `<0>${percentage}%</0> of users · # users`}), ["strong"]);
                         if (medal.Obtained_Date) {
                             let obtainedDate = D2.TimeFull(UTCify(medal.Obtained_Date));
                             D2.Text("h4", t`Achieved ${obtainedDate}`);

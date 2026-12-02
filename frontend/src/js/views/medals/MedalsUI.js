@@ -320,7 +320,8 @@ export class MedalsUI {
             MedalsUI.extra_AdoptionGraph.renderTooltip = d => {
                 const earnedCount = d.earned;
                 const tooltip = document.createDocumentFragment();
-                tooltip.append(Text("small", d.date), Text("h1", plural(d.value, {one: `# user (+${earnedCount})`, other: `# users (+${earnedCount})`})));
+                const userCount = d.value;
+                tooltip.append(Text("small", d.date), Text("h1", plural(userCount, {one: `# user (+${earnedCount})`, other: `# users (+${earnedCount})`})));
                 return tooltip;
             };
             MedalsUI.extra_AdoptionGraph.H = 150;
@@ -330,11 +331,12 @@ export class MedalsUI {
         }
 
         let adoptionUsers = document.getElementById("medal_adoption_users");
-        D2.FillTagged(document.getElementById("medal_adoption_text"), plural(Number(medal.Count_Achieved_By), {one: "<0>#</0> user", other: "<0>#</0> users"}), [adoptionUsers]);
+        let userCount = Number(medal.Count_Achieved_By);
+        D2.FillTagged(document.getElementById("medal_adoption_text"), plural(userCount, {one: "<0>#</0> user", other: "<0>#</0> users"}), [adoptionUsers]);
 
         let realTotal = document.getElementById("medal_users_real_total");
         let osuTotal = document.getElementById("medal_users_osu_total");
-        D2.FillTagged(document.getElementById("medal_users_text"), plural(Number(medal.Count_Achieved_By), {one: `This list contains <0>${maxAdoption}</0> out of <1>#</1> user who has this medal.`, other: `This list contains <0>${maxAdoption}</0> out of <1>#</1> users who have this medal.`}), [realTotal, osuTotal]);
+        D2.FillTagged(document.getElementById("medal_users_text"), plural(userCount, {one: `This list contains <0>${maxAdoption}</0> out of <1>#</1> user who has this medal.`, other: `This list contains <0>${maxAdoption}</0> out of <1>#</1> users who have this medal.`}), [realTotal, osuTotal]);
 
         let page = 1;
         let list = document.getElementById("medal_users_list");

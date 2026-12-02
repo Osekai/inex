@@ -241,7 +241,8 @@ export default class MedalsUnachieved {
                         }
                     } else {
                         D2.Text("h3", this.percent(medal) + "%");
-                        D2.Text("p", plural(Number(medal.Count_Achieved_By), {one: "# user", other: "# users"}));
+                        let userCount = Number(medal.Count_Achieved_By);
+                        D2.Text("p", plural(userCount, {one: "# user", other: "# users"}));
                     }
                 });
             });

@@ -128,7 +128,8 @@ async function loadLeaderboard() {
     for (let user of response.content) {
         let value = formatNumber(user.Value) + "pp";
         if (type == "medals") {
-            value = plural(Number(user.Value), {one: "# medal", other: "# medals"});
+            let medalCount = Number(user.Value);
+            value = plural(medalCount, {one: "# medal", other: "# medals"});
         }
         list.appendChild(userRow(user.ID, user.Name, value, user.Rank));
     }
