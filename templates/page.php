@@ -91,6 +91,16 @@ use Database\Session; ?>
                 }
                 ?>
 
+                <a class="navbar-right-button navbar-language-button" tooltip="<?= tr("language") ?>"
+                   dropdown-button="language-dropdown">
+                    <img src="<?= \Localization\Languages::$flagPath . \Localization\Languages::Get(\Localization\Translations::Locale())['Flag'] ?>.svg" alt="">
+                </a>
+                <div dropdown-mode="legacy" dropdown="language-dropdown"
+                     class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden navbar-language-dropdown">
+                    <h1><?= tr("Language") ?></h1>
+                    <div id="language-picker" class="language-picker"></div>
+                </div>
+
                 <?php
                 if (Session::LoggedIn()) {
                     ?>
@@ -103,11 +113,9 @@ use Database\Session; ?>
                        class="navbar-right-button"><i data-lucide="bug"></i></a>
                     <div dropdown-mode="legacy" dropdown="bugs"
                          class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden">
-                        <h1 langkey="navbar/bugs.h1">Help us make Osekai better</h1>
-                        <div id="bug-reporter-bug" langkey="navbar/bugs.bug" class="button">Report a bug</div>
-                        <div id="bug-reporter-feedback" langkey="navbar/bugs.feedback" class="button">Feature request /
-                            Other feedback
-                        </div>
+                        <h1><?= tr("Help us make Osekai better") ?></h1>
+                        <div id="bug-reporter-bug" class="button"><?= tr("Report a bug") ?></div>
+                        <div id="bug-reporter-feedback" class="button"><?= tr("Feature request / Other feedback") ?></div>
                     </div>
                     <a class="navbar-right-button" tooltip="settings" dropdown-button="settings-dropdown">
                         <i data-lucide="cog"></i>
@@ -147,7 +155,7 @@ use Database\Session; ?>
 
                 <div dropdown-mode="legacy" dropdown="settings-dropdown-old"
                      class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden">
-                    <h1 langkey="navbar/settings.h1">Settings</h1>
+                    <h1><?= tr("Settings") ?></h1>
                     <label setting-item="global.profileLinks" class="navbar-pfp-dropdown-item">
                         <p>Where to go when clicking on a profile?</p>
                         <fieldset>

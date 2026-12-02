@@ -1,0 +1,51 @@
+name: Extract Translations
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # needs a token with write access to the lang repo
+      - name: Checkout lang repo
+        uses: actions/checkout@v4
+        with:
+          repository: Osekai/inex-lang
+          path: public/lang
+          token: ${{ secrets.LANG_REPO_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Extract strings
+        working-directory: frontend
+        run: npx lingui extract-template
+
+      # skip the commit when only the creation date changed
+      - name: Push template to lang repo
+        working-directory: public/lang
+        run: |
+          if git cat-file -e HEAD:messages.pot 2>/dev/null; then
+            if diff <(git show HEAD:messages.pot | grep -v POT-Creation-Date) <(grep -v POT-Creation-Date messages.pot) > /dev/null; then
+              echo "no string changes"
+              exit 0
+            fi
+          fi
+          git add messages.pot
+          git config user.name "osekai-bot"
+          git config user.email "bot@osekai.net"
+          git commit -m "update source strings from ${GITHUB_SHA::7}"
+          git push

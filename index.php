@@ -65,6 +65,7 @@ $s->finish();
 
 $s = new \Debug\Timings("general");
 include("php/General.php");
+include("php/Localization/functions.php");
 $s->finish();
 
 // ported from anthera: index.php (cli task runner)
@@ -135,11 +136,6 @@ ob_end_clean();
 if (Site::$am_frontend && DEV) {
     $frontendCompiled = file_exists("frontend/dist/index.css");
     if(!$frontendCompiled) \DX\Setup::PrintError("Frontend not compiled!", "Go to the <code>frontend</code> directory and run <code>npm install</code> and then <code>npm run dev</code>.");
-}
-
-if (Site::$am_frontend) {
-    $localization = new Localization();
-    $output = $localization->ParseHTML($output);
 }
 
 

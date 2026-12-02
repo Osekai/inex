@@ -3,6 +3,8 @@ import {GetSetting, SetSettings} from "../utils/usersettings";
 import {DoRequest} from "../utils/requests";
 import {Polling} from "../utils/polling";
 import {UTCify} from "../utils/time";
+import {RoleBadge} from "../utils/dom";
+import {t} from "@lingui/core/macro";
 
 export class Settings {
     settings = {
@@ -162,9 +164,52 @@ export class Process {
 export class Navbar {
     constructor() {
         this.settings = new Settings();
+        this.languagePicker = new LanguagePicker();
         if (loggedIn) {
             this.process = new Process();
         }
     }
 }
 
+// language is per client, so it's just the lang cookie php reads
+export class LanguagePicker {
+    constructor() {
+        let picker = document.getElementById("language-picker");
+
+        for (let language of window.be.lang.languages) {
+            let className = "navbar-pfp-dropdown-item language-picker-item";
+            if (language.Code === window.be.lang.locale) {
+                className += " active";
+            }
+
+            let item = D2.Custom("button", className, () => {
+                D2.Image("language-picker-flag", language.FlagUrl);
+                D2.Div("language-picker-names", () => {
+                    D2.Text("p", language.Name);
+                    if (language.EnglishName !== language.Name) {
+                        D2.Text("small", language.EnglishName);
+                    }
+                });
+            });
+
+            if (language.Experimental) {
+                item.appendChild(RoleBadge({
+                    "Name_Short": t`Experimental`,
+                    "Name_Long": t`This translation is still in progress`,
+                    "Colour": "var(--col-sat-2)"
+                }));
+            }
+
+            item.addEventListener("click", () => {
+                this.SetLanguage(language.Code);
+            });
+
+            picker.appendChild(item);
+        }
+    }
+
+    SetLanguage(code) {
+        document.cookie = "lang=" + code + "; path=/; max-age=31536000; samesite=lax";
+        location.reload();
+    }
+}

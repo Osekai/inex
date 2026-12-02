@@ -1,0 +1,58 @@
+.navbar-language-button img {
+    width: 24px;
+    height: 18px;
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.language-picker {
+    display: flex;
+    flex-direction: column;
+    max-height: min(60vh, 520px);
+    overflow-y: auto;
+    padding-bottom: 5px;
+}
+
+.language-picker-item {
+    gap: 12px;
+    border: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &.active {
+        background: var(--col-sat-1);
+        color: var(--col-text-l1);
+    }
+
+    .role-badge {
+        font-size: 12px;
+        height: 20px;
+        padding: 0 8px;
+        flex-shrink: 0;
+    }
+}
+
+.language-picker-flag {
+    width: 32px;
+    height: 24px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.language-picker-names {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+
+    p {
+        font-weight: 600;
+    }
+
+    small {
+        font-size: 13px;
+        color: var(--col-text-l3);
+    }
+}

@@ -1,4 +1,5 @@
 @import url("navbar.css");
+@import url("language-picker.css");
 @import url("footer.css");
 body {
     --page-width: 1500px;

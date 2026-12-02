@@ -29,7 +29,13 @@ if (Site::$base_loaded == false) {
 
         window.be.SCRIPTS_API_URL = '<?= SCRIPTS_API_URL ?>';
         window.be.revision = '<?= trim(ApplicationVersion::revision()) ?>';
-        window.be.dev = <?= INSTANCE == "dev" ? "true" : "false" ?>
+        window.be.dev = <?= INSTANCE == "dev" ? "true" : "false" ?>;
+        window.be.lang = <?= json_encode([
+            "locale" => \Localization\Translations::Locale(),
+            "messages" => (object)\Localization\Translations::Messages(),
+            "languages" => \Localization\Languages::All(),
+            "debug" => \Localization\Translations::Locale() === \Localization\Languages::$debugCode,
+        ]) ?>;
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1">

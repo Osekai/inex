@@ -177,7 +177,10 @@ function getEntryPoints() {
 
     // Read entry point from /src/index.js
     entryPoints['index'] = path.resolve(srcPath, 'index.js');
-    entryPoints['404'] = path.resolve(srcPath, '404.js');
+    // each page bundle has its own copy of lingui, so load the catalog into that one too
+    const i18nPath = path.resolve(srcPath, 'js/utils/i18n.js');
+
+    entryPoints['404'] = [i18nPath, path.resolve(srcPath, '404.js')];
 
     // Read all .js files in the /src/views directory
     var viewsPath = path.resolve(srcPath, 'js/views');
@@ -186,7 +189,7 @@ function getEntryPoints() {
         viewFiles.forEach((file) => {
             if (file.endsWith('.js')) {
                 const distName = path.basename(file).replace(".js", "");
-                entryPoints[distName] = path.resolve(viewsPath, file);
+                entryPoints[distName] = [i18nPath, path.resolve(viewsPath, file)];
             }
         });
     }

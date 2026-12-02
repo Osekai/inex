@@ -10,6 +10,6 @@ class Update extends Task
     {
         (new DB_UpdateViews())->_Run();
         (new UpdateProfilesBannersThemes())->_Run();
-        (new PrepareLocalization())->_Run();
+        (new UpdateTranslations())->_Run();
     }
 }

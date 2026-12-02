@@ -13,13 +13,17 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "icons": "node scripts/icons.js",
     "licences": "node scripts/licences.js",
-    "dev": "node scripts/dev.js"
+    "dev": "node scripts/dev.js",
+    "extract": "lingui extract-template"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@babel/preset-flow": "^7.25.9",
+    "@lingui/babel-plugin-lingui-macro": "^6.12.0",
+    "@lingui/cli": "^6.12.0",
+    "@lingui/format-po": "^6.12.0",
     "css-loader": "^6.8.1",
     "flow-bin": "^0.267.0",
     "mini-css-extract-plugin": "^2.7.6",
@@ -41,6 +45,8 @@
     "@codemirror/lang-html": "^6.4.9",
     "@floating-ui/dom": "^1.8.0",
     "@jaames/iro": "^5.5.2",
+    "@lingui/core": "^6.12.0",
+    "@lingui/message-utils": "^6.12.0",
     "@popperjs/core": "^2.11.8",
     "@tesseract.js-data/eng": "^1.0.0",
     "@toast-ui/editor": "^3.2.2",

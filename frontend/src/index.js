@@ -1,3 +1,4 @@
+import "./js/utils/i18n";
 import {createLazyLoadInstance} from "./js/utils/lazyload";
 import './style.css'
 import {siDiscord, siGithub, siOsu, siPatreon, siTwitch, siTwitter, siYoutube} from 'simple-icons';
