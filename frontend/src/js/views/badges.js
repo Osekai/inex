@@ -6,6 +6,7 @@ import {getParam, getSections, insertParam, removeParam, removeSection, setSecti
 import {UTCify} from "../utils/time";
 import {debounce} from "../utils/debounce";
 import {D2} from "../utils/d2";
+import {t, plural} from "@lingui/core/macro";
 
 var items = null;
 
@@ -49,7 +50,8 @@ function showBadge(badge, el = null, updateSection = true) {
     document.getElementById("badge-name-real").innerText = badge.RealName;
 
 
-    document.getElementById("badge-users").innerText = badge.Users.length;
+    let badgeUsers = document.getElementById("badge-users");
+    D2.FillTagged(document.getElementById("badge-users-text"), plural(badge.Users.length, {one: "<0>#</0> user", other: "<0>#</0> users"}), [badgeUsers]);
     const firstAwarded = UTCify(badge.First_Date_Awarded);
     document.getElementById("badge-achieved").innerText = D2.TimeRelative(firstAwarded);
     document.getElementById("badge-achieved").setAttribute("tooltip", D2.TimeFull(firstAwarded, {time: "seconds"}));
@@ -74,20 +76,33 @@ function showBadge(badge, el = null, updateSection = true) {
 const sortTypes = {
     "date_achieved": {
         "defaultDir": "desc",
-        "asc": {"icon": "arrow-down-narrow-wide", "label": "Oldest first"},
-        "desc": {"icon": "arrow-down-wide-narrow", "label": "Newest first"},
+        "asc": {"icon": "arrow-down-narrow-wide"},
+        "desc": {"icon": "arrow-down-wide-narrow"},
     },
     "name": {
         "defaultDir": "asc",
-        "asc": {"icon": "arrow-down-a-z", "label": "A to Z"},
-        "desc": {"icon": "arrow-down-z-a", "label": "Z to A"},
+        "asc": {"icon": "arrow-down-a-z"},
+        "desc": {"icon": "arrow-down-z-a"},
     },
     "player_count": {
         "defaultDir": "desc",
-        "asc": {"icon": "arrow-down-0-1", "label": "Fewest players first"},
-        "desc": {"icon": "arrow-down-1-0", "label": "Most players first"},
+        "asc": {"icon": "arrow-down-0-1"},
+        "desc": {"icon": "arrow-down-1-0"},
     },
 };
+
+function getSortLabel(sortKey, direction) {
+    if (sortKey === "date_achieved") {
+        if (direction === "asc") return t`Oldest first`;
+        return t`Newest first`;
+    }
+    if (sortKey === "name") {
+        if (direction === "asc") return t`A to Z`;
+        return t`Z to A`;
+    }
+    if (direction === "asc") return t`Fewest players first`;
+    return t`Most players first`;
+}
 var sorting = getParam("sort", "date_achieved");
 if (!sortTypes[sorting]) {
     sorting = "date_achieved";
@@ -111,7 +126,7 @@ function updateAscend() {
     }
 
     ascendButton.appendChild(LucideIcon(sortType[dir].icon));
-    ascendButton.setAttribute("tooltip", sortType[dir].label);
+    ascendButton.setAttribute("tooltip", getSortLabel(sorting, dir));
     listDirty = true;
     renderVisibleItems();
 }
@@ -214,9 +229,11 @@ function getBadgeElement(item) {
         //el.appendChild(DOM.Text("h4", item.RealName))
         el.appendChild(DOM.Text("h1", item.Description))
 
+        const awardedDate = D2.TimeFull(UTCify(item.First_Date_Awarded));
+        const playerCount = item.Users.length;
         el.appendChild(D2.Div("", () => {
-            D2.Text("h3", "first awarded " + D2.TimeFull(UTCify(item.First_Date_Awarded)));
-            D2.Text("h3", " - " + item.Users.length + " player" + (item.Users.length === 1 ? "" : "s"));
+            D2.Text("h3", t`first awarded ${awardedDate}`);
+            D2.Text("h3", " - " + plural(playerCount, {one: "# player", other: "# players"}));
         }))
     }
 
@@ -345,7 +362,7 @@ async function init() {
         let div = DOM.Div("button", "display-toggle");
         let icon = DOM.LucideIcon(displayTypes[type].icon);
         div.appendChild(icon);
-        div.setAttribute("tooltip", displayTypes[type].name);
+        div.setAttribute("tooltip", getDisplayTypeName(type));
         displayTypes[type].element = div;
 
         div.addEventListener("click", () => {
@@ -400,9 +417,9 @@ function galleryCreateSortDropdown() {
     // ELEMENT has to be of type SEARCHABLE-DROPDOWN !!!
     const sortItems = [
         // TODO: there's some missing here, i think
-        {Name: "Date Achieved", Key: "date_achieved"},
-        {Name: "Name", Key: "name"},
-        {Name: "Player Count", Key: "player_count"},
+        {Name: t`Date Achieved`, Key: "date_achieved"},
+        {Name: t`Name`, Key: "name"},
+        {Name: t`Player Count`, Key: "player_count"},
     ];
 
     const defaultSortIndex = sortItems.findIndex(item => item.Key === sorting);
@@ -424,15 +441,18 @@ document.getElementById("close-sidebar-2").addEventListener("click", () => {
 
 var displayTypes = {
     "normal": {
-        "name": "Normal",
         "icon": "layout-grid",
         "supposedHeight": 180
     },
     "compact": {
-        "name": "Compact",
         "icon": "grid-3x3",
         "supposedHeight": 50
     }
+}
+
+function getDisplayTypeName(type) {
+    if (type === "compact") return t`Compact`;
+    return t`Normal`;
 }
 var displayToggleArea = document.getElementById("display_toggle");
 var currentDisplayType = getParam("display", "normal");

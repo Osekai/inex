@@ -110,6 +110,43 @@ export class D2 {
         return el;
     }
 
+    // translated text with <0>text</0> and <0/> tags, same as tr() in php
+    // each tag is either an element to put there or a tag name to wrap the text in
+    static TaggedText(tag, message, tags = [], className = "") {
+        const el = document.createElement(tag);
+        D2.FillTagged(el, message, tags);
+        if (className) el.className = className;
+        if (D2._currentParent) D2._currentParent.appendChild(el);
+        return el;
+    }
+
+    // same as TaggedText, but fills an element that's already on the page
+    static FillTagged(el, message, tags = []) {
+        el.replaceChildren();
+        let last = 0;
+        for (const match of message.matchAll(/<(\d+)>(.*?)<\/\1>|<(\d+)\/>/gs)) {
+            el.append(message.slice(last, match.index));
+            last = match.index + match[0].length;
+
+            let index = match[3];
+            if (match[1] !== undefined) {
+                index = match[1];
+            }
+            let child = tags[parseInt(index)];
+            if (child === undefined) continue;
+            if (typeof child === "string") {
+                child = document.createElement(child);
+            }
+
+            // <0>text</0> puts the text inside, <0/> drops the element in as is
+            if (match[1] !== undefined) {
+                child.replaceChildren(match[2]);
+            }
+            el.append(child);
+        }
+        el.append(message.slice(last));
+    }
+
     static OTabButton(text, page) {
         const button = D2.Custom("button", "tab");
         button.innerText = text;

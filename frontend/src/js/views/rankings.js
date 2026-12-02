@@ -3,9 +3,10 @@ import {D2} from "../utils/d2";
 import {getParam, getSections, insertParam, removeParam} from "../utils/urlQuery";
 import {DoRequest, DoRequestCache} from "../utils/requests";
 import {Clubs} from "../utils/clubs";
-import {columnTypes, types} from "./rankings/RankingsUtils";
+import {columnTypes, types, getCategoryLabel, getTypeName, getOptionLabel, getSearchableLabel} from "./rankings/RankingsUtils";
 import {LoaderPanelOverlay} from "../ui/loader-panel-overlay";
 import {PushToast} from "../ui/toasts";
+import {t} from "@lingui/core/macro";
 
 
 
@@ -74,13 +75,13 @@ function getColumnLabel(colDef, firstItem) {
     }
 
     const typeLabels = {
-        user: "User",
-        text: "Text",
-        medal: "Medal",
-        scoreGraph: "Graph"
+        user: t`User`,
+        text: t`Text`,
+        medal: t`Medal`,
+        scoreGraph: t`Graph`
     };
 
-    return typeLabels[colDef.type] || "Column";
+    return typeLabels[colDef.type] || t`Column`;
 }
 
 function createTableHeader(columns, data) {
@@ -178,7 +179,7 @@ async function LoadPage(page = 0, fromPagination = true) {
     if (data.length === 0) {
         tableArea.innerHTML = "";
         tableArea.appendChild(D2.Div("ranking-empty", () => {
-            D2.Text("p", "No results found");
+            D2.Text("p", t`No results found`);
         }));
         isLoading = false;
         return;
@@ -218,7 +219,7 @@ function createToggleOption(key, optDef) {
     div.className = "option-group";
 
     for (let optKey in optDef.options) {
-        const labelText = optDef.options[optKey].label;
+        const labelText = getOptionLabel(optKey);
         const randomId = `opt-${key}-${Math.floor(Math.random() * 1000000)}`;
 
         const input = document.createElement("input");
@@ -255,8 +256,8 @@ function showLoginRequired() {
     const tableArea = document.getElementById("ranking-table-area");
     tableArea.innerHTML = "";
     tableArea.appendChild(D2.Div("ranking-log-in", () => {
-        D2.Text("p", "You need to log in to view this ranking!");
-        D2.Link("Log In", "button cta", "/login");
+        D2.Text("p", t`You need to log in to view this ranking!`);
+        D2.Link(t`Log In`, "button cta", "/login");
     }));
 }
 
@@ -303,10 +304,10 @@ function InitializeSearchDropdown() {
     if (!searchDropdown || !currentCategory) return;
 
     const categoryDef = currentCategory.value;
-    const sortItems = (categoryDef.searchable || []).map(n => ({Name: n, Key: n}));
+    const sortItems = (categoryDef.searchable || []).map(n => ({Name: getSearchableLabel(n), Key: n}));
 
     if (sortItems.length === 0) {
-        sortItems.push({Name: "Default", Key: "default"});
+        sortItems.push({Name: t`Default`, Key: "default"});
     }
 
     // Determine default index from URL param
@@ -364,7 +365,7 @@ function buildCategoryStructure() {
         if (!categories[value.category]) {
             categories[value.category] = [];
         }
-        categories[value.category].push({key, name: value.name});
+        categories[value.category].push({key, name: getTypeName(key)});
     }
 
     return categories;
@@ -382,7 +383,7 @@ function renderCategories(categories) {
         //}));
 
         pagesEl.appendChild(D2.CustomPlus("div", "test", {"otab-name": catkey}, () => {
-            D2.Text("p", category);
+            D2.Text("p", getCategoryLabel(category));
             for (let item of items) {
                 D2.CustomPlus("a", "", {"href": "/rankings/" + item.key, "page-button": item.key}, () => {
                     D2.Text("span", item.name);
@@ -400,7 +401,7 @@ function setActiveCategory(rankingType) {
     });
 
     document.querySelector(`[page-button="${rankingType}"]`).classList.add("active");
-    document.getElementById("pages-toggle-text").innerText = types[rankingType].category + " / " + types[rankingType].name;
+    document.getElementById("pages-toggle-text").innerText = getCategoryLabel(types[rankingType].category) + " / " + getTypeName(rankingType);
 }
 
 document.getElementById("pages-toggle").addEventListener("click", () => {

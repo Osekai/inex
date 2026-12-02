@@ -1,5 +1,6 @@
 import {Button, Div, LucideIcon, Text, TextArea} from "../utils/dom";
 import {Overlay} from "./overlay";
+import {t} from "@lingui/core/macro";
 
 export function reportOverlay(titleText, callback) {
 
@@ -14,8 +15,8 @@ export function reportOverlay(titleText, callback) {
     nameInput.setAttribute("type", "character");
 
     const buttonRow = Div("div", "button-row");
-    const cancelButton = Button("Cancel");
-    const continueButton = Button("Send", "cta");
+    const cancelButton = Button(t`Cancel`);
+    const continueButton = Button(t`Send`, "cta");
 
     panel.appendChild(LucideIcon("triangle-alert"));
     panel.appendChild(title);

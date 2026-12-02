@@ -15,6 +15,7 @@ import {Initialize} from "./medals/MedalsAdmin";
 import {PermissionChecker} from "../utils/permissionChecker";
 import {MedalsSuggestions} from "./medals/ui/MedalsSuggestions";
 import {D2} from "../utils/d2";
+import {t} from "@lingui/core/macro";
 
 export * from "./medals/SolutionElements.js";
 
@@ -113,14 +114,14 @@ async function Load() {
             overlay.allowclickoff = false;
 
             panel.appendChild(LucideIcon("package-plus"));
-            panel.appendChild(Text("h1", "Add beatmap"));
-            var input = Input("Beatmap URL", "text")
-            var note = Input("Note (optional)", "text")
+            panel.appendChild(Text("h1", t`Add beatmap`));
+            var input = Input(t`Beatmap URL`, "text")
+            var note = Input(t`Note (optional)`, "text")
 
             var buttons = Div("div", "button-row");
 
-            var done = Button("Add", "button cta");
-            var cancel = Button("Nevermind", "button");
+            var done = Button(t`Add`, "button cta");
+            var cancel = Button(t`Nevermind`, "button");
 
             done.addEventListener("click", async () => {
                 var resp = await DoRequest("POST", "/api/medals/" + MedalUtils.GetCurrentMedal().Medal_ID + "/beatmap/add", {
@@ -131,7 +132,7 @@ async function Load() {
                     overlay.remove();
                     PushToast({
                         "theme": "success",
-                        content: "Added beatmap!"
+                        content: t`Added beatmap!`
                     });
                     var grid = document.getElementById("medal_beatmaps");
                     grid.prepend(MedalsUI.AddBeatmap(resp.content, grid));
@@ -199,9 +200,9 @@ if (loggedIn) {
 
     let filterOptions = D2.Div("medals__filter-options", () => {
         let options = {
-            "all": {"icon": "eye", "title": "Show All"},
-            "mark": {"icon": "filter", "title": "Mark Achieved"},
-            "hide": {"icon": "filter-x", "title": "Hide Achieved"}
+            "all": {"icon": "eye", "title": t`Show All`},
+            "mark": {"icon": "filter", "title": t`Mark Achieved`},
+            "hide": {"icon": "filter-x", "title": t`Hide Achieved`}
         };
         for (let filter in options) {
             let option = D2.CustomPlus("button", "button", {}, () => {

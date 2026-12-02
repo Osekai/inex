@@ -19,6 +19,7 @@ import {Graph} from "../../ui/graph";
 import {MedalUtils} from "./MedalUtils";
 import {makeLinksClickable} from "../../utils/makeLinksClickable";
 import {GetSetting, SetSettings} from "../../utils/usersettings";
+import {plural, t} from "@lingui/core/macro";
 
 
 export class MedalsUI {
@@ -37,10 +38,10 @@ export class MedalsUI {
         let outdated = months > 36;
 
         var del = async (admin = false) => {
-            var modal = new Modal("Are you sure you want to delete this post?", "This cannot be undone!", [
-                new ModalButton("Delete", async () => {
+            var modal = new Modal(t`Are you sure you want to delete this post?`, t`This cannot be undone!`, [
+                new ModalButton(t`Delete`, async () => {
                     var url = `/api/medals/beatmaps/${beatmap.ID}/` + (admin === true ? "admindelete" : "delete");
-                    var loader = new LoaderOverlay("Deleting");
+                    var loader = new LoaderOverlay(t`Deleting`);
                     var r = await DoRequest('POST', url);
                     loader.overlay.remove();
                     if (r.success) {
@@ -53,7 +54,7 @@ export class MedalsUI {
                     }
                     modal.overlay.remove();
                 }),
-                new ModalButton("Cancel", () => {
+                new ModalButton(t`Cancel`, () => {
                     modal.close();
                 })
             ], new ModalIcon("alert-triangle", "#ff623e"));
@@ -66,7 +67,8 @@ export class MedalsUI {
 
                 D2.Div("outdated", () => {
                     D2.Icon("alert-triangle", "warning");
-                    D2.Text("p", "This beatmap was submitted " + D2.TimeRelative(submitted) + ". It may not work anymore!")
+                    const submittedAgo = D2.TimeRelative(submitted);
+                    D2.Text("p", t`This beatmap was submitted ${submittedAgo}. It may not work anymore!`)
                 });
             }
 
@@ -76,8 +78,9 @@ export class MedalsUI {
                     D2.Text("h1", beatmap.Difficulty_Name);
                 });
                 D2.Div("top-bottom", () => {
+                    const mapperName = beatmap.Mapper_Name;
                     D2.Text("h1", beatmap.Song_Title);
-                    D2.Text("h3", "mapped by " + beatmap.Mapper_Name);
+                    D2.Text("h3", t`mapped by ${mapperName}`);
                 });
             }).target = "_blank";
 
@@ -122,7 +125,8 @@ export class MedalsUI {
                             D2.Image("img", "https://a.ppy.sh/" + beatmap.User.User_ID, null, "", true);
                             D2.Div("", () => {
 
-                                D2.StyledText("h3", `Submitted by <strong>${beatmap.User.Username}</strong>`);
+                                let username = D2.Text("strong", beatmap.User.Username);
+                                D2.TaggedText("h3", t`Submitted by <0/>`, [username]);
                                 const submittedDate = UTCify(beatmap.Beatmap_Submitted_Date);
                                 const submittedText = D2.Text("p", D2.TimeRelative(submittedDate));
                                 submittedText.setAttribute("tooltip", D2.TimeFull(submittedDate, {time: "minutes"}));
@@ -134,7 +138,7 @@ export class MedalsUI {
                 if (loggedIn && beatmap.Beatmap_Submitted_User_ID === userData.id) {
                     let del_button = D2.CustomPlus("button", "button  icon-button", {}, () => {
                         D2.LucideIcon("trash");
-                        D2.Text("span", "Delete");
+                        D2.Text("span", t`Delete`);
                     });
                     del_button.addEventListener("click", async () => {
                         await del();
@@ -143,10 +147,11 @@ export class MedalsUI {
 
                 let report = D2.CustomPlus("button", "button icon-button", {}, () => {
                     D2.LucideIcon("triangle-alert");
-                    D2.Text("span", "Report");
+                    D2.Text("span", t`Report`);
                 });
                 report.addEventListener("click", () => {
-                    reportOverlay("Report " + beatmap.Song_Title, async (value) => {
+                    const songTitle = beatmap.Song_Title;
+                    reportOverlay(t`Report ${songTitle}`, async (value) => {
                         await DoRequest("POST", `/api/medals/beatmaps/${beatmap.ID}/report`, {
                             "reporter_name": userData.username,
                             "reporter_id": userData.id,
@@ -154,7 +159,7 @@ export class MedalsUI {
                         });
                         PushToast({
                             "theme": "success",
-                            content: "Thanks for the report! We'll look into it soon!"
+                            content: t`Thanks for the report! We'll look into it soon!`
                         });
                     });
                 });
@@ -196,7 +201,8 @@ export class MedalsUI {
         packDiv_left.appendChild(Text("h1", pack.Name))
         var info = Div();
         packDiv_left.appendChild(info);
-        info.appendChild(Text("h3", pack.Maps_Count + " maps"))
+        const mapsCount = pack.Maps_Count;
+        info.appendChild(Text("h3", plural(mapsCount, {one: "# map", other: "# maps"})))
         info.appendChild(Text("p", TimeTransform_MM_SS(pack.Maps_Length)))
 
         var downloadButton = Div("a");
@@ -311,18 +317,24 @@ export class MedalsUI {
         }
         if (adoptionData.length > 0) {
             MedalsUI.extra_AdoptionGraph = new Graph(adoptionGraphContainer);
-            MedalsUI.extra_AdoptionGraph.renderTooltip = d => `<small>${d.date}</small><h1>${d.value} users (+${d.earned})</h1>`;
+            MedalsUI.extra_AdoptionGraph.renderTooltip = d => {
+                const earnedCount = d.earned;
+                const tooltip = document.createDocumentFragment();
+                tooltip.append(Text("small", d.date), Text("h1", plural(d.value, {one: `# user (+${earnedCount})`, other: `# users (+${earnedCount})`})));
+                return tooltip;
+            };
             MedalsUI.extra_AdoptionGraph.H = 150;
             MedalsUI.extra_AdoptionGraph.load(adoptionData);
         } else {
-            adoptionGraphContainer.appendChild(D2.Text("p", "We don't know anyone who's achieved this medal yet, check back later!", "extrainfo-empty"));
+            adoptionGraphContainer.appendChild(D2.Text("p", t`We don't know anyone who's achieved this medal yet, check back later!`, "extrainfo-empty"));
         }
 
-        document.getElementById("medal_adoption_users").innerText = medal.Count_Achieved_By;
+        let adoptionUsers = document.getElementById("medal_adoption_users");
+        D2.FillTagged(document.getElementById("medal_adoption_text"), plural(Number(medal.Count_Achieved_By), {one: "<0>#</0> user", other: "<0>#</0> users"}), [adoptionUsers]);
 
-
-        document.getElementById("medal_users_real_total").innerText = maxAdoption;
-        document.getElementById("medal_users_osu_total").innerText = medal.Count_Achieved_By;
+        let realTotal = document.getElementById("medal_users_real_total");
+        let osuTotal = document.getElementById("medal_users_osu_total");
+        D2.FillTagged(document.getElementById("medal_users_text"), plural(Number(medal.Count_Achieved_By), {one: `This list contains <0>${maxAdoption}</0> out of <1>#</1> user who has this medal.`, other: `This list contains <0>${maxAdoption}</0> out of <1>#</1> users who have this medal.`}), [realTotal, osuTotal]);
 
         let page = 1;
         let list = document.getElementById("medal_users_list");
@@ -338,7 +350,8 @@ export class MedalsUI {
                     let achievedDate = UTCify(owner.Achieved_At);
 
                     let date = D2.Text("p", D2.TimeFull(achievedDate));
-                    date.setAttribute("tooltip", "Achieved at " + D2.TimeFull(achievedDate, {time: "seconds"}));
+                    const achievedAt = D2.TimeFull(achievedDate, {time: "seconds"});
+                    date.setAttribute("tooltip", t`Achieved at ${achievedAt}`);
                 })
             })
             return panel;
@@ -350,12 +363,12 @@ export class MedalsUI {
         }
 
         if (extraData.content.Owners.length === 0) {
-            list.appendChild(D2.Text("p", "Nobody on Osekai has this medal yet, check back later!", "extrainfo-empty"));
+            list.appendChild(D2.Text("p", t`Nobody on Osekai has this medal yet, check back later!`, "extrainfo-empty"));
             document.getElementById("extra-loader").classList.add("hidden");
             return;
         }
 
-        let loadMore = D2.Button("Load More", "cta");
+        let loadMore = D2.Button(t`Load More`, "cta");
         loadMore.addEventListener("click", async () => {
             loadMore.classList.add("loading");
             let more = await DoRequest("POST", `/api/medals/${medal.Medal_ID}/extra/owners`, {
@@ -472,7 +485,7 @@ export class MedalsUI {
         if (medal.Solution !== null) {
             document.getElementById("medal_solution").innerHTML = marked.parse(medal.Solution);
         } else {
-            document.getElementById("medal_solution").innerHTML = "Unknown";
+            document.getElementById("medal_solution").innerText = t`Unknown`;
         }
 
         let video = document.getElementById("medal_video");
@@ -480,9 +493,10 @@ export class MedalsUI {
         video.innerHTML = "";
         if (medal.Video_URL && /^[\w-]{11}$/.test(medal.Video_URL)) {
             videoPanel.classList.remove("hidden");
+            const medalName = medal.Name;
             video.appendChild(D2.CustomPlus("iframe", "", {
                 "src": "https://www.youtube-nocookie.com/embed/" + medal.Video_URL,
-                "title": medal.Name + " video",
+                "title": t`${medalName} video`,
                 "loading": "lazy",
                 "allowfullscreen": ""
             }));

@@ -11,7 +11,7 @@ if (isset($args[0])) {
 }
 if ($cur_medal == null) {
     \Site\Embed::$title = "Osekai INEX / Medals";
-    \Site\Embed::$description = "osu! medal solutions";
+    \Site\Embed::$description = trText("osu! medal solutions");
 } else {
     \Site\Embed::$title = "Osekai Medals / " . $cur_medal['Name'];
     \Site\Embed::$description = Sanitize::HTML($cur_medal['Description']);
@@ -29,19 +29,19 @@ if ($cur_medal == null) {
         <div class="sidebar-md-toolbar">
             <div class="input-container">
                 <i data-lucide="search"></i>
-                <input type="text" class="input" placeholder="search" id="medal_search" bug="medals/search">
+                <input type="text" class="input" placeholder="<?= tr("search") ?>" id="medal_search" bug="medals/search">
                 <button class="hidden" id="medal_search_clear"><i data-lucide="x"></i></button>
             </div>
             <?php
             if (\Database\Session::LoggedIn()) {
                 ?>
-                <button class="button square" tooltip="Filter" id="filter-button"
+                <button class="button square" tooltip="<?= tr("Filter") ?>" id="filter-button"
                         bug="medals/search_filter"><i
                             data-lucide="filter"></i>
                 </button>
             <?php } else { ?>
-                <a tooltip="Log in to use Filter" href="/login">
-                    <button class="button square disabled" tooltip="Log in to use this feature" id="filter-button"><i
+                <a tooltip="<?= tr("Log in to use Filter") ?>" href="/login">
+                    <button class="button square disabled" tooltip="<?= tr("Log in to use this feature") ?>" id="filter-button"><i
                                 data-lucide="filter"></i>
                     </button>
                 </a>
@@ -50,7 +50,7 @@ if ($cur_medal == null) {
 
         <div id="no-results" class="sidebar__no-results hidden">
             <img src="/public/img/no_results.png">
-            <h1>Can't find that medal!</h1>
+            <h1><?= tr("Can't find that medal!") ?></h1>
         </div>
         <div id="sidebar">
 
@@ -64,11 +64,13 @@ if ($cur_medal == null) {
             <div class="homepage" id="medal-home">
                 <div class="hp-navbar">
                     <img src="/public/img/branding/app-fill/medals.svg">
-                    <h1>Welcome back to Osekai Medals<?php
+                    <h1><?php
                         if (\Database\Session::LoggedIn()) {
-                            echo ", " . \Database\Session::UserData()['username'];
+                            echo tr("Welcome back to Osekai Medals, {name}!", ["name" => \Database\Session::UserData()['username']]);
+                        } else {
+                            echo tr("Welcome back to Osekai Medals!");
                         }
-                        ?>!
+                        ?>
                     </h1>
                 </div>
                 <?php
@@ -82,7 +84,7 @@ if ($cur_medal == null) {
                 if ($new !== []) {
                     ?>
                     <div class="homepage-panel" bug="medals/home/new">
-                        <h1>New Medals are here!</h1>
+                        <h1><?= tr("New Medals are here!") ?></h1>
                         <div class="medals-grid">
                             <?php
                             foreach ($new as $medal) {
@@ -99,7 +101,7 @@ if ($cur_medal == null) {
                 }
                 ?>
                 <div class="homepage-panel" bug="medals/home/suggestions">
-                    <h1>Our recommendations for you</h1>
+                    <h1><?= tr("Our recommendations for you") ?></h1>
                     <div class="recommendations-grid" id="recommendations-grid">
                         <?php
                         for($x = 0; $x < 10; $x++) {
@@ -119,7 +121,7 @@ if ($cur_medal == null) {
             </div>
             <div class="scrollable _hidden" id="medal-info">
                 <div class="mobile medal__info-toolbar">
-                    <button id="back" class="button pill-button"><i data-lucide="chevron-left"></i> Back</button>
+                    <button id="back" class="button pill-button"><i data-lucide="chevron-left"></i> <?= tr("Back") ?></button>
                 </div>
                 <div class="main-left">
                     <div class="panel medal__info">
@@ -146,8 +148,8 @@ if ($cur_medal == null) {
                             </div>
                         </div>
                         <div class="medal__info-solution" bug="medals/info/solution">
-                            <h1>Solution</h1>
-                            <p id="medal_solution">Solution</p>
+                            <h1><?= tr("Solution") ?></h1>
+                            <p id="medal_solution"><?= tr("Solution") ?></p>
                             <div class="md-toolbar">
                                 <div id="mods"></div>
                                 <div id="support">
@@ -167,8 +169,8 @@ if ($cur_medal == null) {
 
                     <div class="panel" id="medal_beatmaps_panel" bug="medals/info/beatmaps">
                         <div class="panel-header">
-                            <h1>Beatmaps</h1>
-                            <button id="medal_beatmaps_add" class="button cta pill-button">Add Beatmap</button>
+                            <h1><?= tr("Beatmaps") ?></h1>
+                            <button id="medal_beatmaps_add" class="button cta pill-button"><?= tr("Add Beatmap") ?></button>
                         </div>
                         <div class="divider"></div>
                         <div id="medal_beatmaps">
@@ -179,7 +181,7 @@ if ($cur_medal == null) {
                 <div class="main-right">
                     <div class="panel hidden" id="medal_video_panel" bug="medals/info/video">
                         <div class="panel-header">
-                            <h1>Video</h1>
+                            <h1><?= tr("Video") ?></h1>
                         </div>
                         <div class="divider"></div>
                         <div class="medal__video" id="medal_video"></div>
@@ -189,13 +191,13 @@ if ($cur_medal == null) {
                             <?= LOADER ?>
                         </div>
                         <div class="panel-header">
-                            <h1>Extra Info</h1>
+                            <h1><?= tr("Extra Info") ?></h1>
                         </div>
                         <div class="divider"></div>
                         <div class="medal__extra-info col-reset">
                             <div bug="medals/info/stats/release" extra-info-panel="release">
                                 <div class="header">
-                                    <h3>Release Date</h3>
+                                    <h3><?= tr("Release Date") ?></h3>
                                     <button selector="collapse">
                                         <i data-lucide="chevron-down"></i>
                                     </button>
@@ -207,7 +209,7 @@ if ($cur_medal == null) {
                             </div>
                             <div class="fab" bug="medals/info/stats/first_achieved" extra-info-panel="first">
                                 <div class="header">
-                                    <h3>First Achieved By</h3>
+                                    <h3><?= tr("First Achieved By") ?></h3>
                                     <button selector="collapse">
                                         <i data-lucide="chevron-down"></i>
                                     </button>
@@ -220,8 +222,8 @@ if ($cur_medal == null) {
                             </div>
                             <div bug="medals/info/stats/adoption" extra-info-panel="adoption">
                                 <div class="header">
-                                    <h3>Medal Adoption</h3>
-                                    <p><span id="medal_adoption_users"></span> users</p>
+                                    <h3><?= tr("Medal Adoption") ?></h3>
+                                    <p id="medal_adoption_text"><span id="medal_adoption_users"></span></p>
                                     <button selector="collapse">
                                         <i data-lucide="chevron-down"></i>
                                     </button>
@@ -232,18 +234,18 @@ if ($cur_medal == null) {
                             </div>
                             <div bug="medals/info/stats/users" extra-info-panel="users" class="collapsed">
                                 <div class="header">
-                                    <h3>Medal Owners</h3>
+                                    <h3><?= tr("Medal Owners") ?></h3>
                                     <button selector="collapse">
                                         <i data-lucide="chevron-down"></i>
                                     </button>
                                 </div>
                                 <div class="inner extrainfo-playerlist">
                                     <div class="info">
-                                        <p>
-                                            This list contains <span id="medal_users_real_total"></span> out of <span
-                                                    id="medal_users_osu_total"></span> users who has this medal.
+                                        <p id="medal_users_text">
+                                            <span id="medal_users_real_total"></span>
+                                            <span id="medal_users_osu_total"></span>
                                         </p>
-                                        <div tooltip="Osekai can only track the data of so many users without processing times going through the roof. Beacuse of this, we can't always show every user which has a medal.">
+                                        <div tooltip="<?= tr("Osekai can only track the data of so many users without processing times going through the roof. Beacuse of this, we can't always show every user which has a medal.") ?>">
 
                                             <i data-lucide="info"></i>
                                         </div>
@@ -257,8 +259,8 @@ if ($cur_medal == null) {
                     </div>
                     <div class="panel">
                         <div class="panel-header">
-                            <h1>Comments</h1>
-                            <div class="left sort-toggle" id="comments_dropdown">loading</div>
+                            <h1><?= tr("Comments") ?></h1>
+                            <div class="left sort-toggle" id="comments_dropdown"><?= tr("loading") ?></div>
                         </div>
                         <div class="divider"></div>
                         <comments-section dropdown="comments_dropdown" section="Medals_Data" ref="334"

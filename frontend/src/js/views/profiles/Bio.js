@@ -1,6 +1,7 @@
 import {DoRequest} from "../../utils/requests";
 import {D2} from "../../utils/d2";
 import {PushToast} from "../../ui/toasts";
+import {t} from "@lingui/core/macro";
 
 const MAX_LENGTH = 10000;
 
@@ -47,7 +48,7 @@ export default class Bio {
         if (!html) {
             let empty = document.createElement("p");
             empty.className = "bio-empty";
-            empty.innerText = "You haven't written a bio yet, hit edit to add one!";
+            empty.innerText = t`You haven't written a bio yet, hit edit to add one!`;
             this.els.content.appendChild(empty);
         }
     }
@@ -72,14 +73,15 @@ export default class Bio {
             counter = D2.Text("p", "");
             counter.classList.add("bio-counter");
             D2.Div("bio-editor-buttons", () => {
-                let cancel = D2.Button("Cancel", "", () => {
+                let cancel = D2.Button(t`Cancel`, "", () => {
                     this.closeEditor();
                 });
                 cancel.classList.add("pill-button");
-                save = D2.Button("Save", "cta", async () => {
+                save = D2.Button(t`Save`, "cta", async () => {
                     let text = field.getContent();
                     if (text.length > MAX_LENGTH) {
-                        PushToast({"theme": "error", "content": "Your bio can be at most " + MAX_LENGTH + " characters"});
+                        let maxLength = MAX_LENGTH;
+                        PushToast({"theme": "error", "content": t`Your bio can be at most ${maxLength} characters`});
                         return;
                     }
 

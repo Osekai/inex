@@ -1,7 +1,7 @@
 <?php
 if($args[0] == null) {
     \Site\Embed::SetTitle("Osekai Badges");
-    \Site\Embed::SetDescription("view (almost) all of osu!'s badges");
+    \Site\Embed::SetDescription(trText("view (almost) all of osu!'s badges"));
 } else {
     $badge = \Data\Badges::GetOne($args[0]);
     $userCount = count($badge['Users']);
@@ -9,12 +9,12 @@ if($args[0] == null) {
 
     $previewNames = array_slice(array_column($badge['Users'], 'Username'), 0, 3);
     $previewStr = implode(", ", $previewNames);
-    if ($userCount > 3) $previewStr .= ", +" . ($userCount - 3) . " more";
+    if ($userCount > 3) $previewStr .= trText(", +{count} more", ["count" => $userCount - 3]);
 
     \Site\Embed::SetTitle("Osekai Badges / " . $badge['Description']);
     \Site\Embed::SetDescription(
-            "First awarded " . $date . "\n" .
-            $userCount . " " . ($userCount === 1 ? "player" : "players") . ": " . $previewStr
+            trText("First awarded {date}", ["date" => $date]) . "\n" .
+            trText("{count, plural, one {# player} other {# players}}: {users}", ["count" => $userCount, "users" => $previewStr])
     );
     \Site\Embed::SetBannerImage($badge['Image_URL']);
 }
@@ -31,7 +31,7 @@ if($args[0] == null) {
                 </div>
                 <div class="input-icon-container">
                     <i data-lucide="search"></i>
-                    <input type="text" class="input" placeholder="Search Badges" id="badge_search" bug="badges/searchbar">
+                    <input type="text" class="input" placeholder="<?= tr("Search Badges") ?>" id="badge_search" bug="badges/searchbar">
                 </div>
                 <div id="display_toggle" class="badges__display-toggles" bug="badges/display-toggles">
 
@@ -49,7 +49,7 @@ if($args[0] == null) {
             <div class="badges__sidebar_toolbar">
                 <button class="button icon-button" id="close-sidebar">
                     <i data-lucide="chevron-right"></i>
-                    Close
+                    <?= tr("Close") ?>
                 </button>
             </div>
             <div class="padding info">
@@ -65,13 +65,13 @@ if($args[0] == null) {
                     <h1 id="badge-description">Name</h1>
                 </div>
                 <div bug="badges/extradata">
-                    <h2><strong id="badge-users">24</strong> users</h2>
-                    <h3>first achieved <strong id="badge-achieved">2 years ago</strong></h3>
+                    <h2 id="badge-users-text"><strong id="badge-users"></strong></h2>
+                    <h3><?= tr("first achieved <0>2 years ago</0>", null, null, ['<strong id="badge-achieved">']) ?></h3>
                 </div>
             </div>
             <div class="divider"></div>
             <div class="padding">
-                <h1>Users</h1>
+                <h1><?= tr("Users") ?></h1>
                 <div id="badge-users-list" class="users-list" bug="badges/users-list">
 
                 </div>

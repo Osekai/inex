@@ -18,7 +18,7 @@ i18n.loadAndActivate({locale, messages});
 
 // debug language: swaps the words in an icu message, leaves placeholders, plural keys and tags alone
 // same as Translations::Scramble in php
-const debugWords = ["gay", "fish", "is", "screaming"];
+const debugWords = ["test1", "test2", "test3", "test4"];
 
 function scrambleWords(text) {
     return text.replace(/[a-zA-Z]+/g, (word) => {

@@ -58,13 +58,10 @@ class Member
                 <h1><?= $this->name ?></h1>
                 <?php
                 if ($this->otherNames) {
-                    echo "<p>";
-                    echo "also known as ";
-                    echo implode(", ", $this->otherNames);
-                    echo "</p>";
+                    echo "<p>" . tr("also known as {names}", ["names" => implode(", ", $this->otherNames)]) . "</p>";
                 }
                 if(!$this->active) {
-                    echo "<p class='inactive-text'>Alumni</p>";
+                    echo "<p class='inactive-text'>" . tr("Alumni", null, "former team member") . "</p>";
                 }
                 ?>
             </div>
@@ -72,7 +69,7 @@ class Member
                 <h3 class="role"><?= $this->role ?></h3>
                 <?php
                 if ($this->pastRole) {
-                    echo "<p class='past-role'>Previously: " . $this->pastRole . "</p>";
+                    echo "<p class='past-role'>" . tr("Previously: {role}", ["role" => $this->pastRole]) . "</p>";
                 }
                 ?>
             </div>

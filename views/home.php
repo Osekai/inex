@@ -3,7 +3,7 @@
 use Data\Home\Member;
 
 \Site\Embed::SetTitle("Osekai INEX");
-\Site\Embed::SetDescription("Osekai INEX is the next generation of Osekai. Learn More");
+\Site\Embed::SetDescription(trText("Osekai INEX is the next generation of Osekai. Learn More"));
 \Site\Embed::SetBannerImage("/public/img/inex-banner.png");
 
 ?>
@@ -136,11 +136,10 @@ use Data\Home\Member;
     ?>
 
     <h1><?= tr("Our Team") ?></h1>
-    <p>Osekai has been in constant development since 2019, and has had lots of various amazing people working on it over
-        the years! We've tried to document everyone who's contributed here.</p>
+    <p><?= tr("Osekai has been in constant development since 2019, and has had lots of various amazing people working on it over the years! We've tried to document everyone who's contributed here.") ?></p>
 
     <div class="team-section">
-        <h1>Core Contributors</h1>
+        <h1><?= tr("Core Contributors") ?></h1>
         <div class="team-grid">
             <?php
             foreach ($developers as $member) {
@@ -150,7 +149,7 @@ use Data\Home\Member;
         </div>
     </div>
     <div class="team-section">
-        <h1>Staff</h1>
+        <h1><?= tr("Staff") ?></h1>
         <div class="team-grid">
             <?php
             foreach ($staff as $member) {
@@ -160,7 +159,7 @@ use Data\Home\Member;
         </div>
     </div>
     <div class="team-section">
-        <h1>Moderators</h1>
+        <h1><?= tr("Moderators") ?></h1>
         <div class="team-grid">
             <?php
             foreach ($moderators as $member) {
@@ -170,7 +169,7 @@ use Data\Home\Member;
         </div>
     </div>
     <div class="team-section">
-        <h1>Legacy Donators</h1>
+        <h1><?= tr("Legacy Donators") ?></h1>
         <div class="donator-grid">
             <?php
             foreach ($legacyDonators as $donator) {

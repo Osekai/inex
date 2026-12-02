@@ -5,48 +5,48 @@ use Site\Embed;
 $ranking = $args[0];
 switch($ranking) {
     case "medals_users":
-        Embed::SetTitle("Osekai Rankings / Medals / Users");
-        Embed::SetDescription("users ranked by how many medals they have!");
+        Embed::SetTitle("Osekai Rankings / " . trText("Medals") . " / " . trText("Users"));
+        Embed::SetDescription(trText("users ranked by how many medals they have!"));
         break;
 
     case "medals_rarity":
-        Embed::SetTitle("Osekai Rankings / Medals / Rarity");
-        Embed::SetDescription("medals ranked by rarity");
+        Embed::SetTitle("Osekai Rankings / " . trText("Medals") . " / " . trText("Rarity"));
+        Embed::SetDescription(trText("medals ranked by rarity"));
         break;
 
     case "pp":
         Embed::SetTitle("Osekai Rankings / All Mode / pp");
-        Embed::SetDescription("users ranked by pp - total and standard deviated!");
+        Embed::SetDescription(trText("users ranked by pp - total and standard deviated!"));
         break;
 
     case "level":
-        Embed::SetTitle("Osekai Rankings / All Mode / Level");
-        Embed::SetDescription("users ranked by level - total and standard deviated!");
+        Embed::SetTitle("Osekai Rankings / All Mode / " . trText("Level"));
+        Embed::SetDescription(trText("users ranked by level - total and standard deviated!"));
         break;
 
     case "accuracy":
-        Embed::SetTitle("Osekai Rankings / All Mode / Accuracy");
-        Embed::SetDescription("users ranked by accuracy - total and standard deviated!");
+        Embed::SetTitle("Osekai Rankings / All Mode / " . trText("Accuracy"));
+        Embed::SetDescription(trText("users ranked by accuracy - total and standard deviated!"));
         break;
 
     case "replays":
-        Embed::SetTitle("Osekai Rankings / All Mode / Replays");
-        Embed::SetDescription("users ranked by replays watched");
+        Embed::SetTitle("Osekai Rankings / All Mode / " . trText("Replays"));
+        Embed::SetDescription(trText("users ranked by replays watched"));
         break;
 
     case "mapsets":
-        Embed::SetTitle("Osekai Rankings / Mappers / Mapsets");
-        Embed::SetDescription("users ranked by mapsets");
+        Embed::SetTitle("Osekai Rankings / " . trText("Mappers") . " / " . trText("Mapsets"));
+        Embed::SetDescription(trText("users ranked by mapsets"));
         break;
 
     case "subscribers":
-        Embed::SetTitle("Osekai Rankings / Mappers / Subscribers");
-        Embed::SetDescription("users ranked by subscribers");
+        Embed::SetTitle("Osekai Rankings / " . trText("Mappers") . " / " . trText("Subscribers"));
+        Embed::SetDescription(trText("users ranked by subscribers"));
         break;
 
     case "badges":
-        Embed::SetTitle("Osekai Rankings / Badges / Badges");
-        Embed::SetDescription("users ranked by badges");
+        Embed::SetTitle("Osekai Rankings / " . trText("Badges") . " / " . trText("Badges"));
+        Embed::SetDescription(trText("users ranked by badges"));
         break;
 }
 
@@ -57,7 +57,7 @@ switch($ranking) {
         <div class="list__bar" id="categories-outer" bug="rankings/categories">
             <button class="pages-toggle" id="pages-toggle">
                 <i data-lucide="menu"></i>
-                <span id="pages-toggle-text">Rankings</span>
+                <span id="pages-toggle-text"><?= tr("Rankings") ?></span>
                 <i data-lucide="chevron-down"></i>
             </button>
             <div class="pages" id="pages">
@@ -74,7 +74,7 @@ switch($ranking) {
                     <searchable-dropdown id="searchtype-dropdown"></searchable-dropdown>
                     <div class="input-icon-container">
                         <i data-lucide="search"></i>
-                        <input type="text" class="input" placeholder="Search" id="search-bar">
+                        <input type="text" class="input" placeholder="<?= tr("Search") ?>" id="search-bar">
                     </div>
                 </div>
             </div>

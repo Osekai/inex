@@ -4,6 +4,7 @@ import {LoaderOverlay} from "../ui/loader-overlay";
 import {D2} from "../utils/d2";
 import {Overlay} from "../ui/overlay";
 import {DoRequest, DoRequestWithFile} from "../utils/requests";
+import {t} from "@lingui/core/macro";
 
 import "../../css/layout/bug-reporter.css"
 
@@ -26,48 +27,48 @@ async function Bug(type, readableType) {
     let inner = D2.Div("basic-modal bug-report-modal");
     let overlay = new Overlay(inner);
 
-    inner.appendChild(D2.Text("h1", "Report a bug with " + readableType));
+    inner.appendChild(D2.Text("h1", t`Report a bug with ${readableType}`));
 
-    inner.appendChild(D2.Text("h2", "Please describe the bug in as much detail as possible"));
+    inner.appendChild(D2.Text("h2", t`Please describe the bug in as much detail as possible`));
 
     inner.appendChild(D2.Div("input-with-text slide", () => {
-        D2.Text("p", "What's the problem?");
+        D2.Text("p", t`What's the problem?`);
         describeInput = D2.TextArea("");
     }));
     inner.appendChild(D2.Div("input-with-text slide", () => {
-        D2.Text("p", "What steps can you take to reproduce the bug? (Optional)");
+        D2.Text("p", t`What steps can you take to reproduce the bug? (Optional)`);
         reproduceInput = D2.TextArea("");
     }));
     inner.appendChild(D2.Div("input-with-text slide", () => {
-        D2.Text("p", "What do you expect to happen? (Optional)");
+        D2.Text("p", t`What do you expect to happen? (Optional)`);
         expectedInput = D2.TextArea("");
     }));
 
 
 
     inner.appendChild(D2.Div("input-with-text", () => {
-        D2.Text("p", "Priority");
+        D2.Text("p", t`Priority`);
         D2.Fieldset("priority-selector", (self) => {
             for (const [value, icon, label] of [
                 [
                     "low",
                     "arrow-down",
-                    "Low"
+                    t`Low`
                 ],
                 [
                     "medium",
                     "minus",
-                    "Medium"
+                    t`Medium`
                 ],
                 [
                     "high",
                     "arrow-up",
-                    "High"
+                    t`High`
                 ],
                 [
                     "critical",
                     "circle-alert",
-                    "Critical"
+                    t`Critical`
                 ],
             ]) {
                 const id = `priority-${value}`;
@@ -91,22 +92,22 @@ async function Bug(type, readableType) {
         });
     }));
 
-    let info = D2.Text("p", "Sending this report will include information about your browser, OS, and device.", "info-text")
-    let viewInfo = D2.Text("span", "Click here to view what information is sent.")
+    let info = D2.Text("p", t`Sending this report will include information about your browser, OS, and device.`, "info-text")
+    let viewInfo = D2.Text("span", t`Click here to view what information is sent.`)
     info.appendChild(viewInfo)
     viewInfo.addEventListener("click", () => {
         let infoContainer = D2.Div("basic-modal report-info-modal");
         let overlay = new Overlay(infoContainer);
-        infoContainer.appendChild(D2.Text("h1", "Information sent with bug reports"));
-        infoContainer.appendChild(D2.Text("h3", "This information is sent to help us debug and fix bugs. It does not include any personal information."));
-        infoContainer.appendChild(D2.Text("p", "The following information is sent:"));
+        infoContainer.appendChild(D2.Text("h1", t`Information sent with bug reports`));
+        infoContainer.appendChild(D2.Text("h3", t`This information is sent to help us debug and fix bugs. It does not include any personal information.`));
+        infoContainer.appendChild(D2.Text("p", t`The following information is sent:`));
         let infoItems = D2.Div("info-items");
         for (const [key, value] of Object.entries(extraInfo)) {
             infoItems.appendChild(D2.Text("p", `${key}: ${value}`));
         }
         infoContainer.appendChild(infoItems);
-        infoContainer.appendChild(D2.Text("p", "We also record which user reported the bug."));
-        let ok = D2.Button("OK", "cta");
+        infoContainer.appendChild(D2.Text("p", t`We also record which user reported the bug.`));
+        let ok = D2.Button(t`OK`, "cta");
         ok.addEventListener("click", () => {
             overlay.remove();
         })
@@ -115,17 +116,17 @@ async function Bug(type, readableType) {
     inner.appendChild(info);
 
     inner.appendChild(D2.Div("button-row", () => {
-        submitButton = D2.Button("Submit", "cta");
-        cancelButton = D2.Button("Cancel");
+        submitButton = D2.Button(t`Submit`, "cta");
+        cancelButton = D2.Button(t`Cancel`);
     }))
 
-    inner.appendChild(D2.Text("p", "We might try get in contact through Discord, e-mail, or other methods if we need more information or have updates for this issue!", "contact-text"));
+    inner.appendChild(D2.Text("p", t`We might try get in contact through Discord, e-mail, or other methods if we need more information or have updates for this issue!`, "contact-text"));
 
     cancelButton.addEventListener("click", () => {
         overlay.remove();
     })
     submitButton.addEventListener("click", async () => {
-        let loader = new LoaderOverlay("Sending bug report");
+        let loader = new LoaderOverlay(t`Sending bug report`);
         let priority = inner.querySelector('input[name="bug-priority"]:checked')?.value ?? "medium";
 
         try {
@@ -142,9 +143,9 @@ async function Bug(type, readableType) {
         } catch {
             loader.remove();
             inner.innerHTML = "";
-            inner.appendChild(D2.Text("h1", "Error sending bug report"));
-            inner.appendChild(D2.Text("p", "There was an error sending your bug report. Please try again later."));
-            let close = D2.Button("Close", "cta");
+            inner.appendChild(D2.Text("h1", t`Error sending bug report`));
+            inner.appendChild(D2.Text("p", t`There was an error sending your bug report. Please try again later.`));
+            let close = D2.Button(t`Close`, "cta");
             close.addEventListener("click", () => {
                 overlay.remove();
             })
@@ -154,9 +155,9 @@ async function Bug(type, readableType) {
         loader.remove();
 
         inner.innerHTML = "";
-        inner.appendChild(D2.Text("h1", "Bug report sent!"));
-        inner.appendChild(D2.Text("p", "Thank you for your feedback!"));
-        let close = D2.Button("Close", "cta");
+        inner.appendChild(D2.Text("h1", t`Bug report sent!`));
+        inner.appendChild(D2.Text("p", t`Thank you for your feedback!`));
+        let close = D2.Button(t`Close`, "cta");
         close.addEventListener("click", () => {
             overlay.remove();
         })
@@ -169,11 +170,11 @@ async function Feedback(type, readableType) {
     let overlay = new Overlay(inner);
     let feedbackField, stars, submitButton, cancelButton;
 
-    inner.appendChild(D2.Text("h1", "Give feedback about " + readableType));
-    inner.appendChild(D2.Text("h2", "Got ideas for a feature that could go here, a way to improve the ui, or just want to say hi? We'd love to hear from you!"));
+    inner.appendChild(D2.Text("h1", t`Give feedback about ${readableType}`));
+    inner.appendChild(D2.Text("h2", t`Got ideas for a feature that could go here, a way to improve the ui, or just want to say hi? We'd love to hear from you!`));
 
     inner.appendChild(D2.Div("input-with-text", () => {
-        D2.Text("p", "How was your experience using " + readableType + "?");
+        D2.Text("p", t`How was your experience using ${readableType}?`);
         stars = document.createElement("star-rating");
         stars.setAttribute("half", "");
         stars.style.setProperty("--scale", "2");
@@ -181,33 +182,33 @@ async function Feedback(type, readableType) {
     }));
 
     inner.appendChild(D2.Div("input-with-text", () => {
-        D2.Text("p", "Suggestion / Feedback");
-        feedbackField = D2.TextArea("What's your idea?");
+        D2.Text("p", t`Suggestion / Feedback`);
+        feedbackField = D2.TextArea(t`What's your idea?`);
     }));
 
     inner.appendChild(D2.Div("input-with-text", () => {
-        D2.Text("p", "How important is this to you?");
+        D2.Text("p", t`How important is this to you?`);
         D2.Fieldset("priority-selector", (self) => {
             for (const [value, icon, label] of [
                 [
                     "low",
                     "arrow-down",
-                    "Low"
+                    t`Low`
                 ],
                 [
                     "medium",
                     "minus",
-                    "Medium"
+                    t`Medium`
                 ],
                 [
                     "high",
                     "arrow-up",
-                    "High"
+                    t`High`
                 ],
                 [
                     "critical",
                     "circle-alert",
-                    "Critical"
+                    t`Critical`
                 ],
             ]) {
                 const id = `feedback-priority-${value}`;
@@ -232,18 +233,18 @@ async function Feedback(type, readableType) {
 
 
     inner.appendChild(D2.Div("button-row", () => {
-        submitButton = D2.Button("Submit", "cta");
-        cancelButton = D2.Button("Cancel");
+        submitButton = D2.Button(t`Submit`, "cta");
+        cancelButton = D2.Button(t`Cancel`);
     }));
 
-    inner.appendChild(D2.Text("p", "We might try get in contact through Discord, e-mail, or other methods if we need more information or have updates for this!", "contact-text"));
+    inner.appendChild(D2.Text("p", t`We might try get in contact through Discord, e-mail, or other methods if we need more information or have updates for this!`, "contact-text"));
 
     cancelButton.addEventListener("click", () => {
         overlay.remove();
     });
 
     submitButton.addEventListener("click", async () => {
-        let loader = new LoaderOverlay("Sending feedback");
+        let loader = new LoaderOverlay(t`Sending feedback`);
         let priority = inner.querySelector('input[name="feedback-priority"]:checked')?.value ?? "medium";
         let extraInfo = {};
         await DoRequestWithFile("POST", "/api/feedback/feedback", {
@@ -258,9 +259,9 @@ async function Feedback(type, readableType) {
         loader.remove();
 
         inner.innerHTML = "";
-        inner.appendChild(D2.Text("h1", "Feedback sent!"));
-        inner.appendChild(D2.Text("p", "Thank you for your feedback!"));
-        let close = D2.Button("Close", "cta");
+        inner.appendChild(D2.Text("h1", t`Feedback sent!`));
+        inner.appendChild(D2.Text("p", t`Thank you for your feedback!`));
+        let close = D2.Button(t`Close`, "cta");
         close.addEventListener("click", () => {
             overlay.remove();
         });
@@ -304,21 +305,21 @@ function ReportOverlay(cb, type = "bug") {
     let overlay = D2.Div("bug-report-overlay", () => {
         placer = D2.Div("bug-report-overlay-placer", () => {});
         D2.Div("bug-report-overlay-inner", () => {
-            D2.Text("h1", type == "bug" ? "Report a bug" : "Give feedback");
+            D2.Text("h1", type == "bug" ? t`Report a bug` : t`Give feedback`);
             if(type == "bug") {
-                D2.Text("p", "Please select a section of the page to report a bug on! If you can't, just submit with 'None' and try explain.");
+                D2.Text("p", t`Please select a section of the page to report a bug on! If you can't, just submit with 'None' and try explain.`);
             } else {
-                D2.Text("p", "Please select a section of the page to give feedback on! If you can't, just submit with 'None' and try explain!");
+                D2.Text("p", t`Please select a section of the page to give feedback on! If you can't, just submit with 'None' and try explain!`);
             }
             D2.Div("selected", () => {
-                D2.Text("p", "Currently Selected");
-                selectedText = D2.Text("h3", "None");
+                D2.Text("p", t`Currently Selected`);
+                selectedText = D2.Text("h3", t`None`);
             })
             D2.Div("button-row", () => {
-                D2.Button("Cancel", "", () => {
+                D2.Button(t`Cancel`, "", () => {
                     cancel();
                 })
-                D2.Button("Continue", "cta", () => {
+                D2.Button(t`Continue`, "cta", () => {
                     submit()
                 })
             })
@@ -390,7 +391,7 @@ function ReportOverlay(cb, type = "bug") {
                 box.classList.add("active");
             } else {
                 selectedSection = null;
-                selectedText.innerHTML = "None";
+                selectedText.innerText = t`None`;
                 box.classList.remove("active");
             }
         })

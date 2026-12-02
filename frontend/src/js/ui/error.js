@@ -1,5 +1,6 @@
 import {D2} from "../utils/d2";
 import "../../css/ui/error.css"
+import {t} from "@lingui/core/macro";
 export class ErrorUI {
     constructor(message, description = "", trace = null, retry = null, buttons = []) {
         this.el = D2.Div("errorui-area", () => {
@@ -8,7 +9,7 @@ export class ErrorUI {
             D2.Text("p", description);
             D2.Div("button-row", () => {
                 if(retry) {
-                    let button = D2.Button("Retry", "cta");
+                    let button = D2.Button(t`Retry`, "cta");
                     button.addEventListener("click", retry);
                 }
 
@@ -16,7 +17,7 @@ export class ErrorUI {
                     let box = D2.Div("trace-box hidden", () => {
                         D2.Text("pre", trace);
                     })
-                    let button = D2.Button("Show trace")
+                    let button = D2.Button(t`Show trace`)
                     button.addEventListener("click", () => {
                         box.classList.toggle("hidden");
                     })

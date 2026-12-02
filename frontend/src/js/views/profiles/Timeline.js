@@ -2,14 +2,17 @@ import {DoRequest} from "../../utils/requests";
 import {D2} from "../../utils/d2";
 import {PushToast} from "../../ui/toasts";
 import {Modal, ModalButton, ModalIcon, Overlay} from "../../ui/overlay";
+import {t} from "@lingui/core/macro";
 
-const MODES = [
-    {"Key": "", "Name": "Any mode", "Icon": "icon-gamemode-all"},
-    {"Key": "osu", "Name": "osu!", "Icon": "icon-gamemode-osu"},
-    {"Key": "taiko", "Name": "osu!taiko", "Icon": "icon-gamemode-taiko"},
-    {"Key": "catch", "Name": "osu!catch", "Icon": "icon-gamemode-catch"},
-    {"Key": "mania", "Name": "osu!mania", "Icon": "icon-gamemode-mania"},
-];
+function Modes() {
+    return [
+        {"Key": "", "Name": "Any mode", "Icon": "icon-gamemode-all"},
+        {"Key": "osu", "Name": "osu!", "Icon": "icon-gamemode-osu"},
+        {"Key": "taiko", "Name": "osu!taiko", "Icon": "icon-gamemode-taiko"},
+        {"Key": "catch", "Name": "osu!catch", "Icon": "icon-gamemode-catch"},
+        {"Key": "mania", "Name": "osu!mania", "Icon": "icon-gamemode-mania"},
+    ];
+}
 
 export default class Timeline {
     main;
@@ -42,7 +45,7 @@ export default class Timeline {
             });
             this.els.labels = D2.Div("timeline-labels", () => {
                 D2.Text("p", this.formatDate(this.main.profile.User.join_date));
-                D2.Text("p", "Today");
+                D2.Text("p", t`Today`);
             });
         })
 
@@ -77,12 +80,13 @@ export default class Timeline {
 
     getMode(key) {
         if (key === null) key = "";
-        return MODES.find(m => m.Key == key) ?? MODES[0];
+        let modes = Modes();
+        return modes.find(m => m.Key == key) ?? modes[0];
     }
 
     formatDate(date) {
         // dates come in as yyyy-mm-dd (or a full timestamp for join date)
-        if (!date) return "Unknown";
+        if (!date) return t`Unknown`;
         return new Date(date.substring(0, 10) + "T00:00:00").toLocaleDateString(undefined, {
             "day": "numeric",
             "month": "short",
@@ -181,7 +185,8 @@ export default class Timeline {
         let pos = this.trackPos(e);
         this.els.ghost.style.left = (pos * 100) + "%";
         this.els.ghost.classList.add("visible");
-        this.showDateTip(pos, "Add on " + this.formatDate(this.dateAt(pos)));
+        let tipDate = this.formatDate(this.dateAt(pos));
+        this.showDateTip(pos, t`Add on ${tipDate}`);
     }
 
     hideHover() {
@@ -256,9 +261,9 @@ export default class Timeline {
         if (this.entries.length == 0) {
             this.els.detail.appendChild(D2.Div("timeline-empty", () => {
                 if (this.main.Am_User()) {
-                    D2.Text("p", "You don't have any items on your timeline yet, click anywhere along it to add one!");
+                    D2.Text("p", t`You don't have any items on your timeline yet, click anywhere along it to add one!`);
                 } else {
-                    D2.Text("p", "This user hasn't added anything to their timeline yet.");
+                    D2.Text("p", t`This user hasn't added anything to their timeline yet.`);
                 }
             }));
             return;
@@ -287,13 +292,13 @@ export default class Timeline {
                 if (this.main.Am_User()) {
                     D2.Div("timeline-entry-buttons", () => {
                         let edit = D2.IconButton("pencil", "", "timeline-entry-button");
-                        edit.setAttribute("tooltip", "Edit");
+                        edit.setAttribute("tooltip", t`Edit`);
                         edit.addEventListener("click", () => {
                             this.openEditor(entry);
                         });
 
                         let del = D2.IconButton("trash-2", "", "timeline-entry-button danger");
-                        del.setAttribute("tooltip", "Delete");
+                        del.setAttribute("tooltip", t`Delete`);
                         del.addEventListener("click", () => {
                             this.confirmDelete(entry);
                         });
@@ -309,7 +314,7 @@ export default class Timeline {
             let add = D2.Div("timeline-entry timeline-add-another", () => {
                 D2.LucideIcon("plus");
                 D2.Div("timeline-entry-text", () => {
-                    D2.Text("p", "Add another");
+                    D2.Text("p", t`Add another`);
                 });
             });
             add.addEventListener("click", () => {
@@ -350,14 +355,14 @@ export default class Timeline {
 
         let inner = D2.Div("panel timeline-editor", () => {
             if (isNew) {
-                D2.Text("h1", "Add timeline point");
+                D2.Text("h1", t`Add timeline point`);
             } else {
-                D2.Text("h1", "Edit timeline point");
+                D2.Text("h1", t`Edit timeline point`);
             }
             D2.Div("divider", () => {
             });
 
-            D2.Text("p", "Date", "timeline-editor-label");
+            D2.Text("p", t`Date`, "timeline-editor-label");
             dateInput = D2.Input("", "date");
             dateInput.min = this.main.profile.User.join_date.substring(0, 10);
             dateInput.max = this.today();
@@ -367,13 +372,13 @@ export default class Timeline {
                 dateInput.value = entry.Date;
             }
 
-            D2.Text("p", "What happened?", "timeline-editor-label");
-            noteInput = D2.TextArea("Got my first 727pp play!", 3, isNew ? "" : entry.Note);
+            D2.Text("p", t`What happened?`, "timeline-editor-label");
+            noteInput = D2.TextArea(t`Got my first 727pp play!`, 3, isNew ? "" : entry.Note);
             noteInput.maxLength = 500;
 
             // mode can't change once it's set, same as eclipse
             if (isNew) {
-                D2.Text("p", "Gamemode", "timeline-editor-label");
+                D2.Text("p", t`Gamemode`, "timeline-editor-label");
                 let modeSelector = document.createElement("gamemode-selector");
                 modeSelector.setAttribute("allow-all", "");
                 modeSelector.value = selectedMode;
@@ -384,10 +389,10 @@ export default class Timeline {
             }
 
             D2.Div("button-row", () => {
-                D2.Button("Cancel", "", () => {
+                D2.Button(t`Cancel`, "", () => {
                     overlay.remove();
                 });
-                D2.Button(isNew ? "Add" : "Save", "cta", async () => {
+                D2.Button(isNew ? t`Add` : t`Save`, "cta", async () => {
                     let saved = await this.save(entry, dateInput.value, noteInput.value, selectedMode);
                     if (saved) overlay.remove();
                 });
@@ -400,7 +405,7 @@ export default class Timeline {
 
     async save(entry, date, note, mode) {
         if (note.trim() == "") {
-            PushToast({theme: "error", content: "Write something first!"});
+            PushToast({theme: "error", content: t`Write something first!`});
             return false;
         }
 
@@ -430,12 +435,12 @@ export default class Timeline {
     }
 
     confirmDelete(entry) {
-        let modal = new Modal("Delete this timeline point?", "It'll be gone for good.", [
-            new ModalButton("Delete", async () => {
+        let modal = new Modal(t`Delete this timeline point?`, t`It'll be gone for good.`, [
+            new ModalButton(t`Delete`, async () => {
                 modal.close();
                 await this.deleteEntry(entry);
             }),
-            new ModalButton("Cancel", () => {
+            new ModalButton(t`Cancel`, () => {
                 modal.close();
             })
         ], new ModalIcon("alert-triangle", "#ff623e"));

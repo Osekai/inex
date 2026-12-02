@@ -1,4 +1,6 @@
 import {LucideIcon} from "../utils/dom";
+import {D2} from "../utils/d2";
+import {t} from "@lingui/core/macro";
 
 class ImageArea extends HTMLElement {
     files = []
@@ -132,7 +134,7 @@ class ImageArea extends HTMLElement {
 
             var file_dragged = Object.assign(document.createElement("div"), {"className": "file-dragged hidden"});
             var img = Object.assign(document.createElement("div"), {"className": "preview-container"});
-            var remove = Object.assign(document.createElement("a"), {"className": "remove", "innerText": "Remove"});
+            var remove = Object.assign(document.createElement("a"), {"className": "remove", "innerText": t`Remove`});
             remove.addEventListener("click", () => {
                 setTimeout(() => {
                     this.resetFiles();
@@ -152,9 +154,12 @@ class ImageArea extends HTMLElement {
                 var icon = LucideIcon("image-plus");
                 var texts = Object.assign(document.createElement("div"), {"className": "texts"});
 
-                var h1 = Object.assign(document.createElement("h1"), {"innerText": "Drag image here"});
-                var h2 = Object.assign(document.createElement("h2"), {"innerText": "or click here to upload"});
-                var h3 = Object.assign(document.createElement("h3"), {"innerHTML": "Max size <strong>" + this.maxSize + "MB</strong> | Max Files " + this.maxFiles});
+                var h1 = Object.assign(document.createElement("h1"), {"innerText": t`Drag image here`});
+                var h2 = Object.assign(document.createElement("h2"), {"innerText": t`or click here to upload`});
+                var h3 = document.createElement("h3");
+                var maxSize = this.maxSize;
+                var maxFiles = this.maxFiles;
+                D2.FillTagged(h3, t`Max size <0>${maxSize}MB</0> | Max Files ${maxFiles}`, ["strong"]);
 
                 texts.appendChild(h1);
                 texts.appendChild(h2);
@@ -163,7 +168,7 @@ class ImageArea extends HTMLElement {
                 var hover_overlay = Object.assign(document.createElement("div"), {"className": "hover-overlay"});
                 element.appendChild(hover_overlay);
 
-                var text = Object.assign(document.createElement("h1"), {"innerText": "Drop to upload?"});
+                var text = Object.assign(document.createElement("h1"), {"innerText": t`Drop to upload?`});
                 hover_overlay.appendChild(text);
 
                 this.appendChild(element);

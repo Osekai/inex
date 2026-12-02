@@ -1,6 +1,7 @@
 import {D2} from "../../utils/d2";
 import {UTCify} from "../../utils/time";
 import MedalBatchData from "../../data/MedalBatchData";
+import {t, plural} from "@lingui/core/macro";
 
 // how many icons a release bar shows before it turns into +N
 const STACK_LIMIT = 8;
@@ -48,16 +49,17 @@ export default class MedalHistory {
     }
 
     medalTooltip(medal) {
-        let text = medal.Name;
+        let medalName = medal.Name;
+        let text = medalName;
         if (medal.Obtained_Date) {
-            text += " · achieved " + D2.TimeFull(UTCify(medal.Obtained_Date));
+            let obtainedDate = D2.TimeFull(UTCify(medal.Obtained_Date));
+            text = t`${medalName} · achieved ${obtainedDate}`;
         }
 
         // only interesting while it's fairly fresh
         let days = this.daysAfterRelease(medal);
-        if (days === 0) text += " (on release day!)";
-        if (days === 1) text += " (1 day after release)";
-        if (days !== null && days > 1 && days <= 365) text += " (" + days + " days after release)";
+        if (days === 0) text += " " + t`(on release day!)`;
+        if (days !== null && days > 0 && days <= 365) text += " " + plural(days, {one: "(# day after release)", other: "(# days after release)"});
 
         return text;
     }
@@ -127,7 +129,7 @@ export default class MedalHistory {
             .sort((a, b) => new Date(a.Obtained_Date) - new Date(b.Obtained_Date));
 
         if (obtained.length == 0) {
-            this.el.appendChild(D2.Text("p", "No medals yet!", "medal-history-empty"));
+            this.el.appendChild(D2.Text("p", t`No medals yet!`, "medal-history-empty"));
             return;
         }
 
@@ -169,11 +171,9 @@ export default class MedalHistory {
                 D2.Div("medal-history-year-header", () => {
                     D2.Text("h2", year);
                     if (releaseCount == 0) {
-                        D2.Text("p", "No medals obtained");
-                    } else if (releaseCount == 1) {
-                        D2.Text("p", "No medals obtained, while 1 new batch came out");
+                        D2.Text("p", t`No medals obtained`);
                     } else {
-                        D2.Text("p", "No medals obtained, while " + releaseCount + " new batches came out");
+                        D2.Text("p", plural(releaseCount, {one: "No medals obtained, while # new batch came out", other: "No medals obtained, while # new batches came out"}));
                     }
                 });
             });
@@ -182,7 +182,7 @@ export default class MedalHistory {
         return D2.Div("medal-history-year", () => {
             D2.Div("medal-history-year-header", () => {
                 D2.Text("h2", year);
-                D2.StyledText("p", `<strong>${medalCount}</strong> new medal${medalCount == 1 ? "" : "s"}`);
+                D2.TaggedText("p", plural(medalCount, {one: "<0>#</0> new medal", other: "<0>#</0> new medals"}), ["strong"]);
             });
 
             // achieved medals fill grids, a release splits them
@@ -215,7 +215,9 @@ export default class MedalHistory {
 
         let name = release.Names[0];
         if (release.Names.length > 1) {
-            name += " + " + (release.Names.length - 1) + " more";
+            let firstName = release.Names[0];
+            let otherCount = release.Names.length - 1;
+            name = t`${firstName} + ${otherCount} more`;
         }
 
         let bar = D2.Div("medal-history-release", () => {
@@ -240,7 +242,7 @@ export default class MedalHistory {
                 }
             });
             // below, so it doesn't cover the medal name tooltips
-            stack.setAttribute("tooltip", got + "/" + total + " obtained");
+            stack.setAttribute("tooltip", t`${got}/${total} obtained`);
             stack.setAttribute("tooltip-placement", "bottom");
         });
 

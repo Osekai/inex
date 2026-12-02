@@ -5,6 +5,7 @@ import EmblaCarousel from "embla-carousel";
 import Autoplay from "embla-carousel-autoplay";
 import Lightbox from "../../ui/lightbox";
 import {Dropdown} from "../../ui/dropdown";
+import {t} from "@lingui/core/macro";
 
 export class ArchiveUI {
     static ShowPage(page) {
@@ -41,7 +42,8 @@ export class ArchiveUI {
         document.getElementById("version_name").innerText = version.Meta_Name ?? "";
         this.SetHidden("version_name", version.Meta_Name == null);
         document.getElementById("version_version").innerText = version.Version;
-        document.getElementById("version_release").innerText = "released " + D2.TimeFull(ArchiveData.ReleaseDate(version), {style: "short"});
+        let releaseDate = D2.TimeFull(ArchiveData.ReleaseDate(version), {style: "short"});
+        document.getElementById("version_release").innerText = t`released ${releaseDate}`;
         document.getElementById("version_views").innerText = version.Analytics_Views;
         document.getElementById("version_downloads").innerText = version.Analytics_Downloads;
 
@@ -51,11 +53,11 @@ export class ArchiveUI {
             // same shape as the medals beatmap uploader
             archiver.appendChild(D2.DivLink("/profiles/" + version.Meta_Archiver_ID, "uploader", () => {
                 D2.Image("", "https://a.ppy.sh/" + version.Meta_Archiver_ID);
-                let text = D2.StyledText("h3", "archived by <strong></strong>");
-                text.querySelector("strong").innerText = version.Archiver_Name ?? ("#" + version.Meta_Archiver_ID);
+                let name = D2.Text("strong", version.Archiver_Name ?? ("#" + version.Meta_Archiver_ID));
+                D2.TaggedText("h3", t`archived by <0/>`, [name]);
             }));
         } else {
-            archiver.appendChild(D2.Text("h3", "archiver unknown"));
+            archiver.appendChild(D2.Text("h3", t`archiver unknown`));
         }
 
         let header = document.getElementById("version_header");
@@ -71,12 +73,12 @@ export class ArchiveUI {
         return D2.Div("archive-download-card", () => {
             D2.LucideIcon("server");
             D2.Div("texts", () => {
-                D2.Text("h3", "Download from Osekai servers");
+                D2.Text("h3", t`Download from Osekai servers`);
                 D2.Text("p", ArchiveData.FormatSize(full.File_Size) + " · " + full.Version + "." + full.File_Format);
             });
             let button = D2.DivLink(full.Download ?? "", "lumen-button", () => {
                 D2.LucideIcon("download");
-                D2.Text("span", "Download");
+                D2.Text("span", t`Download`);
             });
             button.target = "_blank";
             button.addEventListener("click", () => {
@@ -92,7 +94,7 @@ export class ArchiveUI {
         if (full.Download != null) {
             let button = D2.DivLink(full.Download, "archive-hero-download", () => {
                 D2.LucideIcon("download");
-                D2.Text("span", "Download");
+                D2.Text("span", t`Download`);
             });
             button.target = "_blank";
             button.setAttribute("tooltip", ArchiveData.FormatSize(full.File_Size) + " · " + full.Version + "." + full.File_Format);
@@ -133,10 +135,10 @@ export class ArchiveUI {
         warnings.innerHTML = "";
 
         if (full.Flag_Auto_Updates == 1) {
-            warnings.appendChild(this.Warning("Automatically Updated", "This client originally auto-updated. We've applied a _staging file to prevent this."));
+            warnings.appendChild(this.Warning(t`Automatically Updated`, t`This client originally auto-updated. We've applied a _staging file to prevent this.`));
         }
         if (full.Flag_Requires_Server == 1) {
-            warnings.appendChild(this.Warning("Requires Server", "This client cannot be opened without connecting to a private server."));
+            warnings.appendChild(this.Warning(t`Requires Server`, t`This client cannot be opened without connecting to a private server.`));
         }
 
         this.SetHidden("version_warnings", warnings.children.length == 0);
@@ -186,7 +188,8 @@ export class ArchiveUI {
             let previous = full.Changelog_Previous;
             let link = D2.DivLink("/archive/" + previous.ID, "archive-changelog-previous", () => {
                 D2.LucideIcon("history");
-                D2.Text("span", "Previous archived version: " + previous.Version);
+                let previousVersion = previous.Version;
+                D2.Text("span", t`Previous archived version: ${previousVersion}`);
                 D2.LucideIcon("arrow-right");
             });
             link.addEventListener("click", (e) => {
@@ -218,7 +221,8 @@ export class ArchiveUI {
     }
 
     static ScreenName(screenshot, index) {
-        return screenshot.Game_Screen ?? ("Screenshot " + (index + 1));
+        const screenshotNumber = index + 1;
+        return screenshot.Game_Screen ?? t`Screenshot ${screenshotNumber}`;
     }
 
     static screenDropdown = null;

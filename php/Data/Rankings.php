@@ -279,9 +279,9 @@ ORDER BY Play_Time_Stdev DESC";
     {
         $user = User::GetUser($id);
         $id = $user['id'];
-        if($user == null) return new Response(false, "User not found");
+        if($user == null) return new Response(false, trText("User not found"));
         $exists = Connection::execSelect("SELECT * FROM Rankings_Users WHERE ID = ?", "i", [$id]);
-        if(count($exists) > 0) return new Response(false, "User already exists");
+        if(count($exists) > 0) return new Response(false, trText("User already exists"));
         Connection::execOperation("INSERT INTO Rankings_Users (ID) VALUES (?)", "i", [$id]);
         return new Response(true, "ok");
     }

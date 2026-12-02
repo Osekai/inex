@@ -2,6 +2,7 @@ import '../../css/elements/pagination-el.css'
 
 import {Button, Div, LucideIcon, Text} from "../utils/dom";
 import {getParam, insertParam} from "../utils/urlQuery";
+import {t} from "@lingui/core/macro";
 
 class PaginationEl extends HTMLElement {
     constructor() {
@@ -115,8 +116,8 @@ class PaginationEl extends HTMLElement {
         var prev = Button(LucideIcon("chevron-left"));
         next.classList.add("pagination-arrow");
         prev.classList.add("pagination-arrow");
-        next.setAttribute("aria-label", "Next page");
-        prev.setAttribute("aria-label", "Previous page");
+        next.setAttribute("aria-label", t`Next page`);
+        prev.setAttribute("aria-label", t`Previous page`);
 
 
         var pushpage = (dir) => {

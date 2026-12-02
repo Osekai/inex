@@ -30,7 +30,7 @@ class Goals
                 },
             ],
             "rank" => [
-                "Name" => "Global Rank",
+                "Name" => trText("Global Rank"),
                 "Icon" => "icon-goals-rank",
                 "Lower_Is_Better" => true,
                 "Max" => 100000000,
@@ -42,7 +42,7 @@ class Goals
                 },
             ],
             "country-rank" => [
-                "Name" => "Country Rank",
+                "Name" => trText("Country Rank"),
                 "Icon" => "icon-goals-country-rank",
                 "Lower_Is_Better" => true,
                 "Max" => 10000000,
@@ -54,7 +54,7 @@ class Goals
                 "rankings" => null, // osu doesn't send it in bulk, so it's not in the table
             ],
             "medals" => [
-                "Name" => "Medals",
+                "Name" => trText("Medals"),
                 "Icon" => "icon-goals-medals",
                 "Lower_Is_Better" => false,
                 "Max" => 10000,
@@ -67,7 +67,7 @@ class Goals
                 },
             ],
             "medals-percent" => [
-                "Name" => "% Medals",
+                "Name" => trText("% Medals"),
                 "Icon" => "icon-goals-medals",
                 "Lower_Is_Better" => false,
                 "Max" => 100,
@@ -84,7 +84,7 @@ class Goals
                 },
             ],
             "level" => [
-                "Name" => "Level",
+                "Name" => trText("Level"),
                 "Icon" => "icon-goals-level",
                 "Lower_Is_Better" => false,
                 "Max" => 1000,
@@ -113,7 +113,7 @@ class Goals
                 },
             ],
             "ranked-score" => [
-                "Name" => "Ranked Score",
+                "Name" => trText("Ranked Score"),
                 "Icon" => "icon-goals-ranked-score",
                 "Lower_Is_Better" => false,
                 "Max" => 10000000000000,
@@ -125,7 +125,7 @@ class Goals
                 },
             ],
             "badges" => [
-                "Name" => "Badges",
+                "Name" => trText("Badges"),
                 "Icon" => "icon-goals-badges",
                 "Lower_Is_Better" => false,
                 "Max" => 1000,

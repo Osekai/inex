@@ -15,6 +15,7 @@ import {CommaSeparatedRolesToRoleArray} from "../utils/groups";
 import {makeLinksClickable} from "../utils/makeLinksClickable";
 import {CenteredLoader} from "../utils/loaderUtils";
 import {Clubs2} from "../utils/Clubs2";
+import {t, plural} from "@lingui/core/macro";
 
 class CommentsSection extends HTMLElement {
 
@@ -42,7 +43,11 @@ class CommentsSection extends HTMLElement {
             outer.appendChild(button);
             input.classList.add("input");
             input.classList.add("lighter");
-            input.setAttribute("placeholder", "Leave a " + (replyingTo == null ? "comment" : "reply"));
+            if (replyingTo == null) {
+                input.setAttribute("placeholder", t`Leave a comment`);
+            } else {
+                input.setAttribute("placeholder", t`Leave a reply`);
+            }
 
             // pulled out so both the button and ctrl+enter can trigger it
             const send = async () => {
@@ -117,7 +122,7 @@ class CommentsSection extends HTMLElement {
         nameInner.appendChild(Image("https://a.ppy.sh/" + comment.User_ID, "", true));
         var nameText = Text("h1", comment.Username);
         if (comment.Username == "") {
-            nameText.innerHTML = "Unknown User";
+            nameText.innerText = t`Unknown User`;
             nameText.prepend(LucideIcon("circle-help"))
         }
 
@@ -169,7 +174,7 @@ class CommentsSection extends HTMLElement {
 
         var replies_opened = false;
 
-        var reply = Text("button", "Reply");
+        var reply = Text("button", t`Reply`);
         reply.prepend(LucideIcon("reply"));
         toolbar.appendChild(reply);
 
@@ -183,11 +188,12 @@ class CommentsSection extends HTMLElement {
 
         createDropdown(extrabutton, extrabutton_dropdown, "bottomleft");
 
-        var report = Button("Report", "icon-button");
+        var report = Button(t`Report`, "icon-button");
         extrabutton_dropdown.appendChild(report);
         report.prepend(LucideIcon("triangle-alert"));
         report.addEventListener("click", () => {
-            reportOverlay("Report " + comment.Username + "'s comment", async (value) => {
+            const reportedUsername = comment.Username;
+            reportOverlay(t`Report ${reportedUsername}'s comment`, async (value) => {
                 await DoRequest("POST", `/api/comments/${comment.ID}/report`, {
                     
                     "reporter_name": userData.username,
@@ -198,16 +204,16 @@ class CommentsSection extends HTMLElement {
                 })
                 PushToast({
                     "theme": "success",
-                    content: "Thanks for the report! We'll look into it soon!"
+                    content: t`Thanks for the report! We'll look into it soon!`
                 })
             })
         })
 
 
         var del = async (admin = false) => {
-            var modal = new Modal("Are you sure you want to delete this post?", "This cannot be undone!", [new ModalButton("Delete", async () => {
+            var modal = new Modal(t`Are you sure you want to delete this post?`, t`This cannot be undone!`, [new ModalButton(t`Delete`, async () => {
                 var url = `/api/comments/${comment.ID}/` + (admin == true ? "admindelete" : "delete");
-                var loader = new LoaderOverlay("Deleting");
+                var loader = new LoaderOverlay(t`Deleting`);
                 var r = await DoRequest('POST', url);
                 loader.overlay.remove();
                 if (r.success) {
@@ -219,7 +225,7 @@ class CommentsSection extends HTMLElement {
                     })
                 }
                 modal.overlay.remove();
-            }), new ModalButton("Cancel", () => {
+            }), new ModalButton(t`Cancel`, () => {
                 modal.close();
             })], new ModalIcon("alert-triangle", "#ff623e"));
         }
@@ -236,7 +242,7 @@ class CommentsSection extends HTMLElement {
         }
 
         if (loggedIn && comment.User_ID === userData.id) {
-            var _delete = Button("Delete", "warning icon-button");
+            var _delete = Button(t`Delete`, "warning icon-button");
             extrabutton_dropdown.appendChild(_delete);
             _delete.prepend(LucideIcon("trash"));
             _delete.addEventListener("click", async () => {
@@ -303,7 +309,7 @@ class CommentsSection extends HTMLElement {
 
         if (toplevel && comment.Replies > 0) {
             var viewReplies = Div("button", "view-replies");
-            viewReplies.innerText = comment.Replies + " Replies";
+            viewReplies.innerText = plural(comment.Replies, {one: "# Reply", other: "# Replies"});
             viewReplies.prepend(LucideIcon("chevron-down"));
             toolbar.appendChild(viewReplies);
             viewReplies.classList.add("right");
@@ -314,7 +320,7 @@ class CommentsSection extends HTMLElement {
             commentContainer.classList.add("pinned");
             var pin = Div("div", "pin");
             pin.appendChild(LucideIcon("pin"));
-            pin.setAttribute("tooltip", "Pinned Comment")
+            pin.setAttribute("tooltip", t`Pinned Comment`)
             name.appendChild(pin)
         }
 
@@ -383,17 +389,17 @@ class CommentsSection extends HTMLElement {
     sortDropdown = null;
     sortTypes = {
         "upvotes": {
-            "name": "Upvotes",
+            "name": t`Upvotes`,
             "icon": "thumbs-up",
             "order": (a, b) => b.VoteCount - a.VoteCount // Sort by VoteCount in descending order
         },
         "replies": {
-            "name": "Replies",
+            "name": t`Replies`,
             "icon": "message-square-reply",
             "order": (a, b) => b.Replies - a.Replies // Sort by VoteCount in descending order
         },
         "date": {
-            "name": "Date Posted",
+            "name": t`Date Posted`,
             "icon": "calendar",
             "order": (a, b) => UTCify(b.Date) - UTCify(a.Date) // Sort by Date in descending order
         }
@@ -425,7 +431,8 @@ class CommentsSection extends HTMLElement {
     async connectedCallback() {
         this.sortDropdown = document.getElementById(this.getAttribute("dropdown"));
         var updateSortDropdownElement = () => {
-            this.sortDropdown.innerHTML = `sort by <strong>${this.sortTypes[this.sortType].name}</strong>`;
+            const sortName = this.sortTypes[this.sortType].name;
+            D2.FillTagged(this.sortDropdown, t`sort by <0>${sortName}</0>`, ["strong"]);
             this.sortDropdown.append(LucideIcon(this.sortTypes[this.sortType].icon))
         };
 

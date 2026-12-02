@@ -12,10 +12,10 @@ if (isset($args[0])) {
 }
 if ($cur_version == null) {
     \Site\Embed::$title = "Osekai Archive";
-    \Site\Embed::$description = "archiving osu! versions from 2007 to now";
+    \Site\Embed::$description = trText("archiving osu! versions from 2007 to now");
 } else {
     \Site\Embed::$title = "Osekai Archive / " . $cur_version['Version'];
-    \Site\Embed::$description = "osu! " . $cur_version['Version'] . ", released " . $cur_version['Release_Date'];
+    \Site\Embed::$description = trText("osu! {version}, released {date}", ["version" => $cur_version['Version'], "date" => $cur_version['Release_Date']]);
     if ($cur_version['Thumbnail'] != null) {
         \Site\Embed::SetImage($cur_version['Thumbnail']);
     }
@@ -47,14 +47,14 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
         <div class="sidebar-md-toolbar">
             <div class="input-container">
                 <i data-lucide="search"></i>
-                <input type="text" class="input" placeholder="search" id="version_search">
+                <input type="text" class="input" placeholder="<?= tr("search") ?>" id="version_search">
                 <button class="hidden" id="version_search_clear"><i data-lucide="x"></i></button>
             </div>
-            <button class="button square" id="archive_home" tooltip="Archive Home"><i data-lucide="home"></i></button>
+            <button class="button square" id="archive_home" tooltip="<?= tr("Archive Home") ?>"><i data-lucide="home"></i></button>
             <?php if (\Database\Session::LoggedIn()) { ?>
-                <button class="archive-submit-button" submit-version tooltip="Got a version we don't have? Send it to us!"><i data-lucide="upload"></i> <span>Submit</span></button>
+                <button class="archive-submit-button" submit-version tooltip="<?= tr("Got a version we don't have? Send it to us!") ?>"><i data-lucide="upload"></i> <span><?= tr("Submit") ?></span></button>
             <?php } else { ?>
-                <a class="archive-submit-button" href="/login" tooltip="Log in to submit versions"><i data-lucide="upload"></i> <span>Submit</span></a>
+                <a class="archive-submit-button" href="/login" tooltip="<?= tr("Log in to submit versions") ?>"><i data-lucide="upload"></i> <span><?= tr("Submit") ?></span></a>
             <?php } ?>
             <?php if ($can_see_unpublished) { ?>
                 <a href="/archive/admin" class="button square" tooltip="Archive Admin"><i data-lucide="shield"></i></a>
@@ -88,7 +88,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
             <div class="archive-home-welcome">
                 <div class="left">
                     <img src="/public/img/branding/app/snapshots.svg" alt="">
-                    <h1>Welcome to <strong>Osekai Archive</strong></h1>
+                    <h1><?= tr("Welcome to <0/>", null, null, ['<strong>Osekai Archive</strong>']) ?></h1>
                 </div>
                 <p id="home_subtitle"></p>
             </div>
@@ -98,28 +98,28 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                 <div class="archive-home-side">
                     <div class="archive-home-submit">
                         <img src="/public/img/branding/app/snapshots.svg" alt="">
-                        <h1>Got an old osu! version?</h1>
-                        <p>Help us keep osu!'s history alive. If you've got a version we don't have yet, send it our way!</p>
+                        <h1><?= tr("Got an old osu! version?") ?></h1>
+                        <p><?= tr("Help us keep osu!'s history alive. If you've got a version we don't have yet, send it our way!") ?></p>
                         <?php if (\Database\Session::LoggedIn()) { ?>
-                            <button class="button cta pill-button" submit-version>Submit a version</button>
+                            <button class="button cta pill-button" submit-version><?= tr("Submit a version") ?></button>
                         <?php } else { ?>
-                            <a class="button cta pill-button" href="/login">Log in to submit a version</a>
+                            <a class="button cta pill-button" href="/login"><?= tr("Log in to submit a version") ?></a>
                         <?php } ?>
                     </div>
                     <div class="panel" id="home_popular_panel">
-                        <h1><i data-lucide="download"></i> Most Downloaded</h1>
+                        <h1><i data-lucide="download"></i> <?= tr("Most Downloaded") ?></h1>
                         <div class="divider"></div>
                         <div class="archive-list" id="home_popular"></div>
                     </div>
                 </div>
                 <div class="archive-home-main">
                     <div class="panel" id="home_recent_panel">
-                        <h1><i data-lucide="clock"></i> Recently Added</h1>
+                        <h1><i data-lucide="clock"></i> <?= tr("Recently Added") ?></h1>
                         <div class="divider"></div>
                         <div class="archive-list" id="home_recent"></div>
                     </div>
                     <div class="panel" id="home_today_panel">
-                        <h1><i data-lucide="calendar"></i> On This Day</h1>
+                        <h1><i data-lucide="calendar"></i> <?= tr("On This Day") ?></h1>
                         <div class="divider"></div>
                         <div class="archive-list" id="home_today"></div>
                     </div>
@@ -128,7 +128,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
         </div>
         <div otab-name="version" otab-container="versiontab" otab-no-replace otab-default="info">
             <div class="archive-version-toolbar">
-                <button id="back" class="archive-back button pill-button"><i data-lucide="chevron-left"></i> Back</button>
+                <button id="back" class="archive-back button pill-button"><i data-lucide="chevron-left"></i> <?= tr("Back") ?></button>
                 <?php if ($can_edit) { ?>
                     <div class="archive-version-tabs">
                         <a otab-button="info">Info</a>
@@ -146,7 +146,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                         <button class="archive-carousel-arrow next" id="version_carousel_next"><i data-lucide="chevron-right"></i></button>
                     </div>
                     <div class="archive-carousel-dots" id="version_carousel_dots"></div>
-                    <button class="archive-hero-screen" id="version_screen" tooltip="Jump to a screenshot"></button>
+                    <button class="archive-hero-screen" id="version_screen" tooltip="<?= tr("Jump to a screenshot") ?>"></button>
                     <div class="archive-hero-title">
                         <div class="archive-hero-name">
                             <h1 id="version_name"></h1>
@@ -167,8 +167,8 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                     <div class="main-left">
                         <div class="panel">
                             <div class="panel-header">
-                                <h1>Comments</h1>
-                                <div class="left sort-toggle" id="comments_dropdown">loading</div>
+                                <h1><?= tr("Comments") ?></h1>
+                                <div class="left sort-toggle" id="comments_dropdown"><?= tr("loading") ?></div>
                             </div>
                             <div class="divider"></div>
                             <comments-section dropdown="comments_dropdown" section="Snapshots_Versions" ref="<?= $cur_version == null ? "" : intval($cur_version['ID']) ?>" id="comments"></comments-section>
@@ -178,15 +178,15 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                         <div class="archive-warnings" id="version_warnings"></div>
                         <div class="panel" id="version_description_panel">
                             <div class="panel-header">
-                                <h1>Description</h1>
+                                <h1><?= tr("Description") ?></h1>
                             </div>
                             <div class="divider"></div>
                             <div class="archive-description" id="version_description"></div>
                         </div>
                         <div class="panel" id="version_changelog_panel">
                             <div class="panel-header">
-                                <h1>Changelog</h1>
-                                <a id="version_changelog_link" class="button cta pill-button" target="_blank">View on osu!</a>
+                                <h1><?= tr("Changelog") ?></h1>
+                                <a id="version_changelog_link" class="button cta pill-button" target="_blank"><?= tr("View on osu!") ?></a>
                             </div>
                             <div class="divider"></div>
                             <div class="archive-description" id="version_changelog"></div>
@@ -194,7 +194,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                         </div>
                         <div class="panel" id="version_mirrors_outer">
                             <div class="panel-header">
-                                <h1>Mirrors</h1>
+                                <h1><?= tr("Mirrors") ?></h1>
                             </div>
                             <div class="divider"></div>
                             <div class="archive-mirrors">
@@ -203,7 +203,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                         </div>
                         <div class="panel" id="version_video_panel">
                             <div class="panel-header">
-                                <h1>Video</h1>
+                                <h1><?= tr("Video") ?></h1>
                             </div>
                             <div class="divider"></div>
                             <div class="archive-video" id="version_video"></div>

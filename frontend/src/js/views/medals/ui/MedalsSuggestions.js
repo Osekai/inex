@@ -4,6 +4,7 @@ import {MedalData} from "../MedalData";
 import {getAverageRGB, rgbToHsl} from "../../../utils/colour";
 import {marked} from "marked";
 import {MedalsUI} from "../MedalsUI";
+import {t} from "@lingui/core/macro";
 
 export class MedalsSuggestions {
     categorized = {};
@@ -14,17 +15,17 @@ export class MedalsSuggestions {
             grid.innerHTML = "";
             grid.classList.add("not-enough");
             grid.appendChild(D2.LucideIcon("frown"));
-            grid.appendChild(D2.Text("h1", "Log in to get medal recommendations!"));
-            grid.appendChild(D2.Text("p", "We'll check what medals you have, and find which ones would be best to go for next"));
-            grid.appendChild(D2.Link("Log in", "button cta", "/login"))
+            grid.appendChild(D2.Text("h1", t`Log in to get medal recommendations!`));
+            grid.appendChild(D2.Text("p", t`We'll check what medals you have, and find which ones would be best to go for next`));
+            grid.appendChild(D2.Link(t`Log in`, "button cta", "/login"))
             return;
         }
         if(userData.user_achievements.length < 60) {
             grid.innerHTML = "";
             grid.classList.add("not-enough");
             grid.appendChild(D2.LucideIcon("frown"));
-            grid.appendChild(D2.Text("h1", "Not enough medals to show recommendations"));
-            grid.appendChild(D2.Text("p", "Get 60 medals first, and then we'll have some to show you!"));
+            grid.appendChild(D2.Text("h1", t`Not enough medals to show recommendations`));
+            grid.appendChild(D2.Text("p", t`Get 60 medals first, and then we'll have some to show you!`));
             return;
         }
         let loaded = false;
@@ -33,15 +34,15 @@ export class MedalsSuggestions {
         let getMessage = () => {
             if(loaded == true) return;
             let funny = [
-                "Matching Hexagons...",
-                "Finding the best match for you...",
-                "Your medal date awaits...",
-                "Checking your best scores...",
-                "Checking your worst scores...",
-                "Fun awaits!",
-                "Finding your least favourite medals...",
-                "Planning your medal getaway",
-                "This is hard..."
+                t`Matching Hexagons...`,
+                t`Finding the best match for you...`,
+                t`Your medal date awaits...`,
+                t`Checking your best scores...`,
+                t`Checking your worst scores...`,
+                t`Fun awaits!`,
+                t`Finding your least favourite medals...`,
+                t`Planning your medal getaway`,
+                t`This is hard...`
             ]
             loaderTexts.prepend(D2.Text("h1", funny[Math.floor(Math.random() * funny.length)]));
             let offset = 0;
@@ -61,7 +62,7 @@ export class MedalsSuggestions {
             grid.innerHTML = "";
             grid.classList.add("not-enough");
             grid.appendChild(D2.LucideIcon("frown"));
-            grid.appendChild(D2.Text("h1", "No recommendations yet"));
+            grid.appendChild(D2.Text("h1", t`No recommendations yet`));
             grid.appendChild(D2.Text("p", suggestions.message));
             return;
         }

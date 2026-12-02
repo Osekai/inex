@@ -3,8 +3,9 @@ import {Div, LucideIcon, Text, Image} from "../utils/dom.js";
 
 
 import '../../css/ui/notifications.css'
-import DOMPurify from "dompurify";
 import {D2} from "../utils/d2";
+import {t} from "@lingui/core/macro";
+import {translateMessage} from "../utils/i18n";
 
 var offset = 0;
 var isMore = true;
@@ -23,54 +24,50 @@ class Type {
         this.accent = accent;
     }
 
-    GetTitle(user, reftype, n) {
-        var str = this.strings[reftype].title.replace("$USER", `<a href="${user.link}">${DOMPurify.sanitize(user.name)}</a>`);
-        var extra = this.strings[reftype].dynamic?.(n) ?? {};
-        for (var [key, val] of Object.entries(extra)) {
-            str = str.replace(key, val);
-        }
-        return str;
+    // sender name is always an element, never part of the translated message
+    FillTitle(el, user, reftype, n) {
+        let userLink = D2.CustomPlus("a", "", {"href": user.link}, user.name);
+        D2.FillTagged(el, this.strings[reftype].title(n), [userLink]);
     }
 
     GetDescription(title, reftype, n) {
-        var plural = title;
-        plural += title.endsWith("s") ? "'" : "'s";
+        let description = this.strings[reftype].description;
+        if (typeof(description) == "undefined" || description == null) return null;
 
-        var tmp = this.strings[reftype].description;
-        if (typeof(tmp) == "undefined" || tmp == null) return null;
-
-        var extra = this.strings[reftype].dynamic?.(n) ?? {};
-
-        var dumb = Math.random() * 9999;
-        tmp = tmp.replace("$TITLEPLURAL", dumb);
-        tmp = tmp.replace("$TITLE", title);
-        tmp = tmp.replace(dumb, plural);
-
-        for (var [key, val] of Object.entries(extra)) {
-            tmp = tmp.replace(key, val);
-        }
-
-        return tmp;
+        return description(title, n);
     }
 }
 
-function String(title, description = null, dynamic = null) {
-    return {title, description, dynamic};
+function String(title, description = null) {
+    return {title, description};
 }
 
-var types = {
-    "comment": new Type("comment", {
-        "medals": String("$USER commented on a medal", "$TITLE"),
-        "users": String("$USER commented on your profile"),
-        "snapshots": String("$USER commented on a version on Archive", "$TITLE"),
-    }, "message-square", 278),
-    "reply": new Type("reply", {
-        "medals": String("$USER replied to your comment", "on $TITLE"),
-        "users": String("$USER replied to $COMMENT_OWNER", "on $TITLEPLURAL profile", (n) => ({
-            "$COMMENT_OWNER": n.Ref_Comments_Reply_Data?.User_ID === userData.id ? "your comment" : "a comment"
-        })),
-        "snapshots": String("$USER replied to your comment", "on $TITLE on Archive"),
-    }, "messages-square", 331),
+// functions because t has to run after the catalog loads
+function GetTypes() {
+    return {
+        "comment": new Type("comment", {
+            "medals": String(() => t`<0/> commented on a medal`, (title) => title),
+            "users": String(() => t`<0/> commented on your profile`),
+            "snapshots": String(() => t`<0/> commented on a version on Archive`, (title) => title),
+        }, "message-square", 278),
+        "reply": new Type("reply", {
+            "medals": String(() => t`<0/> replied to your comment`, (title) => t`on ${title}`),
+            "users": String((n) => {
+                if (n.Ref_Comments_Reply_Data?.User_ID === userData.id) {
+                    return t`<0/> replied to your comment`;
+                }
+                return t`<0/> replied to a comment`;
+            }, (title) => {
+                let titlePossessive = title + "'s";
+                if (title.endsWith("s")) {
+                    titlePossessive = title + "'";
+                }
+                // english possessive, other languages can just use {title}
+                return translateMessage(/*i18n*/ "on {titlePossessive} profile", {title, titlePossessive});
+            }),
+            "snapshots": String(() => t`<0/> replied to your comment`, (title) => t`on ${title} on Archive`),
+        }, "messages-square", 331),
+    };
 }
 
 function ParseNotification(n) {
@@ -90,6 +87,8 @@ function GenerateNotification(raw) {
     if (n.Ref_Medals != null) reftype = "medals";
     else if (n.Ref_Snapshots != null) reftype = "snapshots";
     else if (n.Ref_Users != null) reftype = "users";
+
+    var types = GetTypes();
 
     if (typeof (types[n.Type]) == "undefined") {
         return Text("p", "ERROR: Type " + n.Type + " is not defined!");
@@ -141,7 +140,7 @@ function GenerateNotification(raw) {
     var texts = Div("div");
 
     var titletxt = Text("object", "");
-    titletxt.innerHTML = type.GetTitle(GetUser(), reftype, n);
+    type.FillTitle(titletxt, GetUser(), reftype, n);
     var lower = Text("small", type.GetDescription(title, reftype, n));
     texts.appendChild(titletxt);
     texts.appendChild(lower);
@@ -197,7 +196,7 @@ export default async function LoadMore(auto = true) {
         list.innerHTML = "";
         list.appendChild(D2.Div("no-notifs", () => {
             D2.Icon("smile");
-            D2.Text("p", "You have no notifications!");
+            D2.Text("p", t`You have no notifications!`);
         }))
         return;
     }
@@ -206,7 +205,7 @@ export default async function LoadMore(auto = true) {
     }
 
     if (isMore) {
-        var loadMore = Text("button", "load more?", "button big");
+        var loadMore = Text("button", t`load more?`, "button big");
         list.appendChild(loadMore);
         loadMore.addEventListener("click", async () => {
             loadMore.remove();

@@ -3,13 +3,16 @@ import {UTCify} from "../../utils/time";
 import {formatNumber} from "../../utils/numbers";
 import {GamemodeToName} from "../../utils/osu/gamemode";
 import {categorize, MODE_ORDER} from "./FavouriteMedalPicker";
+import {plural, t} from "@lingui/core/macro";
 
-const SORTS = [
-    {"Name": "Category", "Key": "category"},
-    {"Name": "Most common first", "Key": "common"},
-    {"Name": "Rarest first", "Key": "rare"},
-    {"Name": "Newest first", "Key": "newest"},
-];
+function SortOptions() {
+    return [
+        {"Name": t`Category`, "Key": "category"},
+        {"Name": t`Most common first`, "Key": "common"},
+        {"Name": t`Rarest first`, "Key": "rare"},
+        {"Name": t`Newest first`, "Key": "newest"},
+    ];
+}
 
 // section hues, carried over from eclipse
 const GROUP_HUES = {
@@ -42,7 +45,7 @@ export default class MedalsUnachieved {
         });
         document.getElementById("medals-unachieved-outer").appendChild(this.el);
 
-        document.getElementById("unachieved-sort").create(SORTS, "Name", 0, "", (item) => {
+        document.getElementById("unachieved-sort").create(SortOptions(), "Name", 0, "", (item) => {
             this.sort = item.Key;
             this.render();
         });
@@ -126,7 +129,9 @@ export default class MedalsUnachieved {
     }
 
     medalTooltip(medal) {
-        return medal.Name + " · " + this.percent(medal) + "% of users have this";
+        let medalName = medal.Name;
+        let percentage = this.percent(medal);
+        return t`${medalName} · ${percentage}% of users have this`;
     }
 
     render() {
@@ -135,7 +140,7 @@ export default class MedalsUnachieved {
         if (this.missing().length == 0) {
             this.el.appendChild(D2.Div("medals-unachieved-done", () => {
                 D2.LucideIcon("party-popper");
-                D2.Text("h3", "Every medal obtained!");
+                D2.Text("h3", t`Every medal obtained!`);
             }));
             return;
         }
@@ -229,14 +234,14 @@ export default class MedalsUnachieved {
                     if (this.sort == "newest") {
                         if (medal.Date_Released) {
                             D2.Text("h3", D2.TimeRelative(UTCify(medal.Date_Released)));
-                            D2.Text("p", "released");
+                            D2.Text("p", t`released`);
                         } else {
-                            D2.Text("h3", "Unknown");
-                            D2.Text("p", "release date");
+                            D2.Text("h3", t`Unknown`);
+                            D2.Text("p", t`release date`);
                         }
                     } else {
                         D2.Text("h3", this.percent(medal) + "%");
-                        D2.Text("p", formatNumber(medal.Count_Achieved_By) + " users");
+                        D2.Text("p", plural(Number(medal.Count_Achieved_By), {one: "# user", other: "# users"}));
                     }
                 });
             });

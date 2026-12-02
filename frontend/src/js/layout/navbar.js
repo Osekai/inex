@@ -3,7 +3,6 @@ import {GetSetting, SetSettings} from "../utils/usersettings";
 import {DoRequest} from "../utils/requests";
 import {Polling} from "../utils/polling";
 import {UTCify} from "../utils/time";
-import {RoleBadge} from "../utils/dom";
 import {t} from "@lingui/core/macro";
 
 export class Settings {
@@ -19,8 +18,8 @@ export class Settings {
                     "title": "osu!"
                 }
             },
-            "title": "Profile links",
-            "description": "Where to go when visiting a player link",
+            "title": t`Profile links`,
+            "description": t`Where to go when visiting a player link`,
             "optionType": "fieldset",
             "local": true,
         }
@@ -110,19 +109,19 @@ export class Process {
             this.elements['user'] = D2.Div("process-state-user", () => {
                 this.elements['avatar'] = D2.Image("avatar", "https://a.ppy.sh/" + userData.id);
                 this.elements['username'] = D2.Text("h1", userData.username);
-                this.elements['text-last'] = D2.Text("small", "Last processed ");
+                this.elements['text-last'] = D2.Text("small", t`Last processed`);
             })
             this.elements['next'] = D2.Div("process-state-next", () => {
                 this.elements['ring'] = D2.Div("process-state-ring");
                 this.elements['texts'] = D2.Div("process-state-texts", () => {
-                    this.elements['text-header'] = D2.Text("h1", "You're not in the queue.");
+                    this.elements['text-header'] = D2.Text("h1", t`You're not in the queue.`);
                     this.elements['text-best'] = D2.Text("h2", ":(");
                     this.elements['text-worse'] = D2.Text("small")
                 })
             })
             D2.Div("info", () => {
                 D2.Icon("info")
-                D2.Text("p", "We slowly refresh everyone's osu! data, prioritizing top players first. This shows when yours is next. Changes can take a few hours to appear.")
+                D2.Text("p", t`We slowly refresh everyone's osu! data, prioritizing top players first. This shows when yours is next. Changes can take a few hours to appear.`)
             })
 
         })
@@ -140,16 +139,19 @@ export class Process {
             document.getElementById("process-state-button").style.setProperty("--progress", Math.round(percent) + "%");
 
             this.elements['ring'].style.setProperty("--progress", Math.round(percent) + "%");
-            this.elements['text-header'].innerText = "You're #" + state.data.position + " in the queue.";
+            const position = state.data.position;
+            this.elements['text-header'].innerText = t`You're #${position} in the queue.`;
 
+            D2.FillTagged(this.elements['text-best'], t`Best case you'll be processed <0/>`, [
+                D2.Text("span", D2.TimeRelative(UTCify(state.data.estimatedNext), {mode: "approx"}))
+            ]);
+            D2.FillTagged(this.elements['text-worse'], t`Worst case you'll be processed <0/>`, [
+                D2.Text("span", D2.TimeRelative(UTCify(state.data.due), {mode: "approx"}))
+            ]);
 
-            this.elements['text-best'].innerText = "Best case you'll be processed ";
-            this.elements['text-worse'].innerText = "Worst case you'll be processed ";
-            this.elements['text-worse'].appendChild(D2.Text("span", D2.TimeRelative(UTCify(state.data.due), {mode: "approx"})));
-            this.elements['text-best'].appendChild(D2.Text("span", D2.TimeRelative(UTCify(state.data.estimatedNext), {mode: "approx"})));
-
-            this.elements['text-last'].innerText = "Last processed ";
-            this.elements['text-last'].appendChild(D2.Text("span", D2.TimeRelative(UTCify(state.data.lastProcessed))));
+            D2.FillTagged(this.elements['text-last'], t`Last processed <0/>`, [
+                D2.Text("span", D2.TimeRelative(UTCify(state.data.lastProcessed)))
+            ]);
         });
 
         this.polling = polling;
@@ -190,15 +192,12 @@ export class LanguagePicker {
                         D2.Text("small", language.EnglishName);
                     }
                 });
+                if (language.Experimental) {
+                    D2.CustomPlus("span", "language-picker-tag", {
+                        "tooltip": t`This translation is still in progress`
+                    }, t`Experimental`);
+                }
             });
-
-            if (language.Experimental) {
-                item.appendChild(RoleBadge({
-                    "Name_Short": t`Experimental`,
-                    "Name_Long": t`This translation is still in progress`,
-                    "Colour": "var(--col-sat-2)"
-                }));
-            }
 
             item.addEventListener("click", () => {
                 this.SetLanguage(language.Code);

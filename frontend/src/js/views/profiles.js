@@ -29,6 +29,7 @@ import "../../css/views/profiles/bio.css";
 import {formatNumber} from "../utils/numbers";
 import {RoleBadge} from "../utils/dom";
 import {CommaSeparatedRolesToRoleArray} from "../utils/groups";
+import {plural, t} from "@lingui/core/macro";
 
 
 class Profiles {
@@ -62,9 +63,12 @@ class Profiles {
 
     // why a rank isn't shown, or null if it's fine
     static RankUnconfirmedReason(profile, globalRank) {
-        if (!profile.InRankingState) return "We're still grabbing this player's data from osu!, check back in a few minutes";
-        if (globalRank == null) return "This player isn't ranked here";
-        if (!Profiles.RankIsAccurate(globalRank)) return "We only track around 80k players, so ranks past #" + formatNumber(Profiles.RANK_CUTOFF) + " aren't accurate";
+        if (!profile.InRankingState) return t`We're still grabbing this player's data from osu!, check back in a few minutes`;
+        if (globalRank == null) return t`This player isn't ranked here`;
+        if (!Profiles.RankIsAccurate(globalRank)) {
+            let rankCutoff = formatNumber(Profiles.RANK_CUTOFF);
+            return t`We only track around 80k players, so ranks past #${rankCutoff} aren't accurate`;
+        }
         return null;
     }
 
@@ -93,9 +97,9 @@ class Profiles {
         console.log(response);
         if (response == null || response.success == false || typeof (response.content) == "undefined") {
             console.error(response.message);
-            new ContentError("This user does not exist", "Please make sure the URL is correct", null, null, [
+            new ContentError(t`This user does not exist`, t`Please make sure the URL is correct`, null, null, [
                 {
-                    "text": "Profiles Home",
+                    "text": t`Profiles Home`,
                     "href": "/profiles"
                 }
             ]);
@@ -201,7 +205,7 @@ class Profiles {
         });
         Profiles.El("[pr-el=country]", (el) => {
             if (!profile.User.country) {
-                el.innerText = "Unknown country";
+                el.innerText = t`Unknown country`;
                 return;
             }
             el.innerText = profile.User.country.name;
@@ -214,7 +218,7 @@ class Profiles {
         });
         Profiles.El("[pr-el=gamemode-rank]", (el) => {
             if (!profile.User.statistics || !profile.User.statistics.global_rank) {
-                el.innerText = "Unranked";
+                el.innerText = t`Unranked`;
                 return;
             }
             el.innerText = formatNumber(profile.User.statistics.global_rank);
@@ -231,14 +235,14 @@ class Profiles {
         })
         Profiles.El("[pr-el=osekai-statistics-joined-osu]", (el) => {
             if (!profile.User.join_date) {
-                el.innerText = "Unknown";
+                el.innerText = t`Unknown`;
                 return;
             }
             el.innerText = D2.TimeRelative(UTCify(profile.User.join_date));
         })
         Profiles.El("[pr-el=osekai-statistics-joined-osekai]", (el) => {
             if (!profile.Osekai || !profile.Osekai.Joined) {
-                el.innerText = "Not an Osekai member";
+                el.innerText = t`Not an Osekai member`;
                 return;
             }
             el.innerText = D2.TimeRelative(UTCify(profile.Osekai.Joined));
@@ -257,7 +261,7 @@ class Profiles {
                             D2.Text("p", "Stdev")
                         })
                         D2.CustomPlus("button", "", {"otab-button": "total"}, () => {
-                            D2.Text("p", "Total")
+                            D2.Text("p", t`Total`)
                         })
                     })
                 })
@@ -266,27 +270,29 @@ class Profiles {
                     D2.CustomPlus("div", "mainarea", {"otab-name": "stdev"}, () => {
                         let stdevGlobal = Profiles.BlankRank(stats.Stdev.Global, stats.Stdev.Global);
                         let stdevCountry = Profiles.BlankRank(stats.Stdev.Global, stats.Stdev.Country);
-                        let global = D2.StyledText("h1", `<strong>#${stdevGlobal}</strong> Global`);
-                        let country = D2.StyledText("h3", `<strong>#${stdevCountry}</strong> Country`);
+                        let global = D2.TaggedText("h1", t`<0>#${stdevGlobal}</0> Global`, ["strong"]);
+                        let country = D2.TaggedText("h3", t`<0>#${stdevCountry}</0> Country`, ["strong"]);
                         Profiles.MarkRank(global, profile, stats.Stdev.Global);
                         Profiles.MarkRank(country, profile, stats.Stdev.Global);
                         country.prepend(D2.Image("flag", "/assets/flags/4x3/" + profile.User.country.code.toLowerCase() + ".svg"))
                         D2.Div("footerarea", () => {
                             D2.StyledText("p", `<strong>${Profiles.BlankValue(stats.Stdev.PP)}</strong>spp`);
-                            D2.StyledText("p", `<strong>${Profiles.BlankValue(stats.Stdev.Accuracy)}%</strong> acc`);
+                            let accuracy = Profiles.BlankValue(stats.Stdev.Accuracy);
+                            D2.TaggedText("p", `<0>${accuracy}%</0> acc`, ["strong"]);
                         })
                     })
                     D2.CustomPlus("div", "mainarea", {"otab-name": "total"}, () => {
                         let totalGlobal = Profiles.BlankRank(stats.Total.Global, stats.Total.Global);
                         let totalCountry = Profiles.BlankRank(stats.Total.Global, stats.Total.Country);
-                        let global = D2.StyledText("h1", `<strong>#${totalGlobal}</strong> Global`);
-                        let country = D2.StyledText("h3", `<strong>#${totalCountry}</strong> Country`);
+                        let global = D2.TaggedText("h1", t`<0>#${totalGlobal}</0> Global`, ["strong"]);
+                        let country = D2.TaggedText("h3", t`<0>#${totalCountry}</0> Country`, ["strong"]);
                         Profiles.MarkRank(global, profile, stats.Total.Global);
                         Profiles.MarkRank(country, profile, stats.Total.Global);
                         country.prepend(D2.Image("flag", "/assets/flags/4x3/" + profile.User.country.code.toLowerCase() + ".svg"))
                         D2.Div("footerarea", () => {
                             D2.StyledText("p", `<strong>${Profiles.BlankValue(stats.Total.PP, 2)}</strong>pp`);
-                            D2.StyledText("p", `<strong>${Profiles.BlankValue(stats.Total.Accuracy, 2)}%</strong> acc`);
+                            let accuracy = Profiles.BlankValue(stats.Total.Accuracy, 2);
+                            D2.TaggedText("p", `<0>${accuracy}%</0> acc`, ["strong"]);
                         })
                     })
                 })
@@ -325,23 +331,29 @@ class Profiles {
             let stats = profile.Statistics.Medals;
             let outer = D2.Div("panel-stats panel-medals-outer " + stats.Quick.Club.cssClass, () => {
                 D2.Image("rank-image", "/public/img/clubs/" + stats.Quick.Club.rank + ".png", "medal")
-                D2.Text("p", "Medals");
+                D2.Text("p", t`Medals`);
                 D2.StyledText("h1", `<strong>${stats.Quick.Club.name}</strong>`);
                 if (profile.InRankingState && Profiles.RankIsAccurate(stats.Ranks.Global)) {
-                    D2.StyledText("h2", `<strong>#${formatNumber(stats.Ranks.Global)}</strong> Global`)
-                    D2.StyledText("h3", `<strong>#${formatNumber(stats.Ranks.Country)}</strong> Country`);
+                    let globalRank = formatNumber(stats.Ranks.Global);
+                    let countryRank = formatNumber(stats.Ranks.Country);
+                    D2.TaggedText("h2", t`<0>#${globalRank}</0> Global`, ["strong"]);
+                    D2.TaggedText("h3", t`<0>#${countryRank}</0> Country`, ["strong"]);
                 }
                 D2.Div("footerarea", () => {
-                    D2.StyledText("p", `<strong>${formatNumber(stats.TotalAchieved)} medals</strong> (${stats.Quick.Percentage}%)`);
+                    let percentage = stats.Quick.Percentage;
+                    D2.TaggedText("p", plural(stats.TotalAchieved, {one: `<0># medal</0> (${percentage}%)`, other: `<0># medals</0> (${percentage}%)`}), ["strong"]);
                     // TODO: progress bar
                     let currentMedals = profile.User.user_achievements.length;
                     let nextClub = stats.Quick.Club.Next();
                     if (nextClub !== null) {
-                        let vx = D2.StyledText("p", formatNumber(nextClub.GetCount(stats.TotalReleased) - stats.TotalAchieved) + " until ", "next-medals");
-                        vx.appendChild(D2.Image("rank-image-small", `/public/img/clubs/${nextClub.rank}.png`))
-                        vx.setAttribute("tooltip", formatNumber(nextClub.GetCount(stats.TotalReleased) - stats.TotalAchieved) + " medals to go until you get to " + nextClub.rank + "% club!");
+                        let medalsToGo = nextClub.GetCount(stats.TotalReleased) - stats.TotalAchieved;
+                        let clubRank = nextClub.rank;
+                        let badge = D2.Image("rank-image-small", `/public/img/clubs/${nextClub.rank}.png`);
+                        let medalsToGoText = formatNumber(medalsToGo);
+                        let vx = D2.TaggedText("p", t`${medalsToGoText} until <0/>`, [badge], "next-medals");
+                        vx.setAttribute("tooltip", plural(medalsToGo, {one: `# medal to go until you get to ${clubRank}% club!`, other: `# medals to go until you get to ${clubRank}% club!`}));
                     } else {
-                        let vx = D2.Text("p", "At the top.");
+                        let vx = D2.Text("p", t`At the top.`);
                     }
                 })
 
@@ -404,7 +416,10 @@ class Profiles {
             if (nextClub !== null) {
                 let currentMedals = profile.User.user_achievements.length;
                 let nextMedals = nextClub.GetCount(stats.TotalReleased);
-                el.innerText = formatNumber(nextMedals - currentMedals);
+                let right = el.parentElement;
+                let badge = right.querySelector("[pr-el=medals-club-next-badge]");
+                let name = right.querySelector("[pr-el=medals-club-next-name]");
+                D2.FillTagged(right, plural(nextMedals - currentMedals, {one: "<0>#</0> medal until <1/> <2/>", other: "<0>#</0> medals until <1/> <2/>"}), [el, badge, name]);
             } else {
                 el.innerText = "";
             }
@@ -413,11 +428,11 @@ class Profiles {
         Profiles.El("[pr-el=medals-percentage]", (el) => {
             el.innerText = stats.Quick.Percentage + "%";
         });
-        Profiles.El("[pr-el=medals-total-achieved]", (el) => {
-            el.innerText = formatNumber(stats.TotalAchieved);
-        });
-        Profiles.El("[pr-el=medals-total-released]", (el) => {
-            el.innerText = formatNumber(stats.TotalReleased);
+        Profiles.El("[pr-el=medals-total]", (el) => {
+            let achieved = formatNumber(stats.TotalAchieved);
+            let achievedEl = el.querySelector("[pr-el=medals-total-achieved]");
+            let releasedEl = el.querySelector("[pr-el=medals-total-released]");
+            D2.FillTagged(el, plural(stats.TotalReleased, {one: `<0>${achieved}</0>/<1>#</1> medal achieved`, other: `<0>${achieved}</0>/<1>#</1> medals achieved`}), [achievedEl, releasedEl]);
         });
 
 
@@ -453,11 +468,13 @@ class Profiles {
                 let item = D2.DivLink("/medals/" + medal.Medal_ID, "medals-rarest-item", () => {
                     D2.MedalIcon(medal.Link, false, true);
                     D2.Text("h3", medal.Name);
-                    D2.StyledText("p", `<strong>${Math.round(medal.Frequency * 100 * 10000) / 10000}%</strong> of users`);
-                    D2.Text("small", formatNumber(medal.Count_Achieved_By) + " users");
+                    let percentage = Math.round(medal.Frequency * 100 * 10000) / 10000;
+                    D2.TaggedText("p", t`<0>${percentage}%</0> of users`, ["strong"]);
+                    D2.Text("small", plural(Number(medal.Count_Achieved_By), {one: "# user", other: "# users"}));
                 });
                 if (medal.Obtained_Date) {
-                    item.setAttribute("tooltip", "Achieved " + D2.TimeFull(UTCify(medal.Obtained_Date)));
+                    let obtainedDate = D2.TimeFull(UTCify(medal.Obtained_Date));
+                    item.setAttribute("tooltip", t`Achieved ${obtainedDate}`);
                 }
                 el.appendChild(item);
             }
@@ -570,8 +587,8 @@ class Profiles {
 
                 let empty = D2.Div("medal-favourite-empty", () => {
                     D2.LucideIcon("star");
-                    D2.Text("h3", "Pick a favourite medal");
-                    D2.Text("p", "Show off the one you're proudest of");
+                    D2.Text("h3", t`Pick a favourite medal`);
+                    D2.Text("p", t`Show off the one you're proudest of`);
                 });
                 empty.addEventListener("click", () => {
                     this.FavouriteMedal_Change();
@@ -583,14 +600,17 @@ class Profiles {
             el.style.display = "";
             // same shape as the rarest box next to it, heading on top then the medal
             let card = D2.DivLink("/medals/" + medal.Medal_ID, "medal-favourite-card", () => {
-                D2.StyledText("p", `<i data-lucide="star"></i> Favourite Medal`);
+                let heading = D2.StyledText("p", `<i data-lucide="star"></i> `);
+                heading.append(t`Favourite Medal`);
                 D2.Div("medal-favourite-body", () => {
                     D2.MedalIcon(medal.Link, false, true);
                     D2.Div("medal-favourite-text", () => {
                         D2.Text("h1", medal.Name);
-                        D2.StyledText("h4", `<strong>${Math.round(medal.Frequency * 100 * 10000) / 10000}%</strong> of users · ${formatNumber(medal.Count_Achieved_By)} users`);
+                        let percentage = Math.round(medal.Frequency * 100 * 10000) / 10000;
+                        D2.TaggedText("h4", plural(Number(medal.Count_Achieved_By), {one: `<0>${percentage}%</0> of users · # user`, other: `<0>${percentage}%</0> of users · # users`}), ["strong"]);
                         if (medal.Obtained_Date) {
-                            D2.Text("h4", "Achieved " + D2.TimeFull(UTCify(medal.Obtained_Date)));
+                            let obtainedDate = D2.TimeFull(UTCify(medal.Obtained_Date));
+                            D2.Text("h4", t`Achieved ${obtainedDate}`);
                         }
                     });
                 });
@@ -598,7 +618,7 @@ class Profiles {
 
             if (this.Am_User()) {
                 let edit = D2.IconButton("pencil", "", "medal-favourite-edit");
-                edit.setAttribute("tooltip", "Change favourite medal");
+                edit.setAttribute("tooltip", t`Change favourite medal`);
                 edit.addEventListener("click", (e) => {
                     // it sits inside the medal link
                     e.preventDefault();

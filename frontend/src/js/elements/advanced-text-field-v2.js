@@ -1,6 +1,8 @@
 // ported from anthera (frontend/src/js/elements/advanced-text-field-v2.js)
 // the editor is loaded on demand so it doesn't weigh down every page
 
+import {t} from "@lingui/core/macro";
+
 let urlTabHack = false;
 
 export default class AdvancedTextFieldV2 extends HTMLElement {
@@ -47,7 +49,7 @@ export default class AdvancedTextFieldV2 extends HTMLElement {
     }
 
     connectedCallback() {
-        this.innerHTML = "Loading editor...";
+        this.innerText = t`Loading editor...`;
         this.init().then(() => {
             this.dispatchEvent(this.finishEvent);
             this.loaded = true;

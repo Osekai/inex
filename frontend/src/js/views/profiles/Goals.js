@@ -4,16 +4,24 @@ import {UTCify} from "../../utils/time";
 import {formatNumber} from "../../utils/numbers";
 import {PushToast} from "../../ui/toasts";
 import {Modal, ModalButton, ModalIcon} from "../../ui/overlay";
+import {plural, t} from "@lingui/core/macro";
 
-const WELCOME_TITLE = "Welcome to Goals";
-const WELCOME_BODY = "Goals are a way to keep track of what you're working towards in osu!, from medal counts and pp to badges and rank. Pick a goal type, set a target and hit add, and we'll keep your progress updated and mark it complete once you get there!";
+function WelcomeTitle() {
+    return t`Welcome to Goals`;
+}
 
-const MODES = [
-    {"Key": "osu", "Name": "osu!", "Short": "standard"},
-    {"Key": "taiko", "Name": "osu!taiko", "Short": "taiko"},
-    {"Key": "catch", "Name": "osu!catch", "Short": "catch"},
-    {"Key": "mania", "Name": "osu!mania", "Short": "mania"},
-];
+function WelcomeBody() {
+    return t`Goals are a way to keep track of what you're working towards in osu!, from medal counts and pp to badges and rank. Pick a goal type, set a target and hit add, and we'll keep your progress updated and mark it complete once you get there!`;
+}
+
+function Modes() {
+    return [
+        {"Key": "osu", "Name": "osu!", "Short": "standard"},
+        {"Key": "taiko", "Name": "osu!taiko", "Short": "taiko"},
+        {"Key": "catch", "Name": "osu!catch", "Short": "catch"},
+        {"Key": "mania", "Name": "osu!mania", "Short": "mania"},
+    ];
+}
 
 export default class Goals {
     main;
@@ -57,8 +65,8 @@ export default class Goals {
             let help = document.getElementById("goals-help");
             help.style.display = "";
             help.addEventListener("click", () => {
-                let modal = new Modal(WELCOME_TITLE, WELCOME_BODY, [
-                    new ModalButton("Got it", () => {
+                let modal = new Modal(WelcomeTitle(), WelcomeBody(), [
+                    new ModalButton(t`Got it`, () => {
                         modal.close();
                     })
                 ], new ModalIcon("flag", "#7E95FB"));
@@ -73,13 +81,13 @@ export default class Goals {
     }
 
     getModeName(key) {
-        let mode = MODES.find(m => m.Key == key);
+        let mode = Modes().find(m => m.Key == key);
         if (mode) return mode.Name;
         return key;
     }
 
     getModeShort(key) {
-        let mode = MODES.find(m => m.Key == key);
+        let mode = Modes().find(m => m.Key == key);
         if (mode) return mode.Short;
         return key;
     }
@@ -93,14 +101,19 @@ export default class Goals {
     getTitle(goal, type) {
         let value = this.format(goal.Value);
 
-        if (goal.Type == "rank") return `Reach <strong>#${value}</strong> Global Rank`;
-        if (goal.Type == "country-rank") return `Reach <strong>#${value}</strong> Country Rank`;
-        if (goal.Type == "medals-percent") return `Reach <strong>${value}%</strong> of all Medals`;
-        if (goal.Type == "level") return `Reach Level <strong>${value}</strong>`;
-        if (goal.Type == "ss-count") return `Get <strong>${value}</strong> SS Ranks`;
-        if (goal.Type == "badges") return `Earn <strong>${value}</strong> Badges`;
+        if (goal.Type == "rank") return D2.TaggedText("h2", t`Reach <0>#${value}</0> Global Rank`, ["strong"]);
+        if (goal.Type == "country-rank") return D2.TaggedText("h2", t`Reach <0>#${value}</0> Country Rank`, ["strong"]);
+        if (goal.Type == "medals-percent") return D2.TaggedText("h2", t`Reach <0>${value}%</0> of all Medals`, ["strong"]);
+        if (goal.Type == "level") return D2.TaggedText("h2", t`Reach Level <0>${value}</0>`, ["strong"]);
+        // counted ones need plural forms, unknown (null) values fall through to the generic title
+        if (goal.Value !== null) {
+            let count = Number(goal.Value);
+            if (goal.Type == "ss-count") return D2.TaggedText("h2", t({message: plural(count, {one: "Get <0>#</0> SS Rank", other: "Get <0>#</0> SS Ranks"}), comment: "SS is an osu! rank, keep it in English"}), ["strong"]);
+            if (goal.Type == "badges") return D2.TaggedText("h2", plural(count, {one: "Earn <0>#</0> Badge", other: "Earn <0>#</0> Badges"}), ["strong"]);
+        }
 
-        return `Reach <strong>${value}</strong> ${type.Name}`;
+        let typeName = type.Name;
+        return D2.TaggedText("h2", t`Reach <0>${value}</0> ${typeName}`, ["strong"]);
     }
 
     // unfinished first (closest to done on top), then finished (newest on top)
@@ -127,15 +140,15 @@ export default class Goals {
             if (this.main.Am_User()) {
                 this.els.list.appendChild(D2.Div("goal-welcome", () => {
                     D2.LucideIcon("flag");
-                    D2.Text("h2", WELCOME_TITLE);
-                    D2.Text("p", WELCOME_BODY);
+                    D2.Text("h2", WelcomeTitle());
+                    D2.Text("p", WelcomeBody());
                 }));
                 return;
             }
 
             this.els.list.appendChild(D2.Div("goal-empty", () => {
                 D2.LucideIcon("flag");
-                D2.Text("p", "This user doesn't have any goals yet.");
+                D2.Text("p", t`This user doesn't have any goals yet.`);
             }));
             return;
         }
@@ -155,7 +168,7 @@ export default class Goals {
             D2.Div("goal-body", () => {
                 D2.Div("goal-top", () => {
                     D2.Custom("i", type.Icon + " goal-icon");
-                    D2.StyledText("h2", this.getTitle(goal, type));
+                    this.getTitle(goal, type);
                     if (goal.Gamemode !== null) {
                         let mode = D2.Div("goal-mode-tag", () => {
                             D2.Custom("i", "icon-gamemode-" + goal.Gamemode);
@@ -174,7 +187,7 @@ export default class Goals {
                     if (complete) {
                         D2.Div("goal-done", () => {
                             D2.LucideIcon("check");
-                            D2.Text("p", "Done");
+                            D2.Text("p", t`Done`);
                         });
                     } else {
                         D2.Text("p", Math.floor(progress * 100) + "%");
@@ -201,18 +214,20 @@ export default class Goals {
 
             D2.Div("goal-footer", () => {
                 if (complete && goal.Claimed) {
-                    D2.StyledText("p", `Completed <strong>${D2.TimeRelative(UTCify(goal.Claimed))}</strong>`);
+                    let time = D2.TimeRelative(UTCify(goal.Claimed));
+                    D2.TaggedText("p", t`Completed <0>${time}</0>`, ["strong"]);
                 } else if (complete) {
-                    D2.Text("p", "Completed");
+                    D2.Text("p", t`Completed`);
                 } else if (goal.Creation_Date) {
-                    D2.StyledText("p", `Started <strong>${D2.TimeRelative(UTCify(goal.Creation_Date))}</strong>`);
+                    let time = D2.TimeRelative(UTCify(goal.Creation_Date));
+                    D2.TaggedText("p", t`Started <0>${time}</0>`, ["strong"]);
                 } else {
                     D2.Text("p", "");
                 }
 
                 if (this.main.Am_User()) {
                     let del = D2.IconButton("x", "", "goal-delete");
-                    del.setAttribute("tooltip", "Delete goal");
+                    del.setAttribute("tooltip", t`Delete goal`);
                     del.addEventListener("click", () => {
                         this.confirmDelete(goal);
                     });
@@ -243,7 +258,7 @@ export default class Goals {
             });
 
             D2.Div("goal-input-row", () => {
-                input = D2.Input("Target", "number");
+                input = D2.Input(t`Target`, "number");
                 input.min = "0";
                 input.addEventListener("keydown", (e) => {
                     if (e.key == "Enter") this.addGoal(input);
@@ -256,7 +271,7 @@ export default class Goals {
                 });
                 D2._currentParent.appendChild(this.els.modeSelector);
 
-                let add = D2.IconButton("plus", "Add", "lumen-button primary");
+                let add = D2.IconButton("plus", t`Add`, "lumen-button primary");
                 add.addEventListener("click", () => {
                     this.addGoal(input);
                 });
@@ -320,12 +335,14 @@ export default class Goals {
 
     confirmDelete(goal) {
         let type = this.getType(goal.Type);
-        let modal = new Modal("Delete this goal?", `Your ${this.format(goal.Value)} ${type.Name} goal will be gone for good.`, [
-            new ModalButton("Delete", async () => {
+        let goalValue = this.format(goal.Value);
+        let typeName = type.Name;
+        let modal = new Modal(t`Delete this goal?`, t`Your ${goalValue} ${typeName} goal will be gone for good.`, [
+            new ModalButton(t`Delete`, async () => {
                 modal.close();
                 await this.deleteGoal(goal);
             }),
-            new ModalButton("Cancel", () => {
+            new ModalButton(t`Cancel`, () => {
                 modal.close();
             })
         ], new ModalIcon("alert-triangle", "#ff623e"));

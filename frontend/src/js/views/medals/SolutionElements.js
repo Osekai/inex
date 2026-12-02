@@ -1,5 +1,6 @@
 import {StarRatingColour, StarRatingColourText} from "../../utils/starRatingColour";
 import {Div, LucideIcon} from "../../utils/dom";
+import {t} from "@lingui/core/macro";
 
 export class StarRating extends HTMLElement {
     constructor() {
@@ -42,28 +43,28 @@ export class Note extends HTMLElement {
         this.classList.add(this.nodeName);
 
         var icon = LucideIcon("book-plus");
-        var tooltip = "Solution Note";
+        var tooltip = t`Solution Note`;
         this.style.setProperty("--background", "#fffa");
 
         if(this.nodeName === "STABLE-DIFFERENCE") {
             icon = LucideIcon("triangle-alert");
-            tooltip = "Stable Differences"
+            tooltip = t`Stable Differences`
             this.style.setProperty("--background", "#dd4a68");
         }
 
         if(this.hasAttribute("advice")) {
             icon = LucideIcon("hand-helping");
-            tooltip = "Advice"
+            tooltip = t`Advice`
             this.style.setProperty("--background", "#39FFA0");
         }
         if(this.hasAttribute("extra")) {
             icon = LucideIcon("info");
-            tooltip = "Extra Info"
+            tooltip = t`Extra Info`
             this.style.setProperty("--background", "#66b3ff");
         }
         if(this.hasAttribute("important")) {
             icon = LucideIcon("siren");
-            tooltip = "Important"
+            tooltip = t`Important`
             this.style.setProperty("--background", "#dd4a68");
         }
 

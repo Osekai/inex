@@ -55,13 +55,11 @@ class Translations
 
         $header = $_SERVER["HTTP_ACCEPT_LANGUAGE"] ?? "";
         foreach (explode(",", $header) as $part) {
-            $tag = str_replace("-", "_", trim(explode(";", $part)[0]));
+            $tag = trim(explode(";", $part)[0]);
             if ($tag === "") continue;
 
-            if (in_array($tag, $available, true)) return $tag;
-
-            $primary = explode("_", $tag)[0];
-            if (in_array($primary, $available, true)) return $primary;
+            $match = Languages::Match($tag);
+            if ($match !== null) return $match;
         }
 
         return self::$sourceLocale;
@@ -153,7 +151,7 @@ class Translations
     }
 
     // debug language: swaps the words in an icu message, leaves placeholders, plural keys and tags alone
-    public static array $debugWords = ["gay", "fish", "is", "screaming"];
+    public static array $debugWords = ["test1_php", "test1_php", "test1_php", "test1_php"];
 
     public static function Scramble(string $message): string
     {

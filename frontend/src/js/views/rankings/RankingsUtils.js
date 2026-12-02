@@ -1,6 +1,7 @@
 import {D2} from "../../utils/d2";
 import {Clubs} from "../../utils/clubs";
 import {formatPlayTime} from "../../utils/time";
+import {t, plural} from "@lingui/core/macro";
 
 function formatNumber(value, decimals = 0) {
     return Number(value).toLocaleString(undefined, {
@@ -9,16 +10,77 @@ function formatNumber(value, decimals = 0) {
     });
 }
 
+// categories, type names, options and search columns are keys, these map them to what is shown
+export function getCategoryLabel(category) {
+    const labels = {
+        "Medals": t`Medals`,
+        "Mappers": t`Mappers`,
+        "Badges": t`Badges`
+    };
+
+    return labels[category] ?? category;
+}
+
+export function getTypeName(key) {
+    const names = {
+        "medals_users": t`Users`,
+        "medals_rarity": t`Rarity`,
+        "pp": "PP",
+        "level": t`Level`,
+        "accuracy": t`Accuracy`,
+        "replays": t`Replays`,
+        "mapsets": t`Mapsets`,
+        "subscribers": t`Subscribers`,
+        "badges": t`Badges`,
+        "playtime": t`Playtime`
+    };
+
+    return names[key] ?? key;
+}
+
+export function getOptionLabel(key) {
+    const labels = {
+        "stdev": t`Standard Deviation`,
+        "total": t`Total`,
+        "ranked": "Ranked",
+        "loved": "Loved"
+    };
+
+    return labels[key] ?? key;
+}
+
+export function getSearchableLabel(key) {
+    const labels = {
+        "Username": t`Username`,
+        "User ID": t`User ID`,
+        "Rarest Medal": t`Rarest Medal`,
+        "Country": t`Country`,
+        "Medal Name": t`Medal Name`
+    };
+
+    return labels[key] ?? key;
+}
+
+function getScoreGraphTooltip(prefix, value) {
+    if (prefix === "level") {
+        return t`${value} level`;
+    }
+    if (prefix === "accuracy") {
+        return t`${value} accuracy`;
+    }
+    if (prefix === "hours") {
+        return plural(value, {one: "# hour", other: "# hours"});
+    }
+
+    return `${value} ${prefix}`;
+}
+
 export const helpers = {
     "stdev": {
         "type": "toggle",
         "options": {
-            "stdev": {
-                "label": "Standard Deviation"
-            },
-            "total": {
-                "label": "Total"
-            }
+            "stdev": {},
+            "total": {}
         }
     },
 
@@ -38,7 +100,7 @@ export const helpers = {
         "type": "ranktext",
         "data": (data) => {
             return {
-                "label": "Rank",
+                "label": t`Rank`,
                 "content": "#" + data.Rank
             }
         },
@@ -50,7 +112,6 @@ export const types = {
 
     "medals_users": {
         "category": "Medals",
-        "name": "Users",
         "icon": "users",
         "searchable": [
             "Username",
@@ -64,9 +125,10 @@ export const types = {
             {
                 "type": "text",
                 "data": (data) => {
+                    const medalCount = Number(data.Count_Medals);
                     return {
-                        "label": "Medals",
-                        "content": formatNumber(data.Count_Medals) + " medals"
+                        "label": t`Medals`,
+                        "content": plural(medalCount, {one: "# medal", other: "# medals"})
                     }
                 }
             },
@@ -74,7 +136,7 @@ export const types = {
                 "type": "medal",
                 "data": (data) => {
                     return {
-                        "label": "Rarest Medal",
+                        "label": t`Rarest Medal`,
                         "content": data.Medal_Data
                     }
                 }
@@ -83,7 +145,7 @@ export const types = {
                 "type": "medalClub",
                 "data": (data) => {
                     return {
-                        "label": "Club",
+                        "label": t`Club`,
                         "content": data.Medal_Percentage
                     }
                 }
@@ -93,7 +155,6 @@ export const types = {
 
     "medals_rarity": {
         "category": "Medals",
-        "name": "Rarity",
         "icon": "star",
         "searchable": ["Medal Name"],
         "columns": [
@@ -121,8 +182,9 @@ export const types = {
                 "type": "text",
                 "data": (data) => {
                     return {
-                        "label": "Group",
-                        "content": `<i class="icon-gamemode-${data.Gamemode}"></i>` + data.Grouping
+                        "label": t`Group`,
+                        "content": `<i class="icon-gamemode-${data.Gamemode}"></i>` + data.Grouping,
+                        "html": true
                     }
                 }
             },
@@ -130,8 +192,9 @@ export const types = {
                 "type": "text",
                 "data": (data) => {
                     return {
-                        "label": "held by",
-                        "content": "<strong>" + (data.Frequency * 100).toFixed(6) + "%</strong>"
+                        "label": t`held by`,
+                        "content": "<strong>" + (data.Frequency * 100).toFixed(6) + "%</strong>",
+                        "html": true
                     }
                 }
             },
@@ -139,7 +202,7 @@ export const types = {
                 "type": "text",
                 "data": (data) => {
                     return {
-                        "label": "users",
+                        "label": t`users`,
                         "content": formatNumber(data.Count_Achieved_By)
                     }
                 }
@@ -149,7 +212,6 @@ export const types = {
 
     "pp": {
         "category": "All Mode",
-        "name": "PP",
         "icon": "area-chart",
         "searchable": [
             "Username",
@@ -166,7 +228,7 @@ export const types = {
                 "type": "text",
                 "data": (data, options) => {
                     return {
-                        "label": (options.type === "total" ? "total pp" : "standard deviated pp"),
+                        "label": (options.type === "total" ? t({message: "total pp", comment: "pp is an osu! term, keep it in English"}) : t({message: "standard deviated pp", comment: "pp is an osu! term, keep it in English"})),
                         "content": formatNumber(options.type === "total" ? data.PP_Total : data.PP_Stdev) + "pp",
                         "labelPosition": "after"
                     }
@@ -176,7 +238,7 @@ export const types = {
                 "type": "text",
                 "data": (data, options) => {
                     return {
-                        "label": (options.type === "total" ? "standard deviated pp" : "total pp"),
+                        "label": (options.type === "total" ? t({message: "standard deviated pp", comment: "pp is an osu! term, keep it in English"}) : t({message: "total pp", comment: "pp is an osu! term, keep it in English"})),
                         "content": formatNumber(options.type === "total" ? data.PP_Stdev : data.PP_Total) + "pp",
                         "labelPosition": "after"
                     }
@@ -202,7 +264,6 @@ export const types = {
 
     "level": {
         "category": "All Mode",
-        "name": "Level",
         "icon": "hexagon",
         "searchable": [
             "Username",
@@ -219,7 +280,7 @@ export const types = {
                 "type": "text",
                 "data": (data, options) => {
                     return {
-                        "label": (options.type === "total" ? "total level" : "standard deviated level"),
+                        "label": (options.type === "total" ? t`total level` : t`standard deviated level`),
                         "content": formatNumber(options.type === "total" ? data.Level_Total : data.Level_Stdev, 2),
                         "labelPosition": "after"
                     }
@@ -245,7 +306,6 @@ export const types = {
 
     "accuracy": {
         "category": "All Mode",
-        "name": "Accuracy",
         "icon": "target",
         "searchable": [
             "Username",
@@ -261,7 +321,7 @@ export const types = {
             {
                 "type": "text",
                 "data": (data, options) => {
-                    let label = (options.type === "total" ? "total accuracy" : "standard deviated accuracy");
+                    let label = (options.type === "total" ? t`total accuracy` : t`standard deviated accuracy`);
                     return {
                         "label": label,
                         "content": (options.type === "total" ? data.Accuracy_Total : data.Accuracy_Stdev)
@@ -288,7 +348,6 @@ export const types = {
 
     "replays": {
         "category": "All Mode",
-        "name": "Replays",
         "icon": "rotate-ccw",
         "searchable": [
             "Username",
@@ -301,9 +360,10 @@ export const types = {
             {
                 "type": "text",
                 "data": (data) => {
+                    const replayCount = Number(data.Count_Replays_Watched);
                     return {
-                        "label": "replays watched",
-                        "content": formatNumber(data.Count_Replays_Watched) + " replays watched"
+                        "label": t`replays watched`,
+                        "content": plural(replayCount, {one: "# replay watched", other: "# replays watched"})
                     }
                 }
             }
@@ -312,7 +372,6 @@ export const types = {
 
     "mapsets": {
         "category": "Mappers",
-        "name": "Mapsets",
         "icon": "map",
         "searchable": [
             "Username",
@@ -323,8 +382,8 @@ export const types = {
             "type": {
                 "type": "toggle",
                 "options": {
-                    "ranked": {"label": "Ranked"},
-                    "loved": {"label": "Loved"}
+                    "ranked": {},
+                    "loved": {}
                 }
             }
         },
@@ -334,9 +393,11 @@ export const types = {
             {
                 "type": "text",
                 "data": (data, options) => {
+                    const rankedCount = Number(data.Count_Maps_Ranked);
+                    const lovedCount = Number(data.Count_Maps_Loved);
                     return {
-                        "label": (options.type === "ranked" ? "ranked maps" : "loved maps"),
-                        "content": (options.type === "ranked" ? formatNumber(data.Count_Maps_Ranked) + " ranked maps" : formatNumber(data.Count_Maps_Loved) + " loved maps")
+                        "label": (options.type === "ranked" ? t({message: "ranked maps", comment: "Ranked and Loved are osu! beatmap statuses, keep them in English"}) : t({message: "loved maps", comment: "Ranked and Loved are osu! beatmap statuses, keep them in English"})),
+                        "content": (options.type === "ranked" ? t({message: plural(rankedCount, {one: "# ranked map", other: "# ranked maps"}), comment: "Ranked and Loved are osu! beatmap statuses, keep them in English"}) : t({message: plural(lovedCount, {one: "# loved map", other: "# loved maps"}), comment: "Ranked and Loved are osu! beatmap statuses, keep them in English"}))
                     }
                 }
             }
@@ -345,7 +406,6 @@ export const types = {
 
     "subscribers": {
         "category": "Mappers",
-        "name": "Subscribers",
         "icon": "user-plus",
         "searchable": [
             "Username",
@@ -358,9 +418,10 @@ export const types = {
             {
                 "type": "text",
                 "data": (data) => {
+                    const subscriberCount = Number(data.Count_Subscribers);
                     return {
-                        "label": "subscribers",
-                        "content": formatNumber(data.Count_Subscribers) + " subscribers"
+                        "label": t`subscribers`,
+                        "content": plural(subscriberCount, {one: "# subscriber", other: "# subscribers"})
                     }
                 }
             }
@@ -369,7 +430,6 @@ export const types = {
 
     "badges": {
         "category": "Badges",
-        "name": "Badges",
         "icon": "award",
         "searchable": [
             "Username",
@@ -382,9 +442,10 @@ export const types = {
             {
                 "type": "text",
                 "data": (data) => {
+                    const badgeCount = Number(data.Count_Badges);
                     return {
-                        "label": "badges",
-                        "content": formatNumber(data.Count_Badges) + " badges"
+                        "label": t`badges`,
+                        "content": plural(badgeCount, {one: "# badge", other: "# badges"})
                     }
                 }
             }
@@ -393,7 +454,6 @@ export const types = {
 
     "playtime": {
         "category": "All Mode",
-        "name": "Playtime",
         "icon": "clock-o",
         "searchable": [
             "Username",
@@ -408,11 +468,12 @@ export const types = {
             {
                 "type": "text",
                 "data": (data, options) => {
+                    const stdevHours = Math.round(data.Play_Time_Stdev / 60);
                     return {
-                        "label": "playtime",
+                        "label": t`playtime`,
                         "content": options.type === "total"
                             ? formatPlayTime(data.Play_Time_Total)
-                            : formatNumber(data.Play_Time_Stdev / 60) + " hours"
+                            : plural(stdevHours, {one: "# hour", other: "# hours"})
                     }
                 }
             },
@@ -447,12 +508,20 @@ export const columnTypes = {
     },
     "text": (data) => {
         return D2.Div("coltype-text", () => {
-            D2.StyledText("p", data.content);
+            if (data.html === true) {
+                D2.StyledText("p", data.content);
+            } else {
+                D2.Text("p", data.content);
+            }
         })
     },
     "text-short": (data) => {
         return D2.Div("coltype-text coltype-text-short", () => {
-            D2.StyledText("p", data.content);
+            if (data.html === true) {
+                D2.StyledText("p", data.content);
+            } else {
+                D2.Text("p", data.content);
+            }
         })
     },
     "ranktext": (data) => {
@@ -554,7 +623,7 @@ export const columnTypes = {
                 if (data.prefix === "pp") {
                     bar.setAttribute("tooltip", formatNumber(v[k]) + "pp")
                 } else {
-                    bar.setAttribute("tooltip", `${v[k]} ${data.prefix}`)
+                    bar.setAttribute("tooltip", getScoreGraphTooltip(data.prefix, v[k]))
                 }
             }
         })
@@ -576,9 +645,9 @@ export const columnTypes = {
                 }
             })
             if(data.content) {
-                el.setAttribute("tooltip", "You have this medal!");
+                el.setAttribute("tooltip", t`You have this medal!`);
             } else {
-                el.setAttribute("tooltip", "You don't have this medal yet.");
+                el.setAttribute("tooltip", t`You don't have this medal yet.`);
             }
             return el;
         }
@@ -586,7 +655,7 @@ export const columnTypes = {
             let x = D2.Div("coltype-check tooltip", () => {
                 D2.Icon("info")
             })
-            x.setAttribute("tooltip", "Log in to see if you have this medal!");
+            x.setAttribute("tooltip", t`Log in to see if you have this medal!`);
             return x;
         }
     }

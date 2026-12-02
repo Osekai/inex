@@ -2,6 +2,7 @@ import '../../css/elements/medal-icon.css'
 import {MedalIcons} from "../data/MedalIcons";
 import {rgbToHsl} from "../utils/colour";
 import {D2} from "../utils/d2";
+import {t} from "@lingui/core/macro";
 
 
 class MedalIcon extends HTMLElement {
@@ -26,7 +27,7 @@ class MedalIcon extends HTMLElement {
 
         // one prebuilt png instead of a base plus an inline svg, much lighter when there's lots on a page
         if (this.image) {
-            let image = D2.Image("base", "/assets/medals/client/" + key + ".png", null, "medal");
+            let image = D2.Image("base", "/assets/medals/client/" + key + ".png", null, t`medal`);
             this.base = image;
             let imageWrapper = document.createElement("div");
             imageWrapper.classList.add("base-wrapper");

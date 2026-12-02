@@ -1,3 +1,5 @@
+import {plural} from "@lingui/core/macro";
+
 export function TimeTransform_MM_SS(time) {
     var minutes = Math.floor(time / 60);
     var seconds = time % 60;
@@ -23,9 +25,9 @@ export function formatPlayTime(minutes) {
     const mins = totalMinutes % 60;
 
     const parts = [];
-    if (days > 0) parts.push(`${days} day${days !== 1 ? "s" : ""}`);
-    if (hours > 0) parts.push(`${hours} hour${hours !== 1 ? "s" : ""}`);
-    if (mins > 0 || parts.length === 0) parts.push(`${mins} minute${mins !== 1 ? "s" : ""}`);
+    if (days > 0) parts.push(plural(days, {one: "# day", other: "# days"}));
+    if (hours > 0) parts.push(plural(hours, {one: "# hour", other: "# hours"}));
+    if (mins > 0 || parts.length === 0) parts.push(plural(mins, {one: "# minute", other: "# minutes"}));
 
     return parts.join(", ");
 }

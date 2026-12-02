@@ -2,6 +2,7 @@ import "../../css/views/profiles_home.css";
 import {DoRequest} from "../utils/requests";
 import {D2} from "../utils/d2";
 import {formatNumber} from "../utils/numbers";
+import {plural, t} from "@lingui/core/macro";
 
 const SEARCH_DELAY = 300;
 const MIN_LENGTH = 2;
@@ -46,7 +47,7 @@ async function search(query) {
     }
 
     if (response.content.length == 0) {
-        results.appendChild(message("No users found"));
+        results.appendChild(message(t`No users found`));
     }
     for (let user of response.content) {
         let row = userRow(user.id, user.username, user.country_code);
@@ -85,7 +86,7 @@ async function fillList(attr, url, extra) {
     list.innerHTML = "";
 
     if (response.success !== true || response.content.length == 0) {
-        list.appendChild(message("Nothing here yet"));
+        list.appendChild(message(t`Nothing here yet`));
         return;
     }
 
@@ -94,7 +95,8 @@ async function fillList(attr, url, extra) {
         if (extra) {
             extraText = extra(user);
         }
-        list.appendChild(userRow(user.User_ID, user.Name ?? ("User " + user.User_ID), extraText));
+        let userId = user.User_ID;
+        list.appendChild(userRow(user.User_ID, user.Name ?? t`User ${userId}`, extraText));
     }
 }
 
@@ -119,12 +121,15 @@ async function loadLeaderboard() {
 
     list.innerHTML = "";
     if (response.success !== true || response.content.length == 0) {
-        list.appendChild(message("Nothing here yet"));
+        list.appendChild(message(t`Nothing here yet`));
         return;
     }
 
     for (let user of response.content) {
-        let value = formatNumber(user.Value) + (type == "medals" ? " medals" : "pp");
+        let value = formatNumber(user.Value) + "pp";
+        if (type == "medals") {
+            value = plural(Number(user.Value), {one: "# medal", other: "# medals"});
+        }
         list.appendChild(userRow(user.ID, user.Name, value, user.Rank));
     }
 }

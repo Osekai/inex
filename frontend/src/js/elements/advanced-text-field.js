@@ -1,3 +1,4 @@
+import {t} from "@lingui/core/macro";
 
 class AdvancedTextField extends HTMLElement {
     constructor() {
@@ -8,7 +9,7 @@ class AdvancedTextField extends HTMLElement {
     finishEvent = new Event("finishevent");
 
     connectedCallback() {
-        this.innerHTML = "Loading editor";
+        this.innerText = t`Loading editor`;
         import("@wangeditor/editor")
             .then(({createEditor, createToolbar, i18nChangeLanguage}) => {
                 var that = this;
@@ -20,7 +21,7 @@ class AdvancedTextField extends HTMLElement {
                 editor_el.className = "body";
 
                 const editorConfig = {
-                    placeholder: 'Type here...',
+                    placeholder: t`Type here...`,
                     lang: "English",
                     onChange(editor) {
                         const html = editor.getHtml()

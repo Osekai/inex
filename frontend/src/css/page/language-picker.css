@@ -25,12 +25,21 @@
         color: var(--col-text-l1);
     }
 
-    .role-badge {
-        font-size: 12px;
-        height: 20px;
-        padding: 0 8px;
-        flex-shrink: 0;
+    &.active .language-picker-tag {
+        color: var(--col-text-l1);
+        background: color-mix(in srgb, var(--col-text-l1) 20%, transparent);
     }
+}
+
+.language-picker-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 200px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--col-text-l2);
+    background: color-mix(in srgb, var(--col-sat-1) 30%, transparent);
 }
 
 .language-picker-flag {

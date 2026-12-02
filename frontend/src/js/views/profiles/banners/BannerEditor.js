@@ -9,6 +9,7 @@ import {Range} from "./inputs/range";
 import {ColorHue} from "./inputs/color-hue";
 import {ColourPicker} from "./inputs/colour-picker";
 import {ColourGradient} from "./inputs/colour-gradient";
+import {t} from "@lingui/core/macro";
 
 export class BannerEditor {
     static inputTypes = {
@@ -43,12 +44,12 @@ export class BannerEditor {
         let editor = D2.Div("panel banner-editor-inner", () => {
             D2.Div("banner-editor-header", () => {
                 D2.Div("input-with-text slide", () => {
-                    D2.Text("p", "Name");
+                    D2.Text("p", t`Name`);
                     this.els.name = D2.Input(" ", "text", banner.Name);
                 });
                 // looks like a dropdown, opens the theme picker
                 this.els.theme = D2.Custom("button", "input-with-text slide banner-theme-select", () => {
-                    D2.Text("p", "Theme");
+                    D2.Text("p", t`Theme`);
                     D2.Div("banner-theme-select-inner", () => {
                         this.els.themeName = D2.Text("span", banner.Theme.Name);
                         D2.LucideIcon("chevron-down");
@@ -73,12 +74,12 @@ export class BannerEditor {
             this.els.inputArea = D2.Div("banner-editor-inputs", () => {
             });
             D2.Div("banner-editor-buttons", () => {
-                this.els.save = D2.Button("Save", "primary", () => {
+                this.els.save = D2.Button(t`Save`, "primary", () => {
                     this.Save(true);
                 });
                 // fills the gap between the other buttons and delete
                 this.els.linkBox = this.RenderLinkBox();
-                this.els.delete = D2.Button("Delete", "danger", () => {
+                this.els.delete = D2.Button(t`Delete`, "danger", () => {
                     this.Delete();
                 });
             });
@@ -99,7 +100,7 @@ export class BannerEditor {
         let formats = [
             {"Key": "bbcode", "Name": "BBCode (osu!)"},
             {"Key": "markdown", "Name": "Markdown"},
-            {"Key": "raw", "Name": "Raw Link"},
+            {"Key": "raw", "Name": t`Raw Link`},
         ];
         let current = "bbcode";
         let buttons = [];
@@ -134,10 +135,10 @@ export class BannerEditor {
             });
 
             let copy = D2.IconButton("clipboard", "", "banner-link-copy");
-            copy.setAttribute("tooltip", "Copy");
+            copy.setAttribute("tooltip", t`Copy`);
             copy.addEventListener("click", () => {
                 navigator.clipboard.writeText(text.value);
-                PushToast({"theme": "success", "content": "Copied banner link!", time: 3});
+                PushToast({"theme": "success", "content": t`Copied banner link!`, time: 3});
             });
         });
 
@@ -333,7 +334,7 @@ export class BannerEditor {
                 "Settings": this.banner.Settings,
                 "Gamemode": this.banner.Gamemode || "",
             })
-        }, "Saving changes!");
+        }, t`Saving changes!`);
 
         if (resp.success !== true) {
             PushToast({"theme": "error", "content": resp.message});
@@ -343,8 +344,8 @@ export class BannerEditor {
         this.SetChangesMade(false); // saved. dont need to shout a user
 
         if (report) PushToast({
-            "theme": "success", "content": "Saved your banner!", buttons: {
-                "Copy Link": () => {
+            "theme": "success", "content": t`Saved your banner!`, buttons: {
+                [t`Copy Link`]: () => {
                     navigator.clipboard.writeText(this.GetLink());
                 }
             },
@@ -355,12 +356,13 @@ export class BannerEditor {
     }
 
     Delete() {
-        let modal = new Modal("Delete this banner?", this.banner.Name + " will be gone for good, and any links to it will stop working.", [
-            new ModalButton("Delete", async () => {
+        let bannerName = this.banner.Name;
+        let modal = new Modal(t`Delete this banner?`, t`${bannerName} will be gone for good, and any links to it will stop working.`, [
+            new ModalButton(t`Delete`, async () => {
                 modal.close();
                 await this.DeleteConfirmed();
             }),
-            new ModalButton("Cancel", () => {
+            new ModalButton(t`Cancel`, () => {
                 modal.close();
             })
         ], new ModalIcon("alert-triangle", "#ff623e"));

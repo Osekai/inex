@@ -180,7 +180,12 @@ export class Graph {
 
         if (this._lastNearest !== nearest) {
             this._lastNearest = nearest;
-            this.tooltip.innerHTML = this.renderTooltip(nearest.raw);
+            const rendered = this.renderTooltip(nearest.raw);
+            if (rendered instanceof Node) {
+                this.tooltip.replaceChildren(rendered);
+            } else {
+                this.tooltip.innerHTML = rendered;
+            }
         }
         this.tooltip.classList.add("visible");
 

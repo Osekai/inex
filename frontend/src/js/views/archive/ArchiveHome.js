@@ -5,6 +5,7 @@ import {UTCify} from "../../utils/time";
 import {marked} from "marked";
 import EmblaCarousel from "embla-carousel";
 import Autoplay from "embla-carousel-autoplay";
+import {t, plural} from "@lingui/core/macro";
 
 export class ArchiveHome {
     static carousel = null;
@@ -59,13 +60,14 @@ export class ArchiveHome {
 
         let subtitle = document.getElementById("home_subtitle");
         subtitle.innerHTML = "";
-        subtitle.appendChild(D2.StyledText("span", "archiving <strong>" + versions.length + "</strong> osu! versions from " + (oldest ?? 2007) + " to now"));
+        const oldestYear = oldest ?? 2007;
+        subtitle.appendChild(D2.TaggedText("span", plural(versions.length, {one: `archiving <0>#</0> osu! version from ${oldestYear} to now`, other: `archiving <0>#</0> osu! versions from ${oldestYear} to now`}), ["strong"]));
 
         let stats = [
-            [versions.length.toLocaleString(), "versions archived"],
-            [downloads.toLocaleString(), "downloads"],
-            [archivers.size.toLocaleString(), "archivers"],
-            [oldest ?? "-", "oldest version"],
+            [versions.length.toLocaleString(), t`versions archived`],
+            [downloads.toLocaleString(), t`downloads`],
+            [archivers.size.toLocaleString(), t`archivers`],
+            [oldest ?? "-", t`oldest version`],
         ];
 
         let outer = document.getElementById("home_stats");
@@ -102,8 +104,7 @@ export class ArchiveHome {
         outer.innerHTML = "";
         for (let version of versions) {
             let years = today.getFullYear() - ArchiveData.ReleaseDate(version).getFullYear();
-            let text = years + " years ago";
-            if (years == 1) text = "1 year ago";
+            let text = plural(years, {one: "# year ago", other: "# years ago"});
             outer.appendChild(this.Row(version, text));
         }
         this.SetHidden("home_today_panel", versions.length == 0);
@@ -116,8 +117,8 @@ export class ArchiveHome {
         let outer = document.getElementById("home_popular");
         outer.innerHTML = "";
         versions.slice(0, 5).forEach((version, index) => {
-            let downloads = (parseInt(version.Analytics_Downloads) || 0).toLocaleString();
-            outer.appendChild(this.Row(version, downloads + " downloads", index + 1));
+            let downloads = parseInt(version.Analytics_Downloads) || 0;
+            outer.appendChild(this.Row(version, plural(downloads, {one: "# download", other: "# downloads"}), index + 1));
         });
         this.SetHidden("home_popular_panel", versions.length == 0);
     }
@@ -149,15 +150,19 @@ export class ArchiveHome {
                     D2.Div("title", () => {
                         if (feature.Meta_Name != null) D2.Text("h1", feature.Meta_Name);
                         D2.Text("h2", feature.Version);
-                        let line = "released " + D2.TimeFull(ArchiveData.ReleaseDate(feature), {style: "short"});
-                        if (feature.Archiver_Name != null) line += " · archived by " + feature.Archiver_Name;
+                        let releaseDate = D2.TimeFull(ArchiveData.ReleaseDate(feature), {style: "short"});
+                        let line = t`released ${releaseDate}`;
+                        if (feature.Archiver_Name != null) {
+                            let archiverName = feature.Archiver_Name;
+                            line += " · " + t`archived by ${archiverName}`;
+                        }
                         D2.Text("h3", line);
                     });
                     D2.Div("divider");
                     let description = D2.Div("description");
                     description.innerHTML = marked.parse(feature.Description);
                     this.VersionLink(version, "button cta pill-button", () => {
-                        D2.Text("span", "View this version!");
+                        D2.Text("span", t`View this version!`);
                     });
                 });
             });

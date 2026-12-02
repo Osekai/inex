@@ -33,7 +33,7 @@ use Database\Session; ?>
             <div>
 
                 <i data-lucide="cog" class="close-button"></i>
-                <h1>Settings</h1>
+                <h1><?= tr("Settings") ?></h1>
             </div>
             <button dropdown-button="settings-dropdown">
                 <i data-lucide="x"></i>
@@ -45,7 +45,7 @@ use Database\Session; ?>
     </div>
 </div>
 <div class="navbar" bug="navbar" bug-name="Navbar">
-    <a class="skip-link" href='#main'>Skip to content</a>
+    <a class="skip-link" href='#main'><?= tr("Skip to content") ?></a>
     <div class="navbar-upper">
         <div class="navbar-left">
             <a href="/">
@@ -105,11 +105,11 @@ use Database\Session; ?>
                 if (Session::LoggedIn()) {
                     ?>
 
-                    <a class="navbar-right-button" id="process-state-button" tooltip="process state"
+                    <a class="navbar-right-button" id="process-state-button" tooltip="<?= tr("process state") ?>"
                        dropdown-button="process-dropdown">
                         <div class="radial-progress"></div>
                     </a>
-                    <a dropdown-button="bugs" tooltip="suggestions / bugs"
+                    <a dropdown-button="bugs" tooltip="<?= tr("suggestions / bugs") ?>"
                        class="navbar-right-button"><i data-lucide="bug"></i></a>
                     <div dropdown-mode="legacy" dropdown="bugs"
                          class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden">
@@ -117,10 +117,10 @@ use Database\Session; ?>
                         <div id="bug-reporter-bug" class="button"><?= tr("Report a bug") ?></div>
                         <div id="bug-reporter-feedback" class="button"><?= tr("Feature request / Other feedback") ?></div>
                     </div>
-                    <a class="navbar-right-button" tooltip="settings" dropdown-button="settings-dropdown">
+                    <a class="navbar-right-button" tooltip="<?= tr("settings") ?>" dropdown-button="settings-dropdown">
                         <i data-lucide="cog"></i>
                     </a>
-                    <a class="navbar-right-button" tooltip="notifications" id="notif-button"
+                    <a class="navbar-right-button" tooltip="<?= tr("notifications") ?>" id="notif-button"
                        dropdown-button="notifs-dropdown">
                         <i data-lucide="bell"></i>
                         <?php
@@ -138,14 +138,14 @@ use Database\Session; ?>
                          class="notifications-overlay">
                         <h1>
                             <i data-lucide="bell"></i>
-                            Notifications
+                            <?= tr("Notifications") ?>
                         </h1>
                         <div id="notifications" class="notification-list"></div>
                     </div>
                     <?php
                 } else {
                     ?>
-                    <a tooltip="report a bug" class="navbar-right-button"
+                    <a tooltip="<?= tr("report a bug") ?>" class="navbar-right-button"
                        href="https://github.com/Osekai/inex/issues/new/">
                         <i data-lucide="bug"></i>
                     </a>
@@ -157,7 +157,7 @@ use Database\Session; ?>
                      class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden">
                     <h1><?= tr("Settings") ?></h1>
                     <label setting-item="global.profileLinks" class="navbar-pfp-dropdown-item">
-                        <p>Where to go when clicking on a profile?</p>
+                        <p><?= tr("Where to go when clicking on a profile?") ?></p>
                         <fieldset>
 
                         </fieldset>
@@ -171,7 +171,7 @@ use Database\Session; ?>
             <div class="navbar-pfp-container">
                 <button dropdown-button="pfp-dropdown"><img class="pfp"
                                                             src="<?= Database\Session::GetPFP() ?>"
-                                                            alt="Your Profile Picture"></button>
+                                                            alt="<?= tr("Your Profile Picture") ?>"></button>
                 <div dropdown-mode="legacy" dropdown="pfp-dropdown"
                      class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden"
                      id="navbar-profile-dropdown">
@@ -181,7 +181,7 @@ use Database\Session; ?>
                         <a class="navbar-pfp-dropdown-header"
                            href="/profiles/<?= Session::UserData()['id'] ?>">
                             <img src="<?= Database\Session::UserData()['avatar_url'] ?>"
-                                 alt="Your Profile Picture">
+                                 alt="<?= tr("Your Profile Picture") ?>">
                             <div>
                                 <h1>
                                     <?= Database\Session::UserData()['username'] ?>
@@ -190,13 +190,13 @@ use Database\Session; ?>
                             </div>
                         </a>
                         <a no-url-replace href="/profiles/<?= Session::UserData()['id'] ?>"
-                           class="navbar-pfp-dropdown-item"><i data-lucide="user"></i>Your profile</a>
+                           class="navbar-pfp-dropdown-item"><i data-lucide="user"></i><?= tr("Your profile") ?></a>
                         <a no-url-replace href="https://osu.ppy.sh/u/<?= Session::UserData()['id'] ?>"
-                           class="navbar-pfp-dropdown-item"><i data-lucide="user"></i>Your profile on osu!</a>
-                        <a href="/logout" class="navbar-pfp-dropdown-item"><i data-lucide="log-out"></i>Log Out</a>
+                           class="navbar-pfp-dropdown-item"><i data-lucide="user"></i><?= tr("Your profile on osu!") ?></a>
+                        <a href="/logout" class="navbar-pfp-dropdown-item"><i data-lucide="log-out"></i><?= tr("Log Out") ?></a>
                     <?php } else {
                         ?>
-                        <a href="/login" class="navbar-pfp-dropdown-item"><i simple-icon="osu"></i> Log in with osu!</a>
+                        <a href="/login" class="navbar-pfp-dropdown-item"><i simple-icon="osu"></i> <?= tr("Log in with osu!") ?></a>
                     <?php } ?>
                     <div class="debug">
                         <h3>Debug Options</h3>
@@ -225,6 +225,5 @@ use Database\Session; ?>
     <?= $page; ?>
 </div>
 <div class="footer hidden">
-    <small>Rendered in {TIME} / Application
-        Revision <?= ApplicationVersion::revision() ?></small>
+    <small><?= tr("Rendered in {time} / Application Revision {revision}", ["time" => "{TIME}", "revision" => ApplicationVersion::revision()]) ?></small>
 </div>

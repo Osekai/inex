@@ -169,6 +169,13 @@ class Languages
         ],
     ];
 
+    // browser languages that don't line up with a code by themselves
+    public static array $aliases = [
+        "no" => "nb_NO",
+        "nn" => "nb_NO",
+        "tl" => "fil",
+    ];
+
     public static function DebugEnabled(): bool
     {
         return INSTANCE == "dev";
@@ -196,6 +203,40 @@ class Languages
     public static function Codes(): array
     {
         return array_column(self::Visible(), "Code");
+    }
+
+    // best language for a browser tag like pt-PT or zh-CN, null if nothing is close
+    public static function Match(string $tag): ?string
+    {
+        $tag = str_replace("-", "_", trim($tag));
+        $codes = self::Codes();
+
+        foreach ($codes as $code) {
+            if (strcasecmp($code, $tag) === 0) return $code;
+        }
+
+        $primary = strtolower(explode("_", $tag)[0]);
+        if (isset(self::$aliases[$primary])) return self::$aliases[$primary];
+
+        // traditional chinese readers shouldn't land on simplified, english until there's a zh_Hant
+        if ($primary === "zh" && preg_match('/^zh_(hant|tw|hk|mo)/i', $tag)) return null;
+
+        // es-419, es-AR, es-CO... are latin american spanish, plain es and es-ES stay on spain
+        if ($primary === "es" && strcasecmp($tag, "es") !== 0 && strcasecmp($tag, "es_ES") !== 0) {
+            $latinAmerican = self::Match("es_MX");
+            if ($latinAmerican !== null) return $latinAmerican;
+        }
+
+        foreach ($codes as $code) {
+            if (strtolower($code) === $primary) return $code;
+        }
+
+        // pt -> pt_BR, zh -> zh_Hans
+        foreach ($codes as $code) {
+            if (strtolower(explode("_", $code)[0]) === $primary) return $code;
+        }
+
+        return null;
     }
 
     // the list with flag urls, for the picker

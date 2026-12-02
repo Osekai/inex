@@ -3,6 +3,7 @@ import {D2} from "../../utils/d2";
 import {Modal, ModalButton, ModalIcon, Overlay} from "../../ui/overlay";
 import {PushToast} from "../../ui/toasts";
 import {BannerEditor} from "./banners/BannerEditor";
+import {t} from "@lingui/core/macro";
 
 export default class Banners {
     main;
@@ -29,7 +30,7 @@ export default class Banners {
 
             });
             // mobile only, goes back to the list
-            this.els.back = D2.Button("Back to banners", "", () => {
+            this.els.back = D2.Button(t`Back to banners`, "", () => {
                 this.el.classList.remove("editing");
             });
             this.els.back.classList.add("banner-back");
@@ -80,7 +81,8 @@ export default class Banners {
                 iframeOuter = D2.Div("banner-list-item-shadow", () => {})
                 D2.Div("banner-list-item-metadata", () => {
                     D2.Text("h1", banner.Name)
-                    D2.Text("h3", "using theme " + banner.Theme.Name)
+                    let themeName = banner.Theme.Name;
+                    D2.Text("h3", t`using theme ${themeName}`)
                 })
             })
             let iframe = document.createElement("iframe");
@@ -104,7 +106,7 @@ export default class Banners {
         }
 
         if (this.main.Am_User()) {
-            let create = D2.Button("Create Banner", "primary", () => {
+            let create = D2.Button(t`Create Banner`, "primary", () => {
                 this.openCreate();
             });
             this.els.list.appendChild(create);
@@ -115,13 +117,14 @@ export default class Banners {
         if (!this.main.Am_User()) return;
 
         if (this.editor && this.editor.changesMade) {
-            let modal = new Modal("Discard your changes?", "You have unsaved changes on " + this.editor.banner.Name + ", opening another banner will lose them.", [
-                new ModalButton("Discard", () => {
+            let bannerName = this.editor.banner.Name;
+            let modal = new Modal(t`Discard your changes?`, t`You have unsaved changes on ${bannerName}, opening another banner will lose them.`, [
+                new ModalButton(t`Discard`, () => {
                     modal.close();
                     this.editor.SetChangesMade(false);
                     this.openEditor(banner);
                 }),
-                new ModalButton("Cancel", () => {
+                new ModalButton(t`Cancel`, () => {
                     modal.close();
                 })
             ], new ModalIcon("alert-triangle", "#ff623e"));
@@ -134,7 +137,7 @@ export default class Banners {
         if (!copy.Gamemode) copy.Gamemode = this.main.gamemode;
         this.editor = new BannerEditor(copy, this.els.preview, this.els.editor, {
             pickTheme: (cb) => {
-                this.openThemePicker("Change theme", cb);
+                this.openThemePicker(t`Change theme`, cb);
             },
             saved: () => {
                 this.loadList();
@@ -158,7 +161,7 @@ export default class Banners {
     }
 
     openCreate() {
-        this.openThemePicker("Create a banner", async (theme) => {
+        this.openThemePicker(t`Create a banner`, async (theme) => {
             let resp = await DoRequest("POST", "/api/profiles/banners/create", {"theme": theme.Key});
             if (resp.success !== true) {
                 PushToast({"theme": "error", "content": resp.message});

@@ -4,6 +4,7 @@ import {PushToast} from "../../ui/toasts";
 import {Overlay} from "../../ui/overlay";
 import {Misc} from "../../utils/misc";
 import {GamemodeToName} from "../../utils/osu/gamemode";
+import {t} from "@lingui/core/macro";
 
 export const MODE_ORDER = ["all", "osu", "taiko", "catch", "mania"];
 
@@ -44,13 +45,13 @@ export function OpenFavouriteMedalPicker(profile, onSaved) {
     let overlay = null;
 
     let inner = D2.Div("panel medal-picker", () => {
-        D2.Text("h1", "Pick your favourite medal");
+        D2.Text("h1", t`Pick your favourite medal`);
         D2.Div("divider", () => {
         });
 
         D2.Div("medal-picker-search", () => {
             D2.LucideIcon("search");
-            search = D2.Input("Search your medals...", "text");
+            search = D2.Input(t`Search your medals...`, "text");
         });
 
         D2.Div("medal-picker-list", () => {
@@ -105,14 +106,14 @@ export function OpenFavouriteMedalPicker(profile, onSaved) {
                 sections.push(section);
             }
 
-            noResults = D2.Text("p", "No medals match that search", "medal-picker-empty");
+            noResults = D2.Text("p", t`No medals match that search`, "medal-picker-empty");
         });
 
         D2.Div("button-row", () => {
-            D2.Button("Cancel", "", () => {
+            D2.Button(t`Cancel`, "", () => {
                 overlay.remove();
             });
-            D2.Button("Confirm", "cta", () => {
+            D2.Button(t`Confirm`, "cta", () => {
                 save();
             });
         });

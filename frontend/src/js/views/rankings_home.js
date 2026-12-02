@@ -1,8 +1,9 @@
 import "../../css/views/rankings_home.css";
-import {columnTypes, types} from "./rankings/RankingsUtils";
+import {columnTypes, types, getCategoryLabel, getTypeName} from "./rankings/RankingsUtils";
 import {D2} from "../utils/d2";
 import {DoRequest} from "../utils/requests";
 import {PushToast} from "../ui/toasts";
+import {t} from "@lingui/core/macro";
 
 let categoryIcons = {
     "Medals": "hexagon",
@@ -19,13 +20,13 @@ for(let cat of cats) {
     let panel = D2.Div("category-panel", () => {
         D2.Div("", () => {
             D2.Icon(categoryIcons[cat] ?? "circle")
-            D2.Text("h1", cat)
+            D2.Text("h1", getCategoryLabel(cat))
         })
         D2.Div("buttongrid", () => {
             for(var key in types) {
                 if(types[key].category == cat) {
                     D2.CustomPlus("a", "buttonpanel", {"href": "/rankings/"+key}, () => [
-                        D2.Text("p", types[key].name),
+                        D2.Text("p", getTypeName(key)),
                         D2.Icon(types[key].icon ?? "circle")
                     ])
                 }
@@ -49,7 +50,7 @@ document.getElementById("add_addbutton").addEventListener("click", async () => {
         PushToast({"theme": "warning", "content": resp.message});
     }
     else {
-        PushToast({"theme": "success", "content": "Added user to ranking"});
+        PushToast({"theme": "success", "content": t`Added user to ranking`});
     }
 
     addpanel.classList.remove("loading");
