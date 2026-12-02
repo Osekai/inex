@@ -22,7 +22,18 @@
         return match[1];
     }
 
+    // the url only has ?checksum= on permalinks, weblate usually moves between units with ?offset=,
+    // but the canonical link always points at the current unit
     function currentChecksum() {
+        const canonical = document.querySelector("link[rel=canonical]");
+        if (canonical) {
+            const checksum = new URL(canonical.href, window.location.href).searchParams.get("checksum");
+            if (checksum) return checksum;
+        }
+
+        const input = document.getElementById("id_checksum");
+        if (input && input.value) return input.value;
+
         return new URLSearchParams(window.location.search).get("checksum");
     }
 
