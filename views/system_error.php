@@ -1,6 +1,6 @@
 <div class="page-container-inner">
     <div class="panel">
-        <h1>System Error</h1>
+        <h1><?= tr("System Error") ?></h1>
         <div class="divider"></div>
         <h1>
             <?= $title ?>

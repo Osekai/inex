@@ -5,7 +5,7 @@ if (Site::$base_loaded == false) {
 }
 ?>
 <noscript>
-    Sorry, Javascript is required to view this page!
+    <?= tr("Sorry, Javascript is required to view this page!") ?>
 </noscript>
 
 <!DOCTYPE html>

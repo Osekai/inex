@@ -17,7 +17,15 @@ function fatal_handler() {
 
         $errfile = str_replace("/var/www/anthera/data/www/anthera.art", "", $errfile);
 
-        echo "<br><br><br><center><p>There was a fatal error rendering this page</p>";
+        $message = "There was a fatal error rendering this page";
+        if (function_exists("tr")) {
+            try {
+                $message = tr("There was a fatal error rendering this page");
+            } catch (\Throwable $e) {
+            }
+        }
+
+        echo "<br><br><br><center><p>" . $message . "</p>";
         echo "<small>" . $errfile . ":" . $errline . " (" . $errstr . ")</small></center>";
     }
 }

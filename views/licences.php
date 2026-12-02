@@ -2,8 +2,8 @@
 
 use Site\Embed;
 
-Embed::SetTitle("Osekai • Licences");
-Embed::SetDescription("The open source software Osekai is built with");
+Embed::SetTitle("Osekai • " . trText("Licences"));
+Embed::SetDescription(trText("The open source software Osekai is built with"));
 
 // ported from anthera: views/licences.php
 function renderLicence(array $package)
@@ -50,7 +50,7 @@ if (file_exists("./vendor/composer/installed.json")) {
     foreach ($installed['packages'] ?? [] as $package) {
         if (in_array($package['name'], $devPackages)) continue;
 
-        $licenseText = "(license text not found)";
+        $licenseText = trText("(license text not found)");
         foreach (["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE", "LICENCE.md", "COPYING"] as $file) {
             $path = "./vendor/" . $package['name'] . "/" . $file;
             if (file_exists($path)) {
@@ -76,8 +76,8 @@ if (file_exists("./vendor/composer/installed.json")) {
 ?>
 <div class="page-container-inner">
     <div class="markdown dark">
-        <h1>Licences</h1>
-        <p>Osekai is built on top of a lot of open source software. Thank you to everyone who works on these!</p>
+        <h1><?= tr("Licences") ?></h1>
+        <p><?= tr("Osekai is built on top of a lot of open source software. Thank you to everyone who works on these!") ?></p>
     </div>
 
     <div class="licences">

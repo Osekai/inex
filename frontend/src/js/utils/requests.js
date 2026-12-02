@@ -5,6 +5,7 @@ import {Overlay} from "../ui/overlay";
 import {LoaderOverlay} from "../ui/loader-overlay";
 import {deleteFromDB, getFromDB, openDB, putInDB} from "./indexeddb";
 import {PushToast} from "../ui/toasts";
+import {t} from "@lingui/core/macro";
 
 const DEFAULT_RETRY_COUNT = 0;
 const DEFAULT_CACHE_TTL = 5; // seconds
@@ -79,21 +80,21 @@ function handleEnvelope(data, url) {
     if (typeof data?.success === "undefined") return data;
 
     if (data.message === "no_permission") {
-        PushToast({ theme: "error", content: "Your account is not currently allowed to do this action." });
+        PushToast({ theme: "error", content: t`Your account is not currently allowed to do this action.` });
         throw new RequestError("no_permission");
     }
 
     if (data.message === "rate_limited") {
-        PushToast({ theme: "error", content: "Slow down! You are being rate limited." });
+        PushToast({ theme: "error", content: t`Slow down! You are being rate limited.` });
         throw new RequestError("rate_limited");
     }
 
     if (data.success === -1) {
         PushToast({
             theme: "error",
-            content: "Unknown backend error, please contact support",
+            content: t`Unknown backend error, please contact support`,
             buttons: {
-                "More Info": () => showBackendError(data.content),
+                [t`More Info`]: () => showBackendError(data.content),
             },
         });
         throw new RequestError("backend_error", { body: data.content });
@@ -116,7 +117,7 @@ function showBackendError(content) {
         D2.Text("h1", field);
         D2.Text("pre", String(content[field] ?? "").replace("\\n", "\n"));
     }
-    const close = D2.Button("close");
+    const close = D2.Button(t`close`);
     D2._currentParent = null;
 
     close.addEventListener("click", () => overlay.remove());

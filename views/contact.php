@@ -1,9 +1,9 @@
 <div class="page-container-inner">
 
     <div class="markdown dark">
-        <h1>Hi! Want to get in touch?</h1>
-        <p>The quickest way is to join the <a>Osekai Discord server</a> or contact me (Tanza) directly on Discord at @tanza3d!</p>
-        <p>Alternatively, you can shoot me a mail at archie@untone.uk</p>
+        <h1><?= tr("Hi! Want to get in touch?") ?></h1>
+        <p><?= tr("The quickest way is to join the <0>Osekai Discord server</0> or contact me (Tanza) directly on Discord at @tanza3d!", null, null, ['<a>']) ?></p>
+        <p><?= tr("Alternatively, you can shoot me a mail at archie@untone.uk") ?></p>
     </div>
 </div>
 

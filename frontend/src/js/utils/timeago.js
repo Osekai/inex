@@ -1,33 +1,60 @@
-import TimeAgo from 'javascript-time-ago'
-import en from 'javascript-time-ago/locale/en'
-import { round } from 'javascript-time-ago/steps'
+import {i18n} from "@lingui/core"
+import {t, plural} from "@lingui/core/macro"
 
-TimeAgo.addDefaultLocale(en)
+// native intl instead of javascript-time-ago, so every site language works without shipping extra locale data
+const MINUTE = 60
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+const WEEK = 7 * DAY
+const MONTH = 30.4375 * DAY
+const YEAR = 365.25 * DAY
 
-// run fn over a label that's either a string or a { one, other, ... } object
-const mapLabel = (labels, fn) =>
-    typeof labels === 'string'
-        ? fn(labels)
-        : Object.fromEntries(Object.entries(labels).map(([k, v]) => [k, fn(v)]))
+const defaultSteps = [
+    {unit: "second", size: 1, limit: MINUTE},
+    {unit: "minute", size: MINUTE, limit: HOUR},
+    {unit: "hour", size: HOUR, limit: DAY},
+    {unit: "day", size: DAY, limit: WEEK},
+    {unit: "week", size: WEEK, limit: 30 * DAY},
+    {unit: "month", size: MONTH, limit: YEAR},
+    {unit: "year", size: YEAR, limit: Infinity},
+]
 
-const approxLabels = Object.fromEntries(
-    Object.entries(en.long).map(([unit, labels]) => {
-        // seconds stay exact, "in around 5 seconds" sounds silly
-        if (unit === 'second' || typeof labels === 'string') return [unit, labels]
-        return [unit, {
-            ...labels,
-            future: mapLabel(labels.future, (s) => s.replace(/^in /, 'in around ')),
-            past: mapLabel(labels.past, (s) => `around ${s}`),
-        }]
-    })
-)
+// no weeks, "in 2 weeks" is too precise for approximate times
+const approxSteps = defaultSteps.filter((step) => step.unit !== "week").map((step) => {
+    if (step.unit === "day") return {...step, limit: 30 * DAY}
+    return step
+})
 
-TimeAgo.addLabels('en', 'approx', approxLabels)
+function getLocale() {
+    return i18n.locale || "en"
+}
 
-export const timeAgo = new TimeAgo('en-US')
+function formatRelative(date, steps) {
+    const seconds = (date.getTime() - Date.now()) / 1000
+    const step = steps.find((s) => Math.abs(seconds) < s.limit)
+    const value = Math.round(seconds / step.size)
+
+    try {
+        return new Intl.RelativeTimeFormat(getLocale(), {numeric: "auto"}).format(value, step.unit)
+    } catch (e) {
+        return new Intl.RelativeTimeFormat("en", {numeric: "auto"}).format(value, step.unit)
+    }
+}
+
+function joinParts(parts) {
+    try {
+        return new Intl.ListFormat(getLocale(), {type: "unit", style: "narrow"}).format(parts)
+    } catch (e) {
+        return parts.join(" ")
+    }
+}
+
+export function timeAgo(date) {
+    return formatRelative(date, defaultSteps)
+}
 
 export function timeAgoApprox(date) {
-    return timeAgo.format(date, { steps: round, labels: 'approx' })
+    return formatRelative(date, approxSteps)
 }
 
 
@@ -57,15 +84,15 @@ export function timeAgoLarge(date) {
     }
 
     const parts = []
-    if (years > 0) parts.push(`${years} year${years === 1 ? '' : 's'}`)
-    if (months > 0) parts.push(`${months} month${months === 1 ? '' : 's'}`)
+    if (years > 0) parts.push(plural(years, {one: "# year", other: "# years"}))
+    if (months > 0) parts.push(plural(months, {one: "# month", other: "# months"}))
     // only show days if under a year, otherwise it gets noisy
-    if (years === 0 && days > 0) parts.push(`${days} day${days === 1 ? '' : 's'}`)
+    if (years === 0 && days > 0) parts.push(plural(days, {one: "# day", other: "# days"}))
 
     if (parts.length === 0) {
-        return 'just now'
+        return t`just now`
     }
 
-    const joined = parts.join(' ')
-    return future ? `in ${joined}` : `${joined} ago`
+    const joined = joinParts(parts)
+    return future ? t`in ${joined}` : t`${joined} ago`
 }

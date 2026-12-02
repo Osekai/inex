@@ -1,5 +1,6 @@
 import {getMousePosition} from "./mouse";
 import {IconButton} from "./dom";
+import {t} from "@lingui/core/macro";
 import {timeAgo, timeAgoApprox, timeAgoLarge} from "./timeago";
 
 export class D2 {
@@ -315,7 +316,7 @@ export class D2 {
         const {x, y} = getMousePosition();
 
         const el = D2.Div("copied-popup", () => {
-            D2.Text("p", "copied!");
+            D2.Text("p", t`copied!`);
         });
 
         el.style.position = "fixed";
@@ -377,7 +378,7 @@ export class D2 {
     static LoaderArea() {
         return D2.Div("loader-container", () => {
             D2.Loader(true);
-            D2.Text("p", "Loading...");
+            D2.Text("p", t`Loading...`);
         })
     }
 
@@ -398,7 +399,7 @@ export class D2 {
         if (settings.mode === "large") {
             return timeAgoLarge(date);
         }
-        return timeAgo.format(date);
+        return timeAgo(date);
     }
 
     // uses the visitor's regional format

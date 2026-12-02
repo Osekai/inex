@@ -2,8 +2,8 @@
 
 use Site\Embed;
 
-Embed::SetTitle("Medals required for Retro Achiever");
-Embed::SetDescription('A list of every medal required for the "Retro Achiever" medal on the osu! Medal Hunters Discord server!');
+Embed::SetTitle(trText("Medals required for Retro Achiever"));
+Embed::SetDescription(trText('A list of every medal required for the "Retro Achiever" medal on the osu! Medal Hunters Discord server!'));
 
 // ported from eclipse: omh/retro_achiever
 $retroMedals = [
@@ -69,7 +69,7 @@ usort($medals, function ($a, $b) {
     <div class="main">
         <div class="main-left">
             <div class="main-left-title">
-                <p>Medals required for</p>
+                <p><?= tr("Medals required for", null, "heading, the medal name Retro Achiever is shown underneath") ?></p>
                 <h1>Retro Achiever</h1>
             </div>
             <div class="main-medals-list">
