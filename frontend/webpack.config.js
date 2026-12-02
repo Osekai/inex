@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const TranslateSourcesPlugin = require("./build/translate-sources-plugin");
 
 const srcPath = './src';
 const node_modules = "./node_modules";
@@ -152,6 +153,7 @@ function GenerateConfig() {
 
         plugins: [
             new MiniCssExtractPlugin(),
+            new TranslateSourcesPlugin(),
             {
                 apply: (compiler) => {
                     compiler.hooks.afterEmit.tap('AfterEmitPlugin', () => {

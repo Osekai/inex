@@ -2,26 +2,33 @@
 // inex runs in translate mode inside its iframe (see layout/translate.js), weblate gets public/static/weblate-bridge.js injected by nginx
 
 import {D2} from "../utils/d2";
-import {DoRequest} from "../utils/requests";
 import "../elements/searchable-dropdown";
 
 import "../../css/views/translate.css";
 
 const config = window.be.translate;
 const weblateOrigin = new URL(config.weblate).origin;
+const GITHUB_URL = "https://github.com/Osekai/inex/blob/main/";
 
-// checksum => lingui id, the other way round from config.units
+// lingui id => {c: weblate checksum, p: indexes into paths (best first), l: file:line it's from}
+const units = config.data.units;
+const paths = config.data.paths;
+
+// checksum => lingui id
 const idsByChecksum = {};
-for (const id in config.units) {
-    idsByChecksum[config.units[id]] = id;
+for (const id in units) {
+    idsByChecksum[units[id].c] = id;
 }
 
 let language = null;
 let currentPath = "/";
+let currentPathname = "/";
 let pickMode = false;
 let desktopLayout = true;
-// set when we navigate inex to find a string, sent once the new page says hello
-let pendingLocate = null;
+
+// the string we're looking for on the inex side: {request, id, queue, tried, waiting}
+let search = null;
+let searchCounter = 0;
 
 let page, weblateFrame, inexFrame, inexOuter, pathInput, statusText, pickButton, layoutButton, languageDropdown;
 
@@ -53,8 +60,16 @@ function pickLanguage() {
     return codes[0];
 }
 
-function setStatus(text) {
-    statusText.innerText = text;
+function setStatus(text, link = null) {
+    statusText.innerHTML = "";
+    statusText.appendChild(document.createTextNode(text));
+
+    if (link) {
+        const linkElement = D2.Link(link.text, "", link.url);
+        linkElement.target = "_blank";
+        linkElement.rel = "noopener";
+        statusText.appendChild(linkElement);
+    }
 }
 
 function weblateUrl(checksum = null) {
@@ -103,84 +118,154 @@ function setPickMode(enabled) {
 
 // inex -> weblate
 function selectOnWeblate(id) {
-    const checksum = config.units[id];
-    if (checksum == null) {
+    const unit = units[id];
+    if (unit == null) {
         setStatus("This string isn't on Weblate yet, the sync runs every hour");
         return;
     }
-    weblateFrame.src = weblateUrl(checksum);
+    weblateFrame.src = weblateUrl(unit.c);
     setStatus("Opened on Weblate");
 }
 
-// weblate -> inex, tries the current page first
-function showOnInex(id) {
-    pendingLocate = null;
-    setStatus("Looking for the string...");
-    sendToInex({type: "locate", id});
+// weblate -> inex: the current page first, then every page it could be on, best guess first
+function showOnInex(id, waitForPage = false) {
+    searchCounter++;
+
+    const queue = [];
+    for (const index of units[id].p) {
+        queue.push(paths[index]);
+    }
+
+    search = {request: searchCounter, id, queue, tried: new Set(), waiting: false, total: queue.length};
+
+    if (waitForPage) {
+        search.waiting = true;
+        setStatus("Looking for the string...");
+        return;
+    }
+    locateHere();
 }
 
-async function findElsewhere(id) {
-    let response;
-    try {
-        response = await DoRequest("GET", "/api/translate/path/" + encodeURIComponent(id));
-    } catch (e) {
-        setStatus("Couldn't look up where this string is");
+function locateHere() {
+    search.tried.add(currentPathname);
+    search.waiting = false;
+    sendToInex({type: "locate", request: search.request, id: search.id});
+}
+
+function nextPage() {
+    while (search.queue.length > 0) {
+        const path = search.queue.shift();
+        if (search.tried.has(path)) continue;
+
+        search.tried.add(path);
+        search.waiting = true;
+        setStatus("Looking on " + path + "...");
+        navigateInex(path);
+        return true;
+    }
+    return false;
+}
+
+function giveUp() {
+    const location = units[search.id].l;
+    search = null;
+
+    if (location == null) {
+        setStatus("Couldn't find it on any page");
         return;
     }
 
-    if (!response.success) {
-        setStatus("Not seen on any page yet, if you find it, it'll be remembered");
-        return;
+    const file = location.replace(/:\d+$/, "");
+    const line = location.slice(file.length + 1);
+    setStatus("Couldn't find it on any page, it's only shown in some situations. It comes from ", {
+        text: location,
+        url: GITHUB_URL + file + "#L" + line,
+    });
+}
+
+// what the outlined thing is, when it's not just text on the page
+function foundText(message) {
+    if (message.kinds.includes("tooltip")) {
+        return "Found it, it's the tooltip on the outlined element";
     }
-    if (response.content === currentPath) {
-        setStatus("Not on this page right now, it might need something opened first");
+    if (message.attributes.includes("placeholder")) {
+        return "Found it, it's the placeholder in the outlined box";
+    }
+    if (message.attributes.includes("title")) {
+        return "Found it, it's the hover text of the outlined element";
+    }
+    if (message.attributes.includes("aria-label")) {
+        return "Found it, it's read out by screen readers for the outlined element";
+    }
+    if (message.attributes.includes("alt")) {
+        return "Found it, it's the description of the outlined image";
+    }
+    if (message.count > 1) {
+        return "Found it in " + message.count + " places";
+    }
+    return "Found it";
+}
+
+function onLocated(message) {
+    if (search == null) return;
+    if (message.request !== search.request) return;
+
+    if (message.result === "found" || message.result === "revealed") {
+        search = null;
+        setStatus(foundText(message));
         return;
     }
 
-    pendingLocate = id;
-    setStatus("Going to " + response.content);
-    navigateInex(response.content);
+    if (message.result === "title") {
+        search = null;
+        setStatus("It's the page title, the text on the browser tab");
+        return;
+    }
+
+    if (message.result === "inside") {
+        search = null;
+        setStatus("It's inside the outlined part, it only shows once that's opened or used");
+        return;
+    }
+
+    // absent, or hidden with nothing to point at
+    if (!nextPage()) {
+        giveUp();
+    }
 }
 
 function onInexMessage(message) {
     if (message.type === "page") {
         currentPath = message.path;
+        currentPathname = message.path.split("?")[0];
         pathInput.value = message.path;
         // new document, it starts with pick mode off
         sendToInex({type: "pick", enabled: pickMode});
 
-        if (pendingLocate) {
-            const id = pendingLocate;
-            pendingLocate = null;
-            sendToInex({type: "locate", id});
+        if (search && search.waiting) {
+            locateHere();
         }
     }
 
     if (message.type === "select") {
+        // picking something cancels looking for something
+        search = null;
         selectOnWeblate(message.id);
     }
 
     if (message.type === "located") {
-        if (message.count > 0) {
-            if (message.count === 1) {
-                setStatus("Found it");
-            } else {
-                setStatus("Found it in " + message.count + " places");
-            }
-            return;
-        }
-        if (message.rendered) {
-            setStatus("It's on this page but hidden, it might be in a popup or another tab");
-            return;
-        }
-        findElsewhere(message.id);
+        onLocated(message);
     }
 }
 
 function onWeblateMessage(message) {
+    // switching language reloads inex, so a lookup has to wait for the new page
+    let reloading = false;
+
     if (message.lang && message.lang !== language) {
         const known = languages().some((item) => item.Code === message.lang);
         if (known) {
+            reloading = true;
             setLanguage(message.lang, false);
             languageDropdown.value = message.lang;
             languageDropdown.querySelector(".dropdown").innerText = languageName(message.lang);
@@ -193,7 +278,7 @@ function onWeblateMessage(message) {
             setStatus("Osekai doesn't know this string yet, the sync runs every hour");
             return;
         }
-        showOnInex(id);
+        showOnInex(id, reloading);
     }
 }
 

@@ -16,6 +16,12 @@
         background: color-mix(in srgb, var(--col-sat-1) 20%, transparent);
     }
 
+    .translate-box-parent {
+        outline: 2px dashed var(--col-sat-2);
+        outline-offset: 4px;
+        background: color-mix(in srgb, var(--col-sat-1) 10%, transparent);
+    }
+
     .translate-box-located {
         outline: 2px solid var(--col-sat-1);
         outline-offset: 3px;

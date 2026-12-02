@@ -209,9 +209,7 @@ $router->get('/sitemap.xml', function () {
         $output .= addUrl('/badges/' . rawurlencode($badge['Name']), null, '0.1', 'weekly');
     }
 
-    // keep in sync with types in frontend/src/js/views/rankings/RankingsUtils.js
-    $rankings = ["medals_users", "medals_rarity", "pp", "level", "accuracy", "replays", "mapsets", "subscribers", "badges", "playtime"];
-    foreach ($rankings as $ranking) {
+    foreach (\Data\Rankings::PAGES as $ranking) {
         $output .= addUrl('/rankings/' . $ranking, null, '0.7', 'daily');
     }
 

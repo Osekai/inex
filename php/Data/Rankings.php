@@ -9,6 +9,9 @@ use Database\Session;
 
 class Rankings
 {
+    // every /rankings/{type} page, keep in sync with types in frontend/src/js/views/rankings/RankingsUtils.js
+    const PAGES = ["medals_users", "medals_rarity", "pp", "level", "accuracy", "replays", "mapsets", "subscribers", "badges", "playtime"];
+
     static function GenerateSQL($rankingType, $options)
     {
         // where/extra_conditions used to be taken from $options here, but

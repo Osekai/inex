@@ -81,7 +81,7 @@ function otabFadeIn(tab, duration) {
 
 // the container an otab element belongs to, so nested containers don't steal each other's tabs.
 // buttons can point at an outer container with otab-button-container="name"
-function otabOwner(el) {
+export function otabOwner(el) {
     if (el.hasAttribute("otab-button-container")) {
         let name = el.getAttribute("otab-button-container");
         return el.closest(`[otab-container="${name}"]`);

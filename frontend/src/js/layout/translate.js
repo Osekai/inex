@@ -5,6 +5,7 @@
 import {D2} from "../utils/d2";
 import {debounce} from "../utils/debounce";
 import {DoRequest} from "../utils/requests";
+import {otabOwner} from "../ui/otabs";
 
 import "../../css/layout/translate.css";
 
@@ -16,7 +17,8 @@ const MARKER_STRIP = /([^]*)|/g;
 
 const ATTRIBUTES = ["title", "placeholder", "aria-label", "alt", "tooltip", "value"];
 
-// every message we've found, {id, range} for text and {id, element} for attributes and tooltips
+// every message we've found, by kind:
+// text {id, range, startNode, endNode}, attribute {id, element, attribute}, tooltip {id, element}, title {id}
 let found = [];
 // ids rendered on this page, sent to the server so /translate knows where to find them
 let seen = new Set();
@@ -27,6 +29,12 @@ let altHeld = false;
 let hovered = null;
 let located = [];
 let locateTimer = 0;
+let locateRequest = null;
+// set when the string is hidden and the best we can do is point at what it's inside
+let locatedParent = null;
+
+// last time the page changed, locate waits for it to go quiet before saying a string isn't here
+let lastMutation = performance.now();
 
 let layer = null;
 
@@ -110,7 +118,14 @@ function scanText(root) {
         const range = document.createRange();
         range.setStart(item.startNode, item.startOffset);
         range.setEnd(item.endNode, item.endOffset);
-        found.push({id: item.id, range});
+        found.push({
+            id: item.id,
+            kind: "text",
+            range,
+            startNode: item.startNode,
+            endNode: item.endNode,
+            empty: range.collapsed,
+        });
         seen.add(item.id);
     }
 }
@@ -124,7 +139,12 @@ function scanElement(element) {
         const ids = [];
         element.setAttribute(attribute, stripMarkers(value, ids));
         for (const id of ids) {
-            found.push({id, element});
+            // index.js turns [tooltip] into tippy, so that one counts as a tooltip
+            if (attribute === "tooltip") {
+                found.push({id, kind: "tooltip", element});
+            } else {
+                found.push({id, kind: "attribute", element, attribute});
+            }
             seen.add(id);
         }
     }
@@ -135,7 +155,7 @@ function scanElement(element) {
         const ids = [];
         tip.setContent(stripMarkers(tip.props.content, ids));
         for (const id of ids) {
-            found.push({id, element});
+            found.push({id, kind: "tooltip", element});
             seen.add(id);
         }
     }
@@ -155,7 +175,11 @@ function scanTitle() {
 
     const ids = [];
     document.title = stripMarkers(document.title, ids);
+
+    // only the current title counts
+    found = found.filter((item) => item.kind !== "title");
     for (const id of ids) {
+        found.push({id, kind: "title"});
         seen.add(id);
     }
 }
@@ -167,19 +191,51 @@ function scan(root) {
     reportSeen();
 }
 
-// drops anything that got removed from the page
+// drops anything that got removed from the page.
+// a range whose text node gets removed doesn't go away, it collapses onto the parent, so the nodes get checked too
 function prune() {
     found = found.filter((item) => {
-        if (item.range) {
-            return item.range.startContainer.isConnected;
+        if (item.kind === "title") return true;
+
+        if (item.kind === "text") {
+            if (!item.startNode.isConnected) return false;
+            if (!item.endNode.isConnected) return false;
+            if (item.range.collapsed && !item.empty) return false;
+            return true;
         }
+
         return item.element.isConnected;
     });
 }
 
+function elementOf(item) {
+    if (item.kind === "text") {
+        return item.startNode.parentElement;
+    }
+    if (item.kind === "title") {
+        return null;
+    }
+    return item.element;
+}
+
+function isVisible(element) {
+    if (element == null) return false;
+
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+
+    if (element.checkVisibility) {
+        return element.checkVisibility({opacityProperty: true, visibilityProperty: true});
+    }
+    return true;
+}
+
 function rectsOf(item) {
+    if (item.kind === "title") return [];
+    if (!isVisible(elementOf(item))) return [];
+
     let rects = [];
-    if (item.range) {
+    if (item.kind === "text") {
         rects = Array.from(item.range.getClientRects());
     } else {
         rects = [item.element.getBoundingClientRect()];
@@ -212,6 +268,9 @@ function draw() {
     const items = [];
     for (const item of located) {
         items.push({item, className: "translate-box translate-box-located"});
+    }
+    if (locatedParent) {
+        items.push({item: {kind: "element", element: locatedParent}, className: "translate-box translate-box-parent"});
     }
     if (hovered) {
         items.push({item: hovered, className: "translate-box translate-box-hover"});
@@ -262,15 +321,12 @@ function onClick(event) {
     event.stopImmediatePropagation();
 
     located = [item];
+    locatedParent = null;
     draw();
     send({type: "select", id: item.id});
 }
 
-function scrollToItem(item) {
-    let element = item.element;
-    if (item.range) {
-        element = item.range.startContainer.parentElement;
-    }
+function scrollToElement(element) {
     if (element == null) return;
 
     const rect = element.getBoundingClientRect();
@@ -279,36 +335,171 @@ function scrollToItem(item) {
     element.scrollIntoView({block: "center", behavior: "smooth"});
 }
 
-// content can load in after the page, so this keeps trying for a bit
-function locate(id) {
-    clearInterval(locateTimer);
-    let attempts = 0;
+function pageQuiet() {
+    if (document.readyState !== "complete") return false;
 
-    const attempt = () => {
+    // requests.js shows this while anything is loading
+    const loader = document.getElementById("request-loader");
+    if (loader && !loader.classList.contains("loader-hidden")) return false;
+
+    return performance.now() - lastMutation > 300;
+}
+
+// opens whatever is hiding the element: an inactive otab or a closed dropdown. true if it changed anything
+function revealElement(element) {
+    let changed = false;
+
+    // nested ones, a tab inside a dropdown and so on
+    for (let i = 0; i < 4; i++) {
+        let changedThisRound = false;
+
+        const tab = element.closest("[otab-name].otab-hidden");
+        if (tab) {
+            const container = tab.parentElement.closest("[otab-container]");
+            const name = tab.getAttribute("otab-name");
+            if (container) {
+                for (const button of container.querySelectorAll("[otab-button]")) {
+                    if (button.getAttribute("otab-button") !== name) continue;
+                    if (otabOwner(button) !== container) continue;
+                    button.click();
+                    changedThisRound = true;
+                    break;
+                }
+            }
+        }
+
+        const dropdownElement = element.closest("[dropdown]");
+        if (dropdownElement && !dropdownElement.classList.contains("jsdropdown-open")) {
+            let instance = dropdownElement.dropdown;
+            if (instance == null && window.DropdownInstances) {
+                window.DropdownInstances.forEach((candidate) => {
+                    if (candidate.dropdown === dropdownElement) instance = candidate;
+                });
+            }
+            if (instance) {
+                instance.open();
+                changedThisRound = true;
+            }
+        }
+
+        if (!changedThisRound) break;
+        changed = true;
+    }
+
+    return changed;
+}
+
+function nearestVisibleParent(element) {
+    let current = element;
+    while (current && current !== document.body) {
+        if (isVisible(current)) return current;
+        current = current.parentElement;
+    }
+    return null;
+}
+
+function finishLocate(request, result, extra = {}) {
+    clearTimeout(locateTimer);
+    locateRequest = null;
+    draw();
+
+    const message = {type: "located", request: request.request, id: request.id, result};
+    for (const key in extra) {
+        message[key] = extra[key];
+    }
+    send(message);
+}
+
+function showLocated(request, items, result) {
+    located = items;
+    locatedParent = null;
+
+    const kinds = [];
+    for (const item of items) {
+        if (!kinds.includes(item.kind)) kinds.push(item.kind);
+        // the text is in the tooltip, so show it
+        if (item.kind === "tooltip" && item.element._tippy) {
+            item.element._tippy.show();
+        }
+    }
+
+    const attributes = [];
+    for (const item of items) {
+        if (item.kind === "attribute" && !attributes.includes(item.attribute)) attributes.push(item.attribute);
+    }
+
+    scrollToElement(elementOf(items[0]));
+    finishLocate(request, result, {count: items.length, kinds, attributes});
+}
+
+// answers as soon as the string is visible, or once the page has gone quiet and it still isn't.
+// a hidden string gets its tab/dropdown opened, otherwise whatever it's inside gets pointed at
+function locate(requestId, id) {
+    clearTimeout(locateTimer);
+
+    const request = {request: requestId, id, started: performance.now(), revealed: false};
+    locateRequest = request;
+    located = [];
+    locatedParent = null;
+    draw();
+
+    const tick = () => {
+        if (locateRequest !== request) return;
         prune();
-        located = found.filter((item) => item.id === id && rectsOf(item).length > 0);
 
-        if (located.length > 0) {
-            clearInterval(locateTimer);
-            scrollToItem(located[0]);
-            draw();
-            send({type: "located", id, count: located.length});
+        const items = found.filter((item) => item.id === id);
+        const visible = items.filter((item) => rectsOf(item).length > 0);
+
+        if (visible.length > 0) {
+            let result = "found";
+            if (request.revealed) result = "revealed";
+            showLocated(request, visible, result);
             return;
         }
 
-        attempts++;
-        if (attempts >= 10) {
-            clearInterval(locateTimer);
-            draw();
-            // it might be on the page but hidden, a popup or tab that isn't open
-            send({type: "located", id, count: 0, rendered: seen.has(id)});
+        const waitedTooLong = performance.now() - request.started > 4000;
+        if (!pageQuiet() && !waitedTooLong) {
+            locateTimer = setTimeout(tick, 100);
+            return;
         }
+
+        if (items.length === 0) {
+            finishLocate(request, "absent");
+            return;
+        }
+
+        const onPage = items.filter((item) => item.kind !== "title");
+        if (onPage.length === 0) {
+            finishLocate(request, "title");
+            return;
+        }
+
+        // try opening what hides it once, then give the page a moment to show it
+        if (!request.revealed) {
+            request.revealed = true;
+            let changed = false;
+            for (const item of onPage) {
+                if (revealElement(elementOf(item))) changed = true;
+            }
+            if (changed) {
+                request.started = performance.now();
+                lastMutation = performance.now();
+                locateTimer = setTimeout(tick, 150);
+                return;
+            }
+        }
+
+        const parent = nearestVisibleParent(elementOf(onPage[0]));
+        located = [];
+        locatedParent = parent;
+        scrollToElement(parent);
+
+        let result = "hidden";
+        if (parent) result = "inside";
+        finishLocate(request, result);
     };
 
-    attempt();
-    if (located.length === 0) {
-        locateTimer = setInterval(attempt, 500);
-    }
+    tick();
 }
 
 function onMessage(event) {
@@ -324,7 +515,7 @@ function onMessage(event) {
     }
 
     if (message.type === "locate") {
-        locate(message.id);
+        locate(message.request, message.id);
     }
 }
 
@@ -348,7 +539,7 @@ function queueRedraw() {
     redrawQueued = true;
     requestAnimationFrame(() => {
         redrawQueued = false;
-        if (located.length === 0 && hovered == null) return;
+        if (located.length === 0 && hovered == null && locatedParent == null) return;
         draw();
     });
 }
@@ -361,6 +552,10 @@ export function InitTranslateOverlay() {
 
     const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
+            // our own boxes don't count as the page changing
+            if (mutation.target === layer || layer.contains(mutation.target)) continue;
+            lastMutation = performance.now();
+
             if (mutation.type === "childList") {
                 for (const node of mutation.addedNodes) {
                     if (node === layer || layer.contains(node)) continue;
@@ -400,6 +595,7 @@ export function InitTranslateOverlay() {
         altHeld = event.altKey;
         if (event.key === "Escape") {
             located = [];
+            locatedParent = null;
             draw();
         }
     });

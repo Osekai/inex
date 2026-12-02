@@ -413,9 +413,6 @@ $router->all("/api/notifications/readall", function () {
 $router->post("/api/translate/seen", function () {
     echo \Localization\Translate::RecordSeen($_POST['path'] ?? null, $_POST['ids'] ?? null)->ReturnJson();
 });
-$router->get("/api/translate/path/([^/]+)", function ($id) {
-    echo \Localization\Translate::FindPath($id)->ReturnJson();
-});
 
 
 /// ======================
