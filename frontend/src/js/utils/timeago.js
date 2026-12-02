@@ -1,5 +1,5 @@
 import {i18n} from "@lingui/core"
-import {t, plural} from "@lingui/core/macro"
+import {t} from "@lingui/core/macro"
 
 // native intl instead of javascript-time-ago, so every site language works without shipping extra locale data
 const MINUTE = 60
@@ -19,44 +19,92 @@ const defaultSteps = [
     {unit: "year", size: YEAR, limit: Infinity},
 ]
 
-// no weeks, "in 2 weeks" is too precise for approximate times
+// no weeks for approximate times
 const approxSteps = defaultSteps.filter((step) => step.unit !== "week").map((step) => {
     if (step.unit === "day") return {...step, limit: 30 * DAY}
     return step
 })
 
-function getLocale() {
-    return i18n.locale || "en"
+const formatters = {}
+
+// formatters are cached per locale, unknown locales fall back to english
+// returns null if the browser doesn't have this intl formatter at all
+function getFormatter(type, options) {
+    if (!Intl[type]) {
+        return null
+    }
+
+    const locale = i18n.locale || "en"
+    const key = type + "|" + locale + "|" + JSON.stringify(options)
+    if (formatters[key]) {
+        return formatters[key]
+    }
+
+    let formatter
+    try {
+        formatter = new Intl[type](locale, options)
+    } catch (e) {
+        formatter = new Intl[type]("en", options)
+    }
+
+    formatters[key] = formatter
+    return formatter
 }
 
-function formatRelative(date, steps) {
+function getStep(date, steps) {
     const seconds = (date.getTime() - Date.now()) / 1000
-    const step = steps.find((s) => Math.abs(seconds) < s.limit)
-    const value = Math.round(seconds / step.size)
 
-    try {
-        return new Intl.RelativeTimeFormat(getLocale(), {numeric: "auto"}).format(value, step.unit)
-    } catch (e) {
-        return new Intl.RelativeTimeFormat("en", {numeric: "auto"}).format(value, step.unit)
+    for (const step of steps) {
+        const value = Math.round(seconds / step.size)
+
+        // check the rounded value too, otherwise 59.6 minutes shows as "60 minutes ago"
+        if (Math.abs(seconds) < step.limit && Math.abs(value) * step.size < step.limit) {
+            return {step, value}
+        }
     }
 }
 
-function joinParts(parts) {
-    try {
-        return new Intl.ListFormat(getLocale(), {type: "unit", style: "narrow"}).format(parts)
-    } catch (e) {
-        return parts.join(" ")
-    }
+function formatRelative(value, unit) {
+    return getFormatter("RelativeTimeFormat", {numeric: "auto"}).format(value, unit)
 }
 
 export function timeAgo(date) {
-    return formatRelative(date, defaultSteps)
+    const {step, value} = getStep(date, defaultSteps)
+    return formatRelative(value, step.unit)
 }
 
 export function timeAgoApprox(date) {
-    return formatRelative(date, approxSteps)
-}
+    const {step, value} = getStep(date, approxSteps)
 
+    // seconds stay exact, "in around 5 seconds" sounds silly
+    if (step.unit === "second") {
+        return formatRelative(value, step.unit)
+    }
+
+    // let intl build the sentence, then swap the number for "around <number>"
+    // so translators only deal with one string and intl handles plurals and word order
+    const parts = getFormatter("RelativeTimeFormat", {numeric: "always"}).formatToParts(value, step.unit)
+
+    let before = ""
+    let number = ""
+    let after = ""
+    for (const part of parts) {
+        if (part.type !== "literal") {
+            number += part.value
+        } else if (number === "") {
+            before += part.value
+        } else {
+            after += part.value
+        }
+    }
+
+    const around = t({
+        message: `around ${number}`,
+        comment: "Goes in front of the number in relative times, so \"in 2 hours\" becomes \"in around 2 hours\" and \"3 days ago\" becomes \"around 3 days ago\". Only translate the word for around/about.",
+    })
+
+    return before + around + after
+}
 
 export function timeAgoLarge(date) {
     const target = date instanceof Date ? date : new Date(date)
@@ -83,16 +131,34 @@ export function timeAgoLarge(date) {
         months += 12
     }
 
-    const parts = []
-    if (years > 0) parts.push(plural(years, {one: "# year", other: "# years"}))
-    if (months > 0) parts.push(plural(months, {one: "# month", other: "# months"}))
-    // only show days if under a year, otherwise it gets noisy
-    if (years === 0 && days > 0) parts.push(plural(days, {one: "# day", other: "# days"}))
-
-    if (parts.length === 0) {
-        return t`just now`
+    // under a day isn't "large", the normal one says it better
+    if (years === 0 && months === 0 && days === 0) {
+        return timeAgo(target)
     }
 
-    const joined = joinParts(parts)
-    return future ? t`in ${joined}` : t`${joined} ago`
+    const durationFormat = getFormatter("DurationFormat", {style: "long"})
+
+    // older browsers without DurationFormat just get the biggest unit
+    if (durationFormat === null) {
+        return timeAgo(target)
+    }
+
+    const parts = {years, months}
+    // only show days if under a year, otherwise it gets noisy
+    if (years === 0) {
+        parts.days = days
+    }
+
+    const duration = durationFormat.format(parts)
+
+    if (future) {
+        return t({
+            message: `in ${duration}`,
+            comment: "{duration} is already translated, like \"4 years, 2 months\". This is for a time in the future.",
+        })
+    }
+    return t({
+        message: `${duration} ago`,
+        comment: "{duration} is already translated, like \"4 years, 2 months\". This is for a time in the past.",
+    })
 }

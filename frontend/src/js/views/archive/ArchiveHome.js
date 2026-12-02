@@ -104,9 +104,7 @@ export class ArchiveHome {
         let outer = document.getElementById("home_today");
         outer.innerHTML = "";
         for (let version of versions) {
-            let years = today.getFullYear() - ArchiveData.ReleaseDate(version).getFullYear();
-            let text = plural(years, {one: "# year ago", other: "# years ago"});
-            outer.appendChild(this.Row(version, text));
+            outer.appendChild(this.Row(version, D2.TimeRelative(ArchiveData.ReleaseDate(version))));
         }
         this.SetHidden("home_today_panel", versions.length == 0);
     }
