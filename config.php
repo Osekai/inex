@@ -68,6 +68,10 @@ define("WEBLATE_URL", env('WEBLATE_URL', "https://weblate.untone.uk"));
 define("WEBLATE_PROJECT", env('WEBLATE_PROJECT', "osekai-inex"));
 define("WEBLATE_COMPONENT", env('WEBLATE_COMPONENT', "web"));
 define("WEBLATE_TOKEN", env('WEBLATE_TOKEN'));
+// medal solutions live in their own component, sharing the lang repo with the main one
+define("WEBLATE_SOLUTIONS_COMPONENT", env('WEBLATE_SOLUTIONS_COMPONENT', "medal-solutions"));
+// only ever set on prod, uploads source strings built from the database (medal solutions) to weblate
+define("WEBLATE_PUSH_SOURCES", filter_var(env('WEBLATE_PUSH_SOURCES', false), FILTER_VALIDATE_BOOLEAN));
 
 define("FEATURE_FLAGS", [
     "profiles" => env('FEATUREFLAG_PROFILES', false),

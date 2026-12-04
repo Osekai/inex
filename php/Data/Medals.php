@@ -11,13 +11,14 @@ use Discord;
 use Jfcherng\Diff\Differ;
 use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\Renderer\Text\Unified;
+use Localization\MedalSolutions;
 use Tasks\Tasks\UpdateBeatmapPacks;
 
 class Medals
 {
     static function GetAll(): Response
     {
-        return new Response(true, "Success", Connection::execSimpleSelect("
+        $medals = Connection::execSimpleSelect("
         SELECT 
             Medals_Data.*, 
             Medals_Configuration.*, 
@@ -30,7 +31,14 @@ class Medals
         LEFT JOIN Medals_Solutions_Beatmaps_Packs ON Medals_Solutions_Beatmaps_Packs.Medal_ID = Medals_Data.Medal_ID
         LEFT JOIN Merged_Users FirstAchievedUser ON FirstAchievedUser.User_ID = Medals_Configuration.First_Achieved_User_ID
         GROUP BY Medals_Data.Medal_ID
-        "));
+        ");
+
+        // separate field so the editor and anything checking the solution text keeps using the english one
+        foreach ($medals as $i => $medal) {
+            $medals[$i]['Solution_Translated'] = MedalSolutions::Translate($medal['Medal_ID'], $medal['Solution']);
+        }
+
+        return new Response(true, "Success", $medals);
     }
 
     public static function Save($id, $data)

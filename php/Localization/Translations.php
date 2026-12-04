@@ -412,7 +412,7 @@ class Translations
     }
 
     // translated, non fuzzy entries keyed by lingui id
-    private static function ParsePo(string $path): array
+    public static function ParsePo(string $path): array
     {
         $messages = [];
         $entry = self::EmptyPoEntry();

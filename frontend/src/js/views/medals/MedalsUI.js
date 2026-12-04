@@ -485,7 +485,7 @@ export class MedalsUI {
         document.getElementById("medal_first_achieved_by_link").href = "/profiles/" + medal.First_Achieved_User_ID;
 
         if (medal.Solution !== null) {
-            document.getElementById("medal_solution").innerHTML = marked.parse(medal.Solution);
+            document.getElementById("medal_solution").innerHTML = marked.parse(medal.GetSolution());
         } else {
             document.getElementById("medal_solution").innerText = t`Unknown`;
         }

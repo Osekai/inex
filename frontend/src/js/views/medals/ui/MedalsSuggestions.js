@@ -87,7 +87,7 @@ export class MedalsSuggestions {
 
                 })
             })
-            solution.innerHTML = marked.parse(medal.Solution)
+            solution.innerHTML = marked.parse(medal.GetSolution())
             img.onload = () => {
                 var rgb = getAverageRGB(img);
                 var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);

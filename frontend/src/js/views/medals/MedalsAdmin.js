@@ -128,6 +128,8 @@ function OpenEditor() {
             
             medal[input] = inputs[input].value();
         }
+        // the translation was for the old text, show the edit instead
+        medal.Solution_Translated = null;
         MedalData.Medals[medal.Medal_ID] = medal;
 
         MedalsUI.LoadMedal(medal);

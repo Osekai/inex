@@ -27,6 +27,7 @@ export class Medal {
     Is_Solution_Found: string;
     Is_Restricted: number;
     Solution: string;
+    Solution_Translated: string;
     Date_Released: string;
     Beatmaps;
     Mods: string;
@@ -37,6 +38,12 @@ export class Medal {
     Supports_Stable: number;
 
     MedalButton: HTMLAnchorElement;
+
+    // translated solution if there is one for the current text
+    GetSolution() {
+        if (this.Solution_Translated != null) return this.Solution_Translated;
+        return this.Solution;
+    }
 
     GetGamemode() {
         if (this.Gamemode === "fruits") return "catch";
