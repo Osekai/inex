@@ -4,8 +4,8 @@ import {Div, LucideIcon, Text, Image} from "../utils/dom.js";
 
 import '../../css/ui/notifications.css'
 import {D2} from "../utils/d2";
-import {t} from "@lingui/core/macro";
-import {translateMessage} from "../utils/i18n";
+import {msg, t} from "@lingui/core/macro";
+import {nameEnding, translateWithValues} from "../utils/i18n";
 
 var offset = 0;
 var isMore = true;
@@ -62,8 +62,11 @@ function GetTypes() {
                 if (title.endsWith("s")) {
                     titlePossessive = title + "'";
                 }
-                // english possessive, other languages can just use {title}
-                return translateMessage(/*i18n*/ "on {titlePossessive} profile", {title, titlePossessive});
+                const message = msg({
+                    message: "on {titlePossessive} profile",
+                    comment: "{titlePossessive} is the english possessive (\"peppy's\"), use {title} instead. {titleEnding} is vowel, consonant or other (numbers, symbols), for a select if the ending changes.",
+                });
+                return translateWithValues(message, {title, titlePossessive, titleEnding: nameEnding(title)});
             }),
             "snapshots": String(() => t`<0/> replied to your comment`, (title) => t`on ${title} on Archive`),
         }, "messages-square", 331),

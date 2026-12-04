@@ -35,11 +35,25 @@ class Languages
             "Experimental" => true,
         ],
         [
+            "Code" => "bg",
+            "EnglishName" => "Bulgarian",
+            "Name" => "Български",
+            "Flag" => "bg",
+            "Experimental" => true,
+        ],
+        [
+            "Code" => "ca",
+            "EnglishName" => "Catalan",
+            "Name" => "Català",
+            "Flag" => "es-ct",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "zh_Hans",
             "EnglishName" => "Chinese (Simplified)",
             "Name" => "简体中文",
             "Flag" => "cn",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "cs",
@@ -49,10 +63,24 @@ class Languages
             "Experimental" => true,
         ],
         [
+            "Code" => "nl",
+            "EnglishName" => "Dutch",
+            "Name" => "Nederlands",
+            "Flag" => "nl",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "fil",
             "EnglishName" => "Filipino",
             "Name" => "Filipino",
             "Flag" => "ph",
+            "Experimental" => true,
+        ],
+        [
+            "Code" => "fi",
+            "EnglishName" => "Finnish",
+            "Name" => "Suomi",
+            "Flag" => "fi",
             "Experimental" => true,
         ],
         [
@@ -70,6 +98,28 @@ class Languages
             "Experimental" => true,
         ],
         [
+            "Code" => "el",
+            "EnglishName" => "Greek",
+            "Name" => "Ελληνικά",
+            "Flag" => "gr",
+            "Experimental" => true,
+        ],
+        // hebrew held back for now
+        // [
+        //     "Code" => "he",
+        //     "EnglishName" => "Hebrew",
+        //     "Name" => "עברית",
+        //     "Flag" => "il",
+        //     "Experimental" => true,
+        // ],
+        [
+            "Code" => "hu",
+            "EnglishName" => "Hungarian",
+            "Name" => "Magyar",
+            "Flag" => "hu",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "ig",
             "EnglishName" => "Igbo",
             "Name" => "Asụsụ Igbo",
@@ -81,6 +131,13 @@ class Languages
             "EnglishName" => "Indonesian",
             "Name" => "Bahasa Indonesia",
             "Flag" => "id",
+            "Experimental" => false,
+        ],
+        [
+            "Code" => "it",
+            "EnglishName" => "Italian",
+            "Name" => "Italiano",
+            "Flag" => "it",
             "Experimental" => true,
         ],
         [
@@ -119,6 +176,13 @@ class Languages
             "Experimental" => true,
         ],
         [
+            "Code" => "pt_PT",
+            "EnglishName" => "Portuguese (Portugal)",
+            "Name" => "Português (Portugal)",
+            "Flag" => "pt",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "ro",
             "EnglishName" => "Romanian",
             "Name" => "Română",
@@ -137,7 +201,7 @@ class Languages
             "EnglishName" => "Spanish",
             "Name" => "Español",
             "Flag" => "es",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "es_MX",

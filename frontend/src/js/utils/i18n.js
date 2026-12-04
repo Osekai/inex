@@ -138,4 +138,23 @@ export function translateMessage(message, values = {}) {
     return i18n._({id: generateMessageId(message), message}, values);
 }
 
+// for messages from msg`` that pass extra values the english text doesn't use, so translators can select on them
+export function translateWithValues(descriptor, values) {
+    // lingui-extract-ignore
+    return i18n._({...descriptor, values: {...descriptor.values, ...values}});
+}
+
+// rough last letter type of a name, for languages that inflect names differently (finnish -n / -in etc)
+export function nameEnding(name) {
+    const last = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(-1).toLowerCase();
+
+    if (/[aeiouy]/.test(last)) {
+        return "vowel";
+    }
+    if (/[a-z]/.test(last)) {
+        return "consonant";
+    }
+    return "other";
+}
+
 export {i18n};

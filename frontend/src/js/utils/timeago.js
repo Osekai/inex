@@ -1,5 +1,6 @@
 import {i18n} from "@lingui/core"
-import {t} from "@lingui/core/macro"
+import {msg, t} from "@lingui/core/macro"
+import {translateWithValues} from "./i18n"
 
 // native intl instead of javascript-time-ago, so every site language works without shipping extra locale data
 const MINUTE = 60
@@ -151,14 +152,20 @@ export function timeAgoLarge(date) {
 
     const duration = durationFormat.format(parts)
 
+    // single unit fallback, for languages where the combined duration can't be made grammatical
+    const simple = timeAgo(target)
+
     if (future) {
-        return t({
+        const message = msg({
             message: `in ${duration}`,
-            comment: "{duration} is already translated, like \"4 years, 2 months\". This is for a time in the future.",
+            comment: "{duration} is already translated, like \"4 years, 2 months\". This is for a time in the future. If your language can't make this grammatical, translate it as just {simple}, which is already translated like \"in 4 years\".",
         })
+        return translateWithValues(message, {simple})
     }
-    return t({
+
+    const message = msg({
         message: `${duration} ago`,
-        comment: "{duration} is already translated, like \"4 years, 2 months\". This is for a time in the past.",
+        comment: "{duration} is already translated, like \"4 years, 2 months\". This is for a time in the past. If your language can't make this grammatical, translate it as just {simple}, which is already translated like \"4 years ago\".",
     })
+    return translateWithValues(message, {simple})
 }
