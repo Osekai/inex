@@ -318,8 +318,7 @@ class Translate
             if (count($rows) > 0) return [rawurlencode($rows[0]['Name'])];
         }
         if ($pattern === '/badges/([^/]+)/') {
-            $rows = Connection::execSimpleSelect("SELECT `Name` FROM `Badges_Data` LIMIT 1");
-            if (count($rows) > 0) return [rawurlencode($rows[0]['Name'])];
+            return ["kies_extreme_stats_tournament_winner"];
         }
         if ($pattern === '/profiles/([^/]+)/') {
             // someone else's profile, then your own for the owner-only bits

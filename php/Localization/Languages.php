@@ -63,6 +63,13 @@ class Languages
             "Experimental" => true,
         ],
         [
+            "Code" => "da",
+            "EnglishName" => "Danish",
+            "Name" => "Dansk",
+            "Flag" => "dk",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "nl",
             "EnglishName" => "Dutch",
             "Name" => "Nederlands",
@@ -155,6 +162,13 @@ class Languages
             "Experimental" => true,
         ],
         [
+            "Code" => "ms",
+            "EnglishName" => "Malay",
+            "Name" => "Bahasa Melayu",
+            "Flag" => "my",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "nb_NO",
             "EnglishName" => "Norwegian",
             "Name" => "Norsk",
@@ -195,6 +209,13 @@ class Languages
             "Name" => "Русский",
             "Flag" => "ru",
             "Experimental" => false,
+        ],
+        [
+            "Code" => "sr",
+            "EnglishName" => "Serbian",
+            "Name" => "Српски",
+            "Flag" => "rs",
+            "Experimental" => true,
         ],
         [
             "Code" => "es",
