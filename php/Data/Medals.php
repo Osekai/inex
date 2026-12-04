@@ -347,6 +347,40 @@ class Medals
     }
 
 
+    public static function GetUserMedals($userId) {
+        $userId = (int)$userId;
+
+        $tracked = Connection::execSelect("SELECT ID FROM Rankings_Users WHERE ID = ? AND Is_Restricted = 0", "i", [$userId]);
+        if (count($tracked) > 0) {
+            $rows = Connection::execSelect("SELECT Medal_ID FROM Rankings_Users_Medals WHERE User_ID = ? ORDER BY Medal_ID", "i", [$userId]);
+            return new Response(true, "Success", [
+                "source" => "osekai",
+                "medals" => array_map('intval', array_column($rows, 'Medal_ID')),
+            ]);
+        }
+
+        // not tracked, ask osu directly. cached so this can't be used to spam the api
+        $medals = Caching::Layer("user_medals_osu_" . $userId, function () use ($userId) {
+            $user = \API\Osu\User::GetUser($userId);
+            if (!is_array($user)) {
+                return null;
+            }
+
+            $ids = array_map('intval', array_column($user['user_achievements'] ?? [], 'achievement_id'));
+            sort($ids);
+            return $ids;
+        }, 600);
+
+        if ($medals === null) {
+            return new Response(false, "User not found");
+        }
+
+        return new Response(true, "Success", [
+            "source" => "osu",
+            "medals" => $medals,
+        ]);
+    }
+
     public static function GetMedalOwners($id, $page = 0, $limit = 100) {
         $offset = $page * $limit;
 

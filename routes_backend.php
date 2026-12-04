@@ -113,6 +113,20 @@ function StartAPI() {
     register_shutdown_function("api_fatal");
     set_error_handler('api_error');
 }
+// lets other sites call read-only endpoints from the frontend
+// no credentials, so cross-origin requests are always logged out
+function PublicAPI() {
+    header('Access-Control-Allow-Origin: *');
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Max-Age: 86400');
+
+    if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+        http_response_code(204);
+        exit;
+    }
+}
+
 $path = $_SERVER['REQUEST_URI'];
 if (str_starts_with($path, "/api/")) StartAPI();
 
@@ -132,6 +146,7 @@ $router->post("/api/usersettings/set", function () {
 /// =====================
 
 $router->all("/api/medals/get_all", function () {
+    PublicAPI();
     echo \Data\Medals::GetAll()->ReturnJson();
 });
 $router->all("/api/medals/suggestions", function () {
@@ -145,10 +160,16 @@ $router->all("/api/medals/([^/]+)/save", function ($id) {
     }
     echo \Data\Medals::Save($id, $_REQUEST)->ReturnJson();
 });
+$router->all("/api/medals/user/([^/]+)", function ($id) {
+    PublicAPI();
+    echo \Data\Medals::GetUserMedals($id)->ReturnJson();
+});
 $router->all("/api/medals/([^/]+)/extra", function ($id) {
+    PublicAPI();
     echo \Data\Medals::GetExtraData($id)->ReturnJson();
 });
 $router->all("/api/medals/([^/]+)/extra/owners", function ($id) {
+    PublicAPI();
     echo \Data\Medals::GetMedalOwners($id, $_REQUEST['page'])->ReturnJson();
 });
 /// =====================
@@ -164,12 +185,14 @@ $router->all("/api/medals/beatmaps/([^/]+)/admindelete", function ($id) {
     echo MedalsBeatmaps::AdminDelete($id)->ReturnJson();
 });
 $router->all("/api/medals/([^/]+)/beatmaps", function ($id) {
+    PublicAPI();
     echo MedalsBeatmaps::GetBeatmaps($id)->ReturnJson();
 });
 $router->all("/api/medals/beatmaps/([^/]+)/report", function ($id) {
     echo MedalsBeatmaps::ReportBeatmap($id, $_POST)->ReturnJson();
 });
 $router->all("/api/medals/([^/]+)/packs", function ($id) {
+    PublicAPI();
     echo MedalsBeatmaps::GetPacks($id)->ReturnJson();
 });
 $router->all("/api/medals/([^/]+)/beatmap/add", function ($id) {
@@ -228,6 +251,7 @@ $router->all("/api/vote/([^/]+)/([^/]+)", function ($target, $id) {
 /// =====================
 
 $router->all("/api/badges/get_all", function () {
+    PublicAPI();
     echo \Data\Badges::GetAll()->ReturnJson();
 });
 
@@ -237,6 +261,7 @@ $router->all("/api/badges/get_all", function () {
 /// =====================
 
 $router->all("/api/rankings/get", function () {
+    PublicAPI();
     $type = $_REQUEST['type'] ?? '';
     $options = $_REQUEST['options'] ?? [];
     $offset = $_REQUEST['offset'] ?? 0;
@@ -278,9 +303,11 @@ $router->post("/api/profiles/goals/([^/]+)/delete", function ($id) {
     echo \Data\Profiles\Goals::Delete($id)->ReturnJson();
 });
 $router->get("/api/profiles/leaderboard", function () {
+    PublicAPI();
     echo \Data\Profiles\Leaderboard::Get($_GET['mode'] ?? '', $_GET['type'] ?? 'pp')->ReturnJson();
 });
 $router->get("/api/profiles/search", function () {
+    PublicAPI();
     echo \Data\Profiles\Search::Run($_GET['query'] ?? '')->ReturnJson();
 });
 $router->post("/api/profiles/visits/([^/]+)/record", function ($id) {
@@ -308,9 +335,11 @@ $router->post("/api/profiles/timeline/([^/]+)/delete", function ($id) {
     echo \Data\Profiles\Timeline::Delete($id)->ReturnJson();
 });
 $router->all("/api/profiles/([^/]+)/([^/]+)", function ($id, $gamemode) {
+    PublicAPI();
     echo \Data\Profiles::Get($id, $gamemode)->ReturnJson();
 });
 $router->all("/api/profiles/([^/]+)", function ($id) {
+    PublicAPI();
     echo \Data\Profiles::Get($id, $_REQUEST['gamemode'])->ReturnJson();
 });
 
@@ -323,9 +352,11 @@ $router->all("/api/profiles/([^/]+)", function ($id) {
 /// =====================
 
 $router->get("/api/archive/all", function () {
+    PublicAPI();
     echo \Data\Archive::GetAll()->ReturnJson();
 });
 $router->get("/api/archive/groups", function () {
+    PublicAPI();
     echo \Data\Archive::GetGroups()->ReturnJson();
 });
 $router->get("/api/archive/screenshots/gamescreens", function () {
@@ -395,6 +426,7 @@ $router->post("/api/archive/([^/]+)/record/([^/]+)", function ($id, $type) {
     echo \Data\Archive::Record($id, $type)->ReturnJson();
 });
 $router->get("/api/archive/([^/]+)", function ($id) {
+    PublicAPI();
     echo \Data\Archive::Get($id)->ReturnJson();
 });
 

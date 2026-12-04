@@ -21,7 +21,13 @@ class MedalSolutions
 
     public static function BuildPot(): string
     {
-        $medals = Connection::execSimpleSelect("SELECT `Medal_ID`, `Name`, `Solution` FROM `Medals_Data` WHERE `Solution` IS NOT NULL AND `Solution` != '' ORDER BY `Medal_ID`");
+        $medals = Connection::execSimpleSelect("
+        SELECT Medals_Data.Medal_ID, Medals_Data.Name, Medals_Configuration.Solution
+        FROM Medals_Data
+        INNER JOIN Medals_Configuration ON Medals_Configuration.Medal_ID = Medals_Data.Medal_ID
+        WHERE Medals_Configuration.Solution IS NOT NULL AND Medals_Configuration.Solution != ''
+        ORDER BY Medals_Data.Medal_ID
+        ");
 
         $pot = "msgid \"\"\n";
         $pot .= "msgstr \"\"\n";
