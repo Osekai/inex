@@ -1,9 +1,12 @@
 <?php
-if($args[0] == null) {
+$badge = null;
+if (isset($args[0])) {
+    $badge = \Data\Badges::GetOne($args[0]);
+}
+if($badge == null) {
     \Site\Embed::SetTitle("Osekai Badges");
     \Site\Embed::SetDescription(trText("view (almost) all of osu!'s badges"));
 } else {
-    $badge = \Data\Badges::GetOne($args[0]);
     $userCount = count($badge['Users']);
     $date = date("F j, Y", strtotime($badge['First_Date_Awarded']));
 
