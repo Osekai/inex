@@ -19,6 +19,15 @@ class MedalSolutions
         return "medal " . $medalId;
     }
 
+    // windows line endings and stray whitespace from the editor show up as noise in weblate.
+    // used for both the pot and lookups so the ids line up
+    public static function Normalise(string $solution): string
+    {
+        $solution = str_replace("\r\n", "\n", $solution);
+        $solution = str_replace("\r", "\n", $solution);
+        return trim($solution);
+    }
+
     public static function BuildPot(): string
     {
         $medals = Connection::execSimpleSelect("
@@ -36,11 +45,15 @@ class MedalSolutions
         $pot .= "\"Content-Transfer-Encoding: 8bit\\n\"\n";
 
         foreach ($medals as $medal) {
+            $solution = self::Normalise($medal['Solution']);
+            // an empty msgid would clash with the header
+            if ($solution === "") continue;
+
             $pot .= "\n";
             // shows up in weblate so translators know which medal it is
             $pot .= "#. " . str_replace(["\r", "\n"], " ", $medal['Name']) . "\n";
             $pot .= "msgctxt " . self::PoString(self::Context($medal['Medal_ID'])) . "\n";
-            $pot .= "msgid " . self::PoString($medal['Solution']) . "\n";
+            $pot .= "msgid " . self::PoString($solution) . "\n";
             $pot .= "msgstr \"\"\n";
         }
 
@@ -151,7 +164,7 @@ class MedalSolutions
         if ($solution === null || $solution === "") return null;
 
         $messages = self::Messages();
-        $id = Translations::Id($solution, self::Context($medalId));
+        $id = Translations::Id(self::Normalise($solution), self::Context($medalId));
 
         return $messages[$id] ?? null;
     }
