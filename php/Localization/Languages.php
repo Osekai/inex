@@ -145,7 +145,7 @@ class Languages
             "EnglishName" => "Japanese",
             "Name" => "日本語",
             "Flag" => "jp",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "ko",
@@ -194,7 +194,7 @@ class Languages
             "EnglishName" => "Russian",
             "Name" => "Русский",
             "Flag" => "ru",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "es",
