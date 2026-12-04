@@ -19,12 +19,14 @@ class MedalSolutions
         return "medal " . $medalId;
     }
 
-    // windows line endings and stray whitespace from the editor show up as noise in weblate.
+    // windows line endings and stray whitespace from the editor show up as noise in weblate (red markers).
     // used for both the pot and lookups so the ids line up
     public static function Normalise(string $solution): string
     {
         $solution = str_replace("\r\n", "\n", $solution);
         $solution = str_replace("\r", "\n", $solution);
+        // trailing spaces on each line
+        $solution = preg_replace('/[ \t]+\n/', "\n", $solution);
         return trim($solution);
     }
 
