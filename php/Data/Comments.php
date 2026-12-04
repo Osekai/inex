@@ -47,6 +47,10 @@ VALUES (?, ?, ?, ?, ?, now(), '0');", "isiis", [$id, $table, Session::UserData()
             $version = Connection::execSelect("SELECT Version FROM Snapshots_Versions WHERE ID = ?", "i", [$id]);
             $title = count($version) > 0 ? $version[0]['Version'] : "a version on Archive";
         }
+        if($table === "Custom") {
+            $medal = Connection::execSelect("SELECT Name FROM Medals_Data WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
+            $title = count($medal) > 0 ? $medal[0]['Name'] : "a medal";
+        }
         if($table === "Profiles_Data") {
             // not everyone is in our database, so fall back to something generic
             $target = Connection::execSelect("SELECT Name FROM Merged_Users WHERE User_ID = ?", "i", [$id]);
@@ -71,6 +75,12 @@ VALUES (?, ?, ?, ?, ?, now(), '0');", "isiis", [$id, $table, Session::UserData()
     {
         if ($table === "Medals_Data") return "/medals/" . $id;
         if ($table === "Snapshots_Versions") return "/archive/" . $id;
+        if ($table === "Custom") {
+            // point at whichever medal embeds it
+            $medal = Connection::execSelect("SELECT Medal_ID FROM Medals_Data WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
+            if (count($medal) > 0) return "/medals/" . $medal[0]['Medal_ID'];
+            return "/medals";
+        }
         return "/profiles/" . $id;
     }
 
@@ -86,7 +96,7 @@ VALUES (?, ?, ?, ?, ?, now(), '0');", "isiis", [$id, $table, Session::UserData()
 
     public static function Get(mixed $id, mixed $table, $parent = null, $single = null)
     {
-        $valid_tables = ["Medals_Data", "Profiles_Data", "Snapshots_Versions"];
+        $valid_tables = ["Medals_Data", "Profiles_Data", "Snapshots_Versions", "Custom"];
         if (!in_array($table, $valid_tables)) return new Response(false, "invalid_table");
 
         if (\CheckTargetValidity::Check($table, $id) == null) return new Response(false, "invalid_id");

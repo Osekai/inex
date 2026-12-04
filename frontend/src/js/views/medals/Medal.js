@@ -1,3 +1,12 @@
+import {marked} from "marked";
+import {SanitizeHTML} from "../../utils/sanitize";
+
+// everything solutions use on top of the defaults, translations go through the same thing
+const solutionSanitize = {
+    tags: ["solution-note", "star-rating", "stable-difference", "comments-section", "style"],
+    attributes: ["advice", "important", "extra", "dropdown", "section", "ref"],
+};
+
 export class Medal {
     Obtained: boolean;
     BeatmapsType: string;
@@ -43,6 +52,11 @@ export class Medal {
     GetSolution() {
         if (this.Solution_Translated != null) return this.Solution_Translated;
         return this.Solution;
+    }
+
+    // anyone on weblate can write these, so never innerHTML a solution without this
+    GetSolutionHtml() {
+        return SanitizeHTML(marked.parse(this.GetSolution()), solutionSanitize);
     }
 
     GetGamemode() {

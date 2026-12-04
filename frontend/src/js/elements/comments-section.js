@@ -431,6 +431,13 @@ class CommentsSection extends HTMLElement {
 
     async connectedCallback() {
         this.sortDropdown = document.getElementById(this.getAttribute("dropdown"));
+
+        // embedded ones (medal solutions etc) don't have a dropdown to hook into
+        if (this.sortDropdown === null) {
+            await this.load();
+            return;
+        }
+
         var updateSortDropdownElement = () => {
             const sortName = this.sortTypes[this.sortType].name;
             D2.FillTagged(this.sortDropdown, t`sort by <0>${sortName}</0>`, ["strong"]);

@@ -2,7 +2,6 @@
 import {Medal} from "./Medal";
 import {MedalData} from "./MedalData";
 import {AntheraIcon, Div, LucideIcon, Text} from "../../utils/dom";
-import {marked} from "marked";
 import {DoRequest} from "../../utils/requests";
 import {GetMod} from "../../utils/osu/mods";
 import {TimeTransform_MM_SS, UTCify} from "../../utils/time";
@@ -485,7 +484,10 @@ export class MedalsUI {
         document.getElementById("medal_first_achieved_by_link").href = "/profiles/" + medal.First_Achieved_User_ID;
 
         if (medal.Solution !== null) {
-            document.getElementById("medal_solution").innerHTML = marked.parse(medal.GetSolution());
+            document.getElementById("medal_solution").innerHTML = medal.GetSolutionHtml();
+            for (let comments of document.getElementById("medal_solution").querySelectorAll("comments-section")) {
+                comments.loadComments(comments.getAttribute("ref"));
+            }
         } else {
             document.getElementById("medal_solution").innerText = t`Unknown`;
         }

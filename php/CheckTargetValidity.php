@@ -1,6 +1,7 @@
 <?php
 
 use Data\Medals\MedalsBeatmaps;
+use Database\Connection;
 
 class CheckTargetValidity
 {
@@ -22,7 +23,9 @@ class CheckTargetValidity
             if (!Data\Archive::Get($id)->success) return false;
         }
         if ($target == "Custom") {
-            if($id > 10) return false;
+            // custom sections only exist if a medal solution actually embeds one
+            $medal = Connection::execSelect("SELECT Medal_ID FROM Medals_Data WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
+            if (count($medal) == 0) return false;
         }
 
 

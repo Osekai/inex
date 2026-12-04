@@ -2,7 +2,6 @@ import {D2} from "../../../utils/d2";
 import {DoRequest} from "../../../utils/requests";
 import {MedalData} from "../MedalData";
 import {getAverageRGB, rgbToHsl} from "../../../utils/colour";
-import {marked} from "marked";
 import {MedalsUI} from "../MedalsUI";
 import {t} from "@lingui/core/macro";
 
@@ -87,7 +86,7 @@ export class MedalsSuggestions {
 
                 })
             })
-            solution.innerHTML = marked.parse(medal.GetSolution())
+            solution.innerHTML = medal.GetSolutionHtml()
             img.onload = () => {
                 var rgb = getAverageRGB(img);
                 var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
