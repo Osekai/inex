@@ -56,6 +56,13 @@ class Languages
             "Experimental" => false,
         ],
         [
+            "Code" => "zh_Hant",
+            "EnglishName" => "Chinese (Traditional)",
+            "Name" => "繁體中文",
+            "Flag" => "tw",
+            "Experimental" => true,
+        ],
+        [
             "Code" => "cs",
             "EnglishName" => "Czech",
             "Name" => "Čeština",
@@ -74,6 +81,13 @@ class Languages
             "EnglishName" => "Dutch",
             "Name" => "Nederlands",
             "Flag" => "nl",
+            "Experimental" => false,
+        ],
+        [
+            "Code" => "eo",
+            "EnglishName" => "Esperanto",
+            "Name" => "Esperanto",
+            "Flag" => "eo",
             "Experimental" => true,
         ],
         [
@@ -95,14 +109,14 @@ class Languages
             "EnglishName" => "French",
             "Name" => "Français",
             "Flag" => "fr",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "de",
             "EnglishName" => "German",
             "Name" => "Deutsch",
             "Flag" => "de",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "el",
@@ -180,7 +194,7 @@ class Languages
             "EnglishName" => "Polish",
             "Name" => "Polski",
             "Flag" => "pl",
-            "Experimental" => true,
+            "Experimental" => false,
         ],
         [
             "Code" => "pt_BR",
@@ -236,6 +250,13 @@ class Languages
             "EnglishName" => "Swedish",
             "Name" => "Svenska",
             "Flag" => "se",
+            "Experimental" => true,
+        ],
+        [
+            "Code" => "tr",
+            "EnglishName" => "Turkish",
+            "Name" => "Türkçe",
+            "Flag" => "tr",
             "Experimental" => true,
         ],
         [
@@ -303,8 +324,11 @@ class Languages
         $primary = strtolower(explode("_", $tag)[0]);
         if (isset(self::$aliases[$primary])) return self::$aliases[$primary];
 
-        // traditional chinese readers shouldn't land on simplified, english until there's a zh_Hant
-        if ($primary === "zh" && preg_match('/^zh_(hant|tw|hk|mo)/i', $tag)) return null;
+        // traditional chinese readers shouldn't land on simplified
+        if ($primary === "zh" && preg_match('/^zh_(hant|tw|hk|mo)/i', $tag)) {
+            if (self::Get("zh_Hant") !== null) return "zh_Hant";
+            return null;
+        }
 
         // es-419, es-AR, es-CO... are latin american spanish, plain es and es-ES stay on spain
         if ($primary === "es" && strcasecmp($tag, "es") !== 0 && strcasecmp($tag, "es_ES") !== 0) {

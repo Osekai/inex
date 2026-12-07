@@ -127,9 +127,13 @@ export class Process {
         })
         ui.appendChild(this.elements['outer']);
         let polling = new Polling(60, async () => {
-            console.log("HIII :3");
             let state = await DoRequest("GET", window.be.SCRIPTS_API_URL + "queue/user/" + userData.id);
-            console.log(state);
+            // not tracked, keeps the "not in the queue" text
+            if (!state.success) {
+                document.getElementById("process-state-button").style.setProperty("--progress", "0%");
+                this.elements['ring'].style.setProperty("--progress", "0%");
+                return;
+            }
             const start = UTCify(state.data.lastProcessed).getTime();
             const end = UTCify(state.data.estimatedNext).getTime();
 
@@ -178,33 +182,61 @@ export class LanguagePicker {
     constructor() {
         let picker = document.getElementById("language-picker");
 
+        let experimental = [];
         for (let language of window.be.lang.languages) {
-            let className = "navbar-pfp-dropdown-item language-picker-item";
-            if (language.Code === window.be.lang.locale) {
-                className += " active";
+            if (language.Experimental) {
+                experimental.push(language);
+                continue;
             }
+            picker.appendChild(this.CreateItem(language));
+        }
 
-            let item = D2.Custom("button", className, () => {
-                D2.Image("language-picker-flag", language.FlagUrl);
-                D2.Div("language-picker-names", () => {
-                    D2.Text("p", language.Name);
-                    if (language.EnglishName !== language.Name) {
-                        D2.Text("small", language.EnglishName);
-                    }
-                });
-                if (language.Experimental) {
-                    D2.CustomPlus("span", "language-picker-tag", {
-                        "tooltip": t`This translation is still in progress`
-                    }, t`Experimental`);
+        if (experimental.length === 0) return;
+
+        let toggle = D2.Custom("button", "navbar-pfp-dropdown-item language-picker-toggle", () => {
+            D2.Text("p", t`Show experimental`);
+            D2.LucideIcon("chevron-down");
+        });
+        picker.appendChild(toggle);
+
+        let list = D2.Div("language-picker-experimental", () => {
+            for (let language of experimental) {
+                this.CreateItem(language);
+            }
+        });
+        picker.appendChild(list);
+
+        // open by default if you're already on an experimental one
+        if (experimental.some(language => language.Code === window.be.lang.locale)) {
+            picker.classList.add("experimental-open");
+        }
+
+        toggle.addEventListener("click", () => {
+            picker.classList.toggle("experimental-open");
+        });
+    }
+
+    CreateItem(language) {
+        let className = "navbar-pfp-dropdown-item language-picker-item";
+        if (language.Code === window.be.lang.locale) {
+            className += " active";
+        }
+
+        let item = D2.Custom("button", className, () => {
+            D2.Image("language-picker-flag", language.FlagUrl);
+            D2.Div("language-picker-names", () => {
+                D2.Text("p", language.Name);
+                if (language.EnglishName !== language.Name) {
+                    D2.Text("small", language.EnglishName);
                 }
             });
+        });
 
-            item.addEventListener("click", () => {
-                this.SetLanguage(language.Code);
-            });
+        item.addEventListener("click", () => {
+            this.SetLanguage(language.Code);
+        });
 
-            picker.appendChild(item);
-        }
+        return item;
     }
 
     SetLanguage(code) {

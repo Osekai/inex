@@ -29,6 +29,32 @@ body {
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        .archive-early-access {
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            border-radius: var(--border-radius);
+            background: color-mix(in srgb, #ffa800 18%, var(--col-l1));
+            border: 1px solid color-mix(in srgb, #ffa800 50%, transparent);
+            .header {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                color: #ffc04d;
+                svg {
+                    height: 16px;
+                    width: 16px;
+                }
+                h3 {
+                    font-size: 15px;
+                    font-weight: 500;
+                }
+            }
+            p {
+                font-size: 12px;
+                margin-top: 3px;
+                opacity: 0.85;
+            }
+        }
         .sidebar-md-toolbar {
             display: flex;
             gap: 6px;

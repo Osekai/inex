@@ -195,9 +195,12 @@ async function doRequest(method, url, body = null, {
         requestHeaders.set("Content-Type", "application/json");
     }
 
-    // so php keeps translate mode on for requests from the /translate iframe
+    // so php keeps translate mode on for requests from the /translate iframe.
+    // same origin only, other servers (the scripts api) would need a cors preflight for it and refuse
     if (window.be.lang && window.be.lang.translate) {
-        requestHeaders.set("X-Translate-Mode", "1");
+        if (new URL(url, window.location.href).origin === window.location.origin) {
+            requestHeaders.set("X-Translate-Mode", "1");
+        }
     }
 
     const requestBody = body

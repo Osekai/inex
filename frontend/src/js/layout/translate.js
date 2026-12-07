@@ -309,8 +309,27 @@ function onMouseMove(event) {
     setHovered(itemAt(event.clientX, event.clientY));
 }
 
+// other sites can't be translated and usually won't load in a frame, so they get their own tab
+function openOutsideLinks(event) {
+    if (!inFrame()) return;
+
+    const link = event.target.closest("a[href]");
+    if (link == null) return;
+    if (link.target === "_blank") return;
+
+    const url = new URL(link.href, window.location.href);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return;
+    if (url.origin === window.location.origin) return;
+
+    event.preventDefault();
+    window.open(url.href, "_blank", "noopener");
+}
+
 function onClick(event) {
-    if (!picking()) return;
+    if (!picking()) {
+        openOutsideLinks(event);
+        return;
+    }
 
     prune();
     const item = itemAt(event.clientX, event.clientY);

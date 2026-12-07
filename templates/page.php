@@ -1,13 +1,6 @@
 <?php
 
-$nav = [
-    //'/' => ['label' => 'home', 'icon' => '/public/img/branding/app/home.svg'],
-    '/medals' => ['label' => 'medals', 'icon' => '/public/img/branding/app/medals.svg'],
-    '/badges' => ['label' => 'badges', 'icon' => '/public/img/branding/app/badges.svg'],
-    '/rankings' => ['label' => 'rankings', 'icon' => '/public/img/branding/app/rankings.svg'],
-    '/profiles' => ['label' => 'profiles', 'icon' => '/public/img/branding/app/profiles.svg'],
-    '/archive' => ['label' => 'archive', 'icon' => '/public/img/branding/app/snapshots.svg'],
-];
+$nav = \Site\Apps::All();
 
 $current = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
 

@@ -44,6 +44,7 @@
     }
 
     let button = null;
+    let lastChecksum = null;
 
     function buildButton() {
         const style = document.createElement("style");
@@ -67,7 +68,14 @@
     // weblate can swap units without a full load, so keep the button in step with the url
     function update() {
         if (button == null) return;
-        button.disabled = currentChecksum() == null;
+        const checksum = currentChecksum();
+        button.disabled = checksum == null;
+
+        // so /translate can come back to this string after a reload
+        if (checksum !== lastChecksum) {
+            lastChecksum = checksum;
+            send({type: "current", checksum: checksum, url: window.location.href});
+        }
     }
 
     function start() {

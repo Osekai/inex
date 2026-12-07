@@ -2,6 +2,7 @@
 // inex runs in translate mode inside its iframe (see layout/translate.js), weblate gets public/static/weblate-bridge.js injected by nginx
 
 import {D2} from "../utils/d2";
+import {GetSetting, SetSettings} from "../utils/usersettings";
 import "../elements/searchable-dropdown";
 
 import "../../css/views/translate.css";
@@ -24,6 +25,8 @@ let language = null;
 let currentPath = "/";
 let currentPathname = "/";
 let pickMode = false;
+// the weblate string they're on, kept so reloads and language switches stay on it
+let lastChecksum = null;
 let desktopLayout = true;
 
 // the string we're looking for on the inex side: {request, id, queue, tried, waiting}
@@ -80,6 +83,41 @@ function weblateUrl(checksum = null) {
     return url;
 }
 
+// where they were last, so a reload doesn't throw them off
+function savedPath() {
+    const path = GetSetting("translate.path", "/", true);
+    if (typeof path !== "string") return "/";
+    if (!path.startsWith("/")) return "/";
+    if (path.startsWith("/translate")) return "/";
+    return path;
+}
+
+function savedWeblateUrl() {
+    if (lastChecksum) {
+        return weblateUrl(lastChecksum);
+    }
+
+    // not on a string, a list or the overview
+    const url = GetSetting("translate.weblateUrl", null, true);
+    if (typeof url === "string" && url.startsWith(config.weblate + config.weblatePath + language + "/")) {
+        return url;
+    }
+    return weblateUrl();
+}
+
+function rememberWeblate(checksum, url) {
+    lastChecksum = checksum;
+    SetSettings("translate.checksum", checksum, true);
+    SetSettings("translate.weblateUrl", url, true);
+}
+
+function setPath(path) {
+    currentPath = path;
+    currentPathname = path.split("?")[0];
+    pathInput.value = path;
+    SetSettings("translate.path", path, true);
+}
+
 // read by php, only counts for pages inside the inex iframe
 function setLanguageCookie(code) {
     document.cookie = "translate=" + encodeURIComponent(code) + "; path=/; max-age=31536000; SameSite=Lax";
@@ -90,7 +128,7 @@ function setLanguage(code, reloadWeblate = true) {
     setLanguageCookie(code);
 
     if (reloadWeblate) {
-        weblateFrame.src = weblateUrl();
+        weblateFrame.src = weblateUrl(lastChecksum);
     }
     // the cookie only changes what inex renders on the next load
     inexFrame.src = currentPath;
@@ -236,9 +274,7 @@ function onLocated(message) {
 
 function onInexMessage(message) {
     if (message.type === "page") {
-        currentPath = message.path;
-        currentPathname = message.path.split("?")[0];
-        pathInput.value = message.path;
+        setPath(message.path);
         // new document, it starts with pick mode off
         sendToInex({type: "pick", enabled: pickMode});
 
@@ -272,6 +308,10 @@ function onWeblateMessage(message) {
         }
     }
 
+    if (message.type === "current") {
+        rememberWeblate(message.checksum, message.url);
+    }
+
     if (message.type === "unit") {
         const id = idsByChecksum[message.checksum];
         if (id == null) {
@@ -296,6 +336,32 @@ function onMessage(event) {
         if (message.source !== "weblate-bridge") return;
         onWeblateMessage(message);
     }
+}
+
+// null once it's left osekai, reading another site's location throws
+function inexLocation() {
+    try {
+        const location = inexFrame.contentWindow.location;
+        return location.pathname + location.search;
+    } catch (e) {
+        return null;
+    }
+}
+
+// the page message only comes from inex pages, this catches everything else too
+function onInexLoad() {
+    const path = inexLocation();
+
+    if (path == null) {
+        search = null;
+        pathInput.value = "";
+        pathInput.placeholder = "Not on Osekai";
+        setStatus("This page isn't part of Osekai, use the home or app buttons to get back");
+        return;
+    }
+
+    pathInput.placeholder = "/";
+    setPath(path);
 }
 
 function languageName(code) {
@@ -369,6 +435,9 @@ function build() {
     language = pickLanguage();
     // the cookie has to be there before inex loads
     setLanguageCookie(language);
+    lastChecksum = GetSetting("translate.checksum", null, true);
+    currentPath = savedPath();
+    currentPathname = currentPath.split("?")[0];
 
     const options = languages().map((item) => ({name: languageName(item.Code), value: item.Code}));
 
@@ -388,8 +457,28 @@ function build() {
             setPickMode(!pickMode);
         });
 
+        D2.Div("translate-apps", () => {
+            const home = D2.IconButton("home", "");
+            home.setAttribute("tooltip", "Home");
+            home.addEventListener("click", () => {
+                navigateInex("/");
+            });
+
+            for (const url in config.apps) {
+                const app = config.apps[url];
+                const name = app.label.charAt(0).toUpperCase() + app.label.slice(1);
+
+                const button = D2.CustomPlus("button", "button icon-button translate-app", {tooltip: name}, () => {
+                    D2.Image("", app.icon);
+                });
+                button.addEventListener("click", () => {
+                    navigateInex(url);
+                });
+            }
+        });
+
         D2.Div("translate-path", () => {
-            pathInput = D2.Input("/", "text", "/");
+            pathInput = D2.Input("/", "text", currentPath);
             pathInput.addEventListener("keydown", (event) => {
                 if (event.key === "Enter") {
                     navigateInex(pathInput.value.trim());
@@ -406,14 +495,15 @@ function build() {
     });
 
     const frames = D2.Div("translate-frames", () => {
-        weblateFrame = D2.CustomPlus("iframe", "translate-weblate", {src: weblateUrl(), title: "Weblate"});
+        weblateFrame = D2.CustomPlus("iframe", "translate-weblate", {src: savedWeblateUrl(), title: "Weblate"});
 
         const divider = D2.Div("translate-divider");
         divider.addEventListener("pointerdown", startDrag);
 
         inexOuter = D2.Div("translate-inex", () => {
-            inexFrame = D2.CustomPlus("iframe", "", {src: "/", title: "Osekai"});
+            inexFrame = D2.CustomPlus("iframe", "", {src: currentPath, title: "Osekai"});
         });
+        inexFrame.addEventListener("load", onInexLoad);
     });
 
     page.appendChild(bar);

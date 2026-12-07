@@ -9,6 +9,8 @@ import {ArchiveSidebar} from "./archive/ui/ArchiveSidebar";
 import {ArchiveEditor} from "./archive/ArchiveEditor";
 import {ArchiveSubmit} from "./archive/ArchiveSubmit";
 import {ArchiveHome} from "./archive/ArchiveHome";
+import {GetSetting, SetSettings} from "../utils/usersettings";
+import {Modal, ModalButton} from "../ui/overlay";
 
 function GetVersionFromUrl() {
     let sections = getSections(`/archive/{version}`);
@@ -107,3 +109,10 @@ async function Load() {
 }
 
 Load();
+
+if(GetSetting("archive.seen_warning", false, true) === false) {
+    let modal = new Modal("Early Access", "Osekai Archive is a work in progress, and as such is missing many versions from Osekai Snapshots and a lot of data will be incorrect. This string is left intentionally untranslatable. You'll only see this popup once.", [new ModalButton("Confirm", () => {
+        SetSettings("archive.seen_warning", true, true);
+        modal.close();
+    })])
+}

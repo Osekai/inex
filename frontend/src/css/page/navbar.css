@@ -92,7 +92,7 @@ body {
             height: var(--size);
             border-radius: 50%;
             corner-shape: round;
-            background: conic-gradient(var(--col-sat-3), var(--progress), color-mix(in srgb, var(--col-sat-3) 25%, transparent) 0);
+            background: conic-gradient(var(--col-sat-3), var(--progress, 0%), color-mix(in srgb, var(--col-sat-3) 25%, transparent) 0);
             /* cut out the middle so it's a ring, not a pie */
             mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 1px));
         }
@@ -138,7 +138,7 @@ body {
             min-height: var(--size);
             border-radius: 50%;
             corner-shape: round;
-            background: conic-gradient(var(--col-sat-3), var(--progress), color-mix(in srgb, var(--col-sat-3) 25%, transparent) 0);
+            background: conic-gradient(var(--col-sat-3), var(--progress, 0%), color-mix(in srgb, var(--col-sat-3) 25%, transparent) 0);
             /* cut out the middle so it's a ring, not a pie */
             mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 1px));
         }

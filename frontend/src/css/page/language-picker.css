@@ -24,22 +24,6 @@
         background: var(--col-sat-1);
         color: var(--col-text-l1);
     }
-
-    &.active .language-picker-tag {
-        color: var(--col-text-l1);
-        background: color-mix(in srgb, var(--col-text-l1) 20%, transparent);
-    }
-}
-
-.language-picker-tag {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 200px;
-    flex-shrink: 0;
-    white-space: nowrap;
-    color: var(--col-text-l2);
-    background: color-mix(in srgb, var(--col-sat-1) 30%, transparent);
 }
 
 .language-picker-flag {
@@ -63,5 +47,39 @@
     small {
         font-size: 13px;
         color: var(--col-text-l3);
+    }
+}
+
+.language-picker-toggle {
+    border: none;
+    font: inherit;
+    cursor: pointer;
+    color: var(--col-text-l3);
+
+    p {
+        flex: 1;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+        transition: transform 0.2s ease;
+    }
+}
+
+.language-picker-experimental {
+    display: none;
+    flex-direction: column;
+}
+
+.language-picker.experimental-open {
+    .language-picker-toggle svg {
+        transform: rotate(180deg);
+    }
+
+    .language-picker-experimental {
+        display: flex;
     }
 }

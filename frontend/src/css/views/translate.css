@@ -49,6 +49,17 @@
         color: var(--col-text-l1);
     }
 
+    .translate-apps {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .translate-app img {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
     .translate-path {
         flex: 1;
         max-width: 420px;

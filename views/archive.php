@@ -33,8 +33,15 @@ if (count($groups->content) > 0) {
     $default_group = "group-" . $groups->content[0]['ID'];
 }
 
+if(isset($_GET['archive_access'])) {
+    setcookie("allow_archive", "true", time() + (86400 * 365), "/");
+    General::Redirect("/archive");
+}
+
 if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
-    General::Redirect("https://osekai.net/snapshots");
+    if(!isset($_COOKIE['allow_archive'])) {
+        General::Redirect("https://osekai.net/snapshots");
+    }
 }
 ?>
 <script>
@@ -59,6 +66,13 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
             <?php if ($can_see_unpublished) { ?>
                 <a href="/archive/admin" class="button square" tooltip="Archive Admin"><i data-lucide="shield"></i></a>
             <?php } ?>
+        </div>
+        <div class="archive-early-access">
+            <div class="header">
+                <i data-lucide="alert-triangle"></i>
+                <h3>Early access</h3>
+            </div>
+            <p>If you're here you're likely a moderator or a translator! Data shown here may be entirely incorrect and many versions are missing from snapshots. This string is left untranslatable intentionally.</p>
         </div>
         <div class="archive-sidebar-inner">
             <div class="archive-pages">
