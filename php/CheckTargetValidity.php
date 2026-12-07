@@ -24,7 +24,7 @@ class CheckTargetValidity
         }
         if ($target == "Custom") {
             // custom sections only exist if a medal solution actually embeds one
-            $medal = Connection::execSelect("SELECT Medal_ID FROM Medals_Data WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
+            $medal = Connection::execSelect("SELECT Medal_ID FROM Medals_Configuration WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
             if (count($medal) == 0) return false;
         }
 

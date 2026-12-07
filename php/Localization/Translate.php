@@ -227,6 +227,8 @@ class Translate
         // $router->get('/x', function () { ... DrawViewWithTemplate("x", ...) ... });
         preg_match_all('/\$router->get\(\s*\'([^\']+)\'\s*,\s*function\s*\([^)]*\)\s*\{(.*?)\n\}\);/s', $code, $matches, PREG_SET_ORDER);
         foreach ($matches as $match) {
+            // permission gated pages are admin stuff, not translated and blank for everyone else
+            if (str_contains($match[2], "HasPermission")) continue;
             if (!preg_match('/DrawViewWithTemplate\(\s*(\[[^\]]*\]|"[^"]*"|\'[^\']*\')/', $match[2], $view)) continue;
 
             preg_match_all('/["\']([^"\']+)["\']/', $view[1], $names);

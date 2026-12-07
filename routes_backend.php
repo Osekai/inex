@@ -446,6 +446,22 @@ $router->post("/api/translate/seen", function () {
     echo \Localization\Translate::RecordSeen($_POST['path'] ?? null, $_POST['ids'] ?? null)->ReturnJson();
 });
 
+// linking weblate accounts, info and confirm get called by the weblate bridge from weblate.untone.uk
+$router->post("/api/translate/link/start", function () {
+    echo \Localization\WeblateLinks::Start()->ReturnJson();
+});
+$router->post("/api/translate/link/unlink", function () {
+    echo \Localization\WeblateLinks::Unlink()->ReturnJson();
+});
+$router->all("/api/translate/link/info", function () {
+    PublicAPI();
+    echo \Localization\WeblateLinks::Info($_REQUEST['code'] ?? null)->ReturnJson();
+});
+$router->all("/api/translate/link/confirm", function () {
+    PublicAPI();
+    echo \Localization\WeblateLinks::Confirm($_POST['code'] ?? null, $_POST['token'] ?? null, $_POST['username'] ?? null)->ReturnJson();
+});
+
 
 /// ======================
 /// Error Reporting

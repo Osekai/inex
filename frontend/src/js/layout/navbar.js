@@ -4,6 +4,7 @@ import {DoRequest} from "../utils/requests";
 import {Polling} from "../utils/polling";
 import {UTCify} from "../utils/time";
 import {t} from "@lingui/core/macro";
+import {PushToast} from "../ui/toasts";
 
 export class Settings {
     settings = {
@@ -92,9 +93,108 @@ export class Settings {
 
             outer.appendChild(div);
         }
+
+        if (loggedIn) {
+            this.weblateLink = new WeblateLink(outer);
+        }
     }
 
 
+}
+
+// linking your weblate account so you get credited for translations, the weblate side is public/static/weblate-bridge.js
+export class WeblateLink {
+    elements = {};
+    frame = null;
+
+    constructor(outer) {
+        this.elements['setting'] = D2.Div("setting", () => {
+            D2.Div("info", () => {
+                D2.Text("h3", t`Weblate account`);
+                this.elements['description'] = D2.Text("h5");
+            })
+            this.elements['inputarea'] = D2.Div("inputarea");
+        })
+        this.elements['frame-area'] = D2.Div("weblate-link-frame");
+
+        outer.appendChild(this.elements['setting']);
+        outer.appendChild(this.elements['frame-area']);
+
+        window.addEventListener("message", (event) => {
+            this.OnMessage(event);
+        });
+
+        this.Render();
+    }
+
+    Render() {
+        let username = window.be.weblate.username;
+        let inputarea = this.elements['inputarea'];
+        inputarea.replaceChildren();
+
+        if (username == null) {
+            this.elements['description'].innerText = t`Link it to get credited for your translations`;
+            inputarea.appendChild(D2.Button(t`Link Weblate`, "", () => {
+                this.Start();
+            }));
+            return;
+        }
+
+        this.elements['description'].innerText = t`Linked to ${username}`;
+        inputarea.appendChild(D2.Image("weblate-link-avatar", window.be.weblate.url + "/avatar/128/" + encodeURIComponent(username) + ".png"));
+        inputarea.appendChild(D2.Button(t`Unlink`, "", () => {
+            this.Unlink();
+        }));
+    }
+
+    async Start() {
+        let resp = await DoRequest("POST", "/api/translate/link/start");
+        if (!resp.success) {
+            PushToast({theme: "error", content: resp.message});
+            return;
+        }
+
+        this.CloseFrame();
+        this.frame = D2.CustomPlus("iframe", "weblate-link-iframe", {
+            "src": resp.content.Url
+        });
+        this.elements['frame-area'].appendChild(this.frame);
+    }
+
+    CloseFrame() {
+        if (this.frame == null) return;
+        this.frame.remove();
+        this.frame = null;
+    }
+
+    OnMessage(event) {
+        if (this.frame == null) return;
+        if (event.source !== this.frame.contentWindow) return;
+        if (event.origin !== new URL(window.be.weblate.url).origin) return;
+
+        let message = event.data;
+        if (message == null || message.source !== "weblate-bridge") return;
+
+        if (message.type === "link-done") {
+            window.be.weblate.username = message.username;
+            this.CloseFrame();
+            this.Render();
+        }
+        if (message.type === "link-cancel") {
+            this.CloseFrame();
+        }
+    }
+
+    async Unlink() {
+        let resp = await DoRequest("POST", "/api/translate/link/unlink");
+        if (!resp.success) {
+            PushToast({theme: "error", content: resp.message});
+            return;
+        }
+
+        window.be.weblate.username = null;
+        this.Render();
+    }
 }
 
 

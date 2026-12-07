@@ -48,7 +48,7 @@ VALUES (?, ?, ?, ?, ?, now(), '0');", "isiis", [$id, $table, Session::UserData()
             $title = count($version) > 0 ? $version[0]['Version'] : "a version on Archive";
         }
         if($table === "Custom") {
-            $medal = Connection::execSelect("SELECT Name FROM Medals_Data WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
+            $medal = Connection::execSelect("SELECT Medals_Data.Name FROM Medals_Data INNER JOIN Medals_Configuration ON Medals_Configuration.Medal_ID = Medals_Data.Medal_ID WHERE Medals_Configuration.Solution LIKE ? AND Medals_Configuration.Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
             $title = count($medal) > 0 ? $medal[0]['Name'] : "a medal";
         }
         if($table === "Profiles_Data") {
@@ -77,7 +77,7 @@ VALUES (?, ?, ?, ?, ?, now(), '0');", "isiis", [$id, $table, Session::UserData()
         if ($table === "Snapshots_Versions") return "/archive/" . $id;
         if ($table === "Custom") {
             // point at whichever medal embeds it
-            $medal = Connection::execSelect("SELECT Medal_ID FROM Medals_Data WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
+            $medal = Connection::execSelect("SELECT Medal_ID FROM Medals_Configuration WHERE Solution LIKE ? AND Solution LIKE ?", "ss", ['%section="Custom"%', '%ref="' . intval($id) . '"%']);
             if (count($medal) > 0) return "/medals/" . $medal[0]['Medal_ID'];
             return "/medals";
         }

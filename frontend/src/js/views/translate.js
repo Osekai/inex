@@ -362,6 +362,24 @@ function onInexLoad() {
 
     pathInput.placeholder = "/";
     setPath(path);
+
+    // pages that never report in (blank, errors) would leave the search stuck
+    if (search && search.waiting) {
+        const request = search.request;
+        setTimeout(() => {
+            skipIfStuck(request);
+        }, 1500);
+    }
+}
+
+function skipIfStuck(request) {
+    if (search == null) return;
+    if (search.request !== request) return;
+    if (!search.waiting) return;
+
+    if (!nextPage()) {
+        giveUp();
+    }
 }
 
 function languageName(code) {

@@ -37,6 +37,7 @@ if (Site::$base_loaded == false) {
             "debug" => \Localization\Translations::Locale() === \Localization\Languages::$debugCode,
             "translate" => \Localization\Translations::TranslateMode(),
         ]) ?>;
+        window.be.weblate = <?= json_encode(\Localization\WeblateLinks::PageData()) ?>;
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -444,6 +444,26 @@ body {
                 gap: 10px;
             }
         }
+
+        .weblate-link-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .weblate-link-frame:not(:empty) {
+            padding: 0 15px 8px;
+        }
+
+        .weblate-link-iframe {
+            display: block;
+            width: 100%;
+            height: min(560px, 60dvh);
+            border: none;
+            border-radius: calc(var(--border-radius) - 5px);
+            background: var(--col-l2);
+        }
     }
 
 }
