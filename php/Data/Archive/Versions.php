@@ -108,7 +108,8 @@ class Versions
 
         $link = trim($data['Meta_Changelog_Link'] ?? "");
         if ($link === "") $link = null;
-        if ($link !== null && (mb_strlen($link) > 255 || !preg_match('/^https:\/\/osu\.ppy\.sh\//', $link))) return new Response(false, "Invalid changelog link (has to be an osu.ppy.sh link)");
+        // allows wayback machine snapshots of osu.ppy.sh too
+        if ($link !== null && (mb_strlen($link) > 255 || !preg_match('/^https:\/\/((web\.)?archive\.org\/web\/\d+[a-z_]*\/https?:\/\/)?osu\.ppy\.sh\//', $link))) return new Response(false, "Invalid changelog link (has to be an osu.ppy.sh or Wayback Machine osu.ppy.sh link)");
 
         Connection::execOperation("UPDATE Snapshots_Versions SET Meta_Changelog_Notes = ?, Meta_Changelog_Link = ? WHERE ID = ?", "ssi", [$notes, $link, $id]);
 

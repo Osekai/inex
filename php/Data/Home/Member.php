@@ -85,4 +85,39 @@ class Member
         <?php
     }
 
+    public function SarosPanel() {
+        ?>
+        <div class="saros-member <?php echo $this->active ? "" : "inactive" ?>">
+            <img class="saros-member-bg" src="https://a.ppy.sh/<?= $this->osuId ?>" loading="lazy">
+            <img class="saros-member-avatar" src="https://a.ppy.sh/<?= $this->osuId ?>" loading="lazy">
+            <div class="saros-member-info">
+                <h1><?= $this->name ?></h1>
+                <?php
+                if ($this->otherNames) {
+                    echo "<p class='other-names'>" . tr("also known as {names}", ["names" => implode(", ", $this->otherNames)]) . "</p>";
+                }
+                ?>
+                <h3 class="role"><?= $this->role ?></h3>
+                <?php
+                if ($this->pastRole) {
+                    echo "<p class='past-role'>" . tr("Previously: {role}", ["role" => $this->pastRole]) . "</p>";
+                }
+                ?>
+                <div class="links">
+                    <?php
+                    foreach ($this->links as $link) {
+                        echo "<a href='" . $link["url"] . "'>" . $link["name"] . "</a>";
+                    }
+                    ?>
+                </div>
+            </div>
+            <?php
+            if (!$this->active) {
+                echo "<p class='alumni'>" . tr("Alumni", null, "former team member") . "</p>";
+            }
+            ?>
+        </div>
+        <?php
+    }
+
 }

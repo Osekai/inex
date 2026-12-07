@@ -33,6 +33,9 @@ function LoginPage($name)
 $router->get('/', function () {
     DrawViewWithTemplate("home", "page");
 });
+$router->get('/home_saros', function () {
+    DrawViewWithTemplate("home_saros", "page");
+});
 
 
 $router->get('/medals', function () {
