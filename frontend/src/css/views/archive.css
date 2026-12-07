@@ -224,6 +224,10 @@ body {
                 opacity: 0.8;
                 p {
                     font-size: 13px;
+                    strong {
+                        display: block;
+                        font-size: 14px;
+                    }
                 }
             }
             .thumb {

@@ -21,8 +21,8 @@ export class ArchiveSidebar {
             // name only exists if they're in Rankings_Users, fall back to the id like the header does
             if (version.Meta_Archiver_ID != null) {
                 D2.Div("archiver", () => {
-                    D2.Text("p", t`archived by`);
-                    D2.Text("strong", version.Archiver_Name ?? ("#" + version.Meta_Archiver_ID));
+                    let name = D2.Text("strong", version.Archiver_Name ?? ("#" + version.Meta_Archiver_ID));
+                    D2.TaggedText("p", t`archived by <0/>`, [name]);
                 });
             }
         });
