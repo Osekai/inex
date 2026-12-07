@@ -176,22 +176,22 @@ $donators = [
         <h1><?= tr("Translators") ?></h1>
         <div>
             <?php
-            foreach (\Localization\Translators::Grouped() as $code => $translators) {
-                $name = $code;
-                $language = \Localization\Languages::Get($code);
-                if ($language !== null) {
-                    $name = $language['Name'];
+            foreach (\Localization\Translators::Grouped() as $translatorsLanguageCode => $translatorsList) {
+                $translatorsLanguageName = $translatorsLanguageCode;
+                $translatorsLanguage = \Localization\Languages::Get($translatorsLanguageCode);
+                if ($translatorsLanguage !== null) {
+                    $translatorsLanguageName = $translatorsLanguage['Name'];
                 }
-                echo "<h2>" . htmlspecialchars($name) . "</h2>";
+                echo "<h2>" . htmlspecialchars($translatorsLanguageName) . "</h2>";
 
-                foreach ($translators as $translator) {
-                    $memberName = $translator['Name'];
-                    if ($memberName === null) {
-                        $memberName = $translator['Weblate_Username'];
+                foreach ($translatorsList as $translatorRow) {
+                    $translatorName = $translatorRow['Name'];
+                    if ($translatorName === null) {
+                        $translatorName = $translatorRow['Weblate_Username'];
                     }
 
-                    (new Member($translator['User_ID'], htmlspecialchars($memberName), ""))
-                        ->AddLink("Weblate", WEBLATE_URL . "/user/" . rawurlencode($translator['Weblate_Username']) . "/")
+                    (new Member($translatorRow['User_ID'], htmlspecialchars($translatorName), ""))
+                        ->AddLink("Weblate", WEBLATE_URL . "/user/" . rawurlencode($translatorRow['Weblate_Username']) . "/")
                         ->SarosPanel();
                 }
             }
