@@ -190,9 +190,10 @@ $donators = \Data\Home\Donations::Grouped();
                 <?php
             }
             ?>
-            <p><?= tr("Are you a translator? Link your Weblate account in the settings popup (see navbar)! If you have over 100 strings translated you'll show up here.") ?></p>
-
         </div>
+        <p><?= tr("Are you a translator? Link your Weblate account in the settings popup (see navbar)! If you have over 100 strings translated you'll show up here.") ?></p>
+        <p><?= tr("Want to help translate Osekai? Join our <0>Discord</0> and ask in the #translator-signup channel!", null, null, ['<a href="https://discord.gg/zJY3W5smpU">']) ?></p>
+
     </div>
 
 </div>
