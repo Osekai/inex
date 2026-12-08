@@ -339,7 +339,108 @@
             }
         }
     }
+    >div>div.translators {
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        align-items: start;
+        gap: 12px;
+    }
+    .translators-language {
+        padding: 14px;
+        border-radius: 24px;
+        background: hsl(var(--vhue), 60%, 80%, 0.07);
+    }
+    .translators-language-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 4px 10px;
+
+        img {
+            width: 24px;
+            height: 18px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+        h2 {
+            font-size: 18px;
+            font-weight: 400;
+            color: hsl(var(--vhue), 100%, 88%);
+        }
+    }
+    .translators-language-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .translator-chip {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        max-width: 100%;
+        padding: 4px 6px 4px 4px;
+        border-radius: 99px;
+        background: hsl(var(--vhue), 60%, 80%, 0.08);
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: hsl(var(--vhue), 60%, 80%, 0.16);
+        }
+    }
+    .translator-chip-profile {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        margin-right: 6px;
+        color: inherit;
+
+        img {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+            border-radius: 99px;
+            object-fit: cover;
+        }
+        span {
+            font-size: 14px;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+    .translator-chip-icon {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        border-radius: 99px;
+        position: relative;
+        transition: background 0.2s ease;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            background: hsl(var(--vhue), 100%, 85%);
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+        &.osu::before {
+            mask: url("/public/img/icons/osu.svg") center / contain no-repeat;
+        }
+        &.weblate::before {
+            mask: url("/public/img/icons/weblate.svg") center / contain no-repeat;
+        }
+        &:hover {
+            background: hsl(var(--vhue), 60%, 80%, 0.14);
+
+            &::before {
+                opacity: 1;
+            }
+        }
+    }
 }
+
 .panel-donations {
     --vhue: 324;
 

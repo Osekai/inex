@@ -174,26 +174,48 @@ $donators = [
     </div>
     <div>
         <h1><?= tr("Translators") ?></h1>
-        <div>
+        <div class="translators">
             <?php
             foreach (\Localization\Translators::Grouped() as $translatorsLanguageCode => $translatorsList) {
                 $translatorsLanguageName = $translatorsLanguageCode;
+                $translatorsLanguageFlag = null;
                 $translatorsLanguage = \Localization\Languages::Get($translatorsLanguageCode);
                 if ($translatorsLanguage !== null) {
                     $translatorsLanguageName = $translatorsLanguage['Name'];
+                    $translatorsLanguageFlag = \Localization\Languages::$flagPath . $translatorsLanguage['Flag'] . ".svg";
                 }
-                echo "<h2>" . htmlspecialchars($translatorsLanguageName) . "</h2>";
-
-                foreach ($translatorsList as $translatorRow) {
-                    $translatorName = $translatorRow['Name'];
-                    if ($translatorName === null) {
-                        $translatorName = $translatorRow['Weblate_Username'];
-                    }
-
-                    (new Member($translatorRow['User_ID'], htmlspecialchars($translatorName), ""))
-                        ->AddLink("Weblate", WEBLATE_URL . "/user/" . rawurlencode($translatorRow['Weblate_Username']) . "/")
-                        ->SarosPanel();
-                }
+                ?>
+                <div class="translators-language">
+                    <div class="translators-language-header">
+                        <?php
+                        if ($translatorsLanguageFlag !== null) {
+                            echo "<img src='" . $translatorsLanguageFlag . "' alt=''>";
+                        }
+                        ?>
+                        <h2><?= htmlspecialchars($translatorsLanguageName) ?></h2>
+                    </div>
+                    <div class="translators-language-list">
+                        <?php
+                        foreach ($translatorsList as $translatorRow) {
+                            $translatorName = $translatorRow['Name'];
+                            if ($translatorName === null) {
+                                $translatorName = $translatorRow['Weblate_Username'];
+                            }
+                            ?>
+                            <div class="translator-chip">
+                                <a class="translator-chip-profile" href="/profiles/<?= $translatorRow['User_ID'] ?>">
+                                    <img src="https://a.ppy.sh/<?= $translatorRow['User_ID'] ?>" loading="lazy">
+                                    <span><?= htmlspecialchars($translatorName) ?></span>
+                                </a>
+                                <a class="translator-chip-icon osu" href="https://osu.ppy.sh/u/<?= $translatorRow['User_ID'] ?>" tooltip="<?= tr("View on osu!") ?>"></a>
+                                <a class="translator-chip-icon weblate" href="<?= WEBLATE_URL ?>/user/<?= rawurlencode($translatorRow['Weblate_Username']) ?>/" tooltip="<?= tr("View on Weblate") ?>"></a>
+                            </div>
+                            <?php
+                        }
+                        ?>
+                    </div>
+                </div>
+                <?php
             }
             ?>
         </div>

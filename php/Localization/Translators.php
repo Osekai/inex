@@ -60,6 +60,9 @@ class Translators
                 // edits to the english source aren't translating
                 if ($language === Translations::$sourceLocale) continue;
 
+                // bulk state changes (marking as translated etc) keep the same text, that's not translating either
+                if (($change["target"] ?? "") === ($change["old"] ?? "")) continue;
+
                 Connection::execOperation(
                     "INSERT INTO `Translations_Weblate_Contributions` (`Weblate_Username`, `Unit_ID`, `Language`, `Last_Change`) VALUES (?, ?, ?, ?)
                     ON DUPLICATE KEY UPDATE `Last_Change` = GREATEST(`Last_Change`, VALUES(`Last_Change`))",
