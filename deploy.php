@@ -7,6 +7,7 @@ $githubToken = GITHUB_API_KEY;
 $repoOwner = 'osekai';
 $repoName = 'inex';
 $artifactName = 'app-bundle';
+$workflowFile = 'deploy.yml';
 $prodUpdateScript = './prod-update.sh';
 $revFilePath = 'frontend/rev.txt';
 
@@ -31,12 +32,14 @@ function github_api_request($url, $githubToken) {
     return json_decode($response, true);
 }
 
-// Step 1: Get the latest workflow run
-$apiUrl = "https://api.github.com/repos/$repoOwner/$repoName/actions/runs?per_page=1";
+// Step 1: Get the latest successful run of the deploy workflow
+// only look at deploy.yml, other workflows (translations etc) don't have the artifact
+$apiUrl = "https://api.github.com/repos/$repoOwner/$repoName/actions/workflows/$workflowFile/runs?status=success&per_page=1";
 $data = github_api_request($apiUrl, $githubToken);
 $runId = $data['workflow_runs'][0]['id'] ?? die("Failed to retrieve workflow run.\n");
+$runTag = $data['workflow_runs'][0]['head_branch'];
 
-echo "Latest workflow run ID: $runId\n";
+echo "Latest deploy workflow run ID: $runId ($runTag)\n";
 
 // Step 2: Get the list of artifacts
 $artifactsUrl = "https://api.github.com/repos/$repoOwner/$repoName/actions/runs/$runId/artifacts";
@@ -115,13 +118,11 @@ if ($output === null) {
 
 echo "Deployment completed successfully.\n";
 
-// Step 8: Get the latest tag name
-$tagsUrl = "https://api.github.com/repos/$repoOwner/$repoName/tags";
-$data = github_api_request($tagsUrl, $githubToken);
+// Step 8: Use the tag the deployed run was built from
+// head_branch is the tag name for tag pushes
+$latestTagName = $runTag;
 
-$latestTagName = $data[0]['name'] ?? die("Failed to retrieve latest tag.\n");
-
-echo "Latest tag name: $latestTagName\n";
+echo "Deployed tag name: $latestTagName\n";
 
 // Step 9: Update rev.txt
 if (file_put_contents($revFilePath, $latestTagName) !== false) {
