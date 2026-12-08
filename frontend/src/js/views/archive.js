@@ -123,7 +123,7 @@ async function Load() {
 Load();
 
 if(GetSetting("archive.seen_warning", false, true) === false) {
-    let modal = new Modal("Early Access", "Osekai Archive is a work in progress, and as such is missing many versions from Osekai Snapshots and a lot of data will be incorrect. This string is left intentionally untranslatable. You'll only see this popup once.", [new ModalButton("Confirm", () => {
+    let modal = new Modal("Early Access", "Osekai Archive is a work in progress, most data from Osekai Snapshots should be here but please let us know of any missing. This string is left intentionally untranslatable. You'll only see this popup once.", [new ModalButton("Confirm", () => {
         SetSettings("archive.seen_warning", true, true);
         modal.close();
     })])

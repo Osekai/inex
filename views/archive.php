@@ -72,7 +72,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                 <i data-lucide="alert-triangle"></i>
                 <h3>Early access</h3>
             </div>
-            <p>If you're here you're likely a moderator or a translator! Data shown here may be entirely incorrect and many versions are missing from snapshots. This string is left untranslatable intentionally.</p>
+            <p>Most data from Osekai Snapshots should be here but please let us know of any missing. This string is left untranslatable intentionally.</p>
         </div>
         <div class="archive-sidebar-inner">
             <div class="archive-pages">
