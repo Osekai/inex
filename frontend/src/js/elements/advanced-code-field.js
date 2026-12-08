@@ -21,7 +21,11 @@ class AdvancedCodeField extends HTMLElement {
                 language.of(html()),
                 EditorView.lineWrapping,
                 tabSize.of(EditorState.tabSize.of(8)),
-                dracula
+                dracula,
+                // bubbles so forms can tell something changed
+                EditorView.updateListener.of((update) => {
+                    if (update.docChanged) this.dispatchEvent(new Event("valuechange", {"bubbles": true}));
+                })
             ]
         })
 
@@ -45,7 +49,6 @@ class AdvancedCodeField extends HTMLElement {
         })
     }
     getValue() {
-        console.log(this.view.state.doc.toString())
         return this.view.state.doc.toString();
     }
 

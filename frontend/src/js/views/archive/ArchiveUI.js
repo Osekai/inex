@@ -4,7 +4,6 @@ import {marked} from "marked";
 import EmblaCarousel from "embla-carousel";
 import Autoplay from "embla-carousel-autoplay";
 import Lightbox from "../../ui/lightbox";
-import {Dropdown} from "../../ui/dropdown";
 import {t} from "@lingui/core/macro";
 
 export class ArchiveUI {
@@ -176,7 +175,7 @@ export class ArchiveUI {
                         D2.LucideIcon(icon);
                         D2.Div("archive-changelog-text", () => {
                             if (entry.Area != null) D2.Text("span", entry.Area, "archive-changelog-area");
-                            D2.Text("p", entry.Text);
+                            D2.LinkedText("p", entry.Text);
                         });
                         if (entry.Author != null) D2.Text("span", entry.Author, "archive-changelog-author");
                     });
@@ -225,34 +224,6 @@ export class ArchiveUI {
         return screenshot.Game_Screen ?? t`Screenshot ${screenshotNumber}`;
     }
 
-    static screenDropdown = null;
-    static screenDropdownEl = null;
-
-    // clicking the caption under the carousel lists every screenshot to jump to
-    static LoadScreenJump(screenshots) {
-        if (this.screenDropdownEl == null) {
-            this.screenDropdownEl = D2.Div("dropdown-content no-search archive-screen-dropdown", () => {
-                D2.Div("dropdown-inner");
-            });
-            // lives next to its button, Dropdown moves it to body only while open
-            // (sitting in body while closed made the whole page scroll past the end)
-            let button = document.getElementById("version_screen");
-            button.after(this.screenDropdownEl);
-            this.screenDropdown = new Dropdown(this.screenDropdownEl, button);
-        }
-
-        let inner = this.screenDropdownEl.querySelector(".dropdown-inner");
-        inner.innerHTML = "";
-        screenshots.forEach((screenshot, index) => {
-            let item = D2.Text("p", (index + 1) + ". " + this.ScreenName(screenshot, index));
-            item.addEventListener("click", () => {
-                this.carousel.scrollTo(index);
-                this.screenDropdown.close();
-            });
-            inner.appendChild(item);
-        });
-    }
-
     static LoadScreenshots(full) {
         this.BindCarouselArrows();
 
@@ -267,8 +238,8 @@ export class ArchiveUI {
 
         let screenshots = full.Screenshots;
         this.SetHidden("version_carousel", screenshots.length == 0);
-        this.SetHidden("version_carousel_dots", screenshots.length < 2);
-        this.SetHidden("version_screen", screenshots.length == 0);
+        // dots double as the screenshot names, so they stay even with just one
+        this.SetHidden("version_carousel_dots", screenshots.length == 0);
         if (screenshots.length == 0) return;
 
         // the hero background is the first screenshot, blurred in css
@@ -294,12 +265,15 @@ export class ArchiveUI {
             });
             container.appendChild(slide);
 
-            let dot = D2.Custom("button", "dot");
+            // the active one opens up into a pill with the name in it
+            let name = this.ScreenName(screenshot, index);
+            let dot = D2.Custom("button", "dot", () => {
+                D2.Text("span", name);
+            });
+            dot.setAttribute("tooltip", name);
             dot.addEventListener("click", () => this.carousel.scrollTo(index));
             dots.appendChild(dot);
         });
-
-        this.LoadScreenJump(screenshots);
 
         let viewport = document.querySelector("#version_carousel .archive-carousel-viewport");
         // same as the profiles carousel, sideways drags stay on the carousel and vertical ones scroll the page
@@ -315,13 +289,6 @@ export class ArchiveUI {
             });
             dots.querySelectorAll(".dot").forEach((dot, index) => {
                 dot.classList.toggle("active", index == current);
-            });
-            let screen = document.getElementById("version_screen");
-            screen.innerHTML = "";
-            screen.appendChild(D2.Text("span", this.ScreenName(screenshots[current], current)));
-            screen.appendChild(D2.LucideIcon("chevron-down"));
-            this.screenDropdownEl.querySelectorAll(".dropdown-inner p").forEach((item, index) => {
-                item.classList.toggle("selected", index == current);
             });
         };
         this.carousel.on("select", update);

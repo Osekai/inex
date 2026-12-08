@@ -47,6 +47,127 @@ export class ArchiveEditor {
     }
 
     static panels = {};
+    // the version as it's saved, and the screenshots + mirrors with any unsaved changes
+    static original = null;
+    static draft = null;
+    // details + changelog, read() gives what's in the inputs right now
+    static forms = {};
+    static saveBar = null;
+
+    static GameScreenOf(screenshot) {
+        return screenshot.Game_Screen ?? "";
+    }
+
+    // only the sections that differ from what's saved
+    static Changes() {
+        let changes = {};
+        if (this.original == null) return changes;
+
+        for (let name in this.forms) {
+            let form = this.forms[name];
+            if (form.original == null) continue;
+            let current = form.read();
+            if (JSON.stringify(current) != form.original) changes[name] = current;
+        }
+
+        let order = this.draft.Screenshots.map(screenshot => ({"ID": screenshot.ID, "Game_Screen": this.GameScreenOf(screenshot)}));
+        let originalOrder = this.original.Screenshots.map(screenshot => ({"ID": screenshot.ID, "Game_Screen": this.GameScreenOf(screenshot)}));
+        if (JSON.stringify(order) != JSON.stringify(originalOrder)) {
+            let kept = order.map(screenshot => screenshot.ID);
+            let removed = this.original.Screenshots.filter(screenshot => !kept.includes(screenshot.ID)).map(screenshot => screenshot.ID);
+            changes.screenshots = {"order": order, "removed": removed};
+        }
+
+        // new mirrors don't have an id yet
+        let added = this.draft.Mirrors.filter(mirror => mirror.ID == null).map(mirror => ({"Name": mirror.Name, "URL": mirror.URL}));
+        let keptMirrors = this.draft.Mirrors.map(mirror => mirror.ID);
+        let removedMirrors = this.original.Mirrors.filter(mirror => !keptMirrors.includes(mirror.ID)).map(mirror => mirror.ID);
+        if (added.length > 0 || removedMirrors.length > 0) {
+            changes.mirrors = {"added": added, "removed": removedMirrors};
+        }
+
+        return changes;
+    }
+
+    static HasChanges() {
+        return Object.keys(this.Changes()).length > 0;
+    }
+
+    static UpdateSaveBar() {
+        if (this.saveBar == null) return;
+        let changed = this.HasChanges();
+
+        if (changed) {
+            this.saveBar.classList.add("unsaved");
+            this.saveBar.text.innerText = "You have unsaved changes!";
+        } else {
+            this.saveBar.classList.remove("unsaved");
+            this.saveBar.text.innerText = "No unsaved changes";
+        }
+        this.saveBar.save.disabled = !changed;
+        this.saveBar.discard.disabled = !changed;
+    }
+
+    // screenshots + mirrors redraw from the draft
+    static DraftChanged(panel) {
+        this.RenderPanel(panel, this.original);
+        this.UpdateSaveBar();
+    }
+
+    static Discard() {
+        this.Render(this.original);
+    }
+
+    // asks first, then runs next. straight away if there's nothing to lose
+    static ConfirmDiscard(next) {
+        if (!this.HasChanges()) {
+            next();
+            return;
+        }
+        let modal = new Modal("Discard your changes?", "You have unsaved changes on " + this.original.Version + ", they'll be lost.", [
+            new ModalButton("Discard", () => {
+                modal.close();
+                this.Discard();
+                next();
+            }),
+            new ModalButton("Cancel", () => {
+                modal.close();
+            })
+        ], new ModalIcon("alert-triangle", "#ff623e"));
+    }
+
+    static async Save() {
+        let changes = this.Changes();
+        if (Object.keys(changes).length == 0) return;
+
+        let resp = await DoRequestWithLoader("POST", `/api/archive/${this.original.ID}/save`, {"changes": JSON.stringify(changes)}, "Saving");
+        if (await this.Changed(resp)) {
+            this.Render(resp.content);
+            PushToast({theme: "success", content: "Saved!"});
+        }
+    }
+
+    static RenderSaveBar() {
+        let text, discard, save;
+        let bar = D2.Div("panel archive-editor-savebar", () => {
+            text = D2.Text("p", "");
+            D2.Div("archive-editor-buttons", () => {
+                discard = D2.Text("button", "Discard", "lumen-button border");
+                save = D2.Text("button", "Save", "lumen-button");
+            });
+        });
+        bar.text = text;
+        bar.discard = discard;
+        bar.save = save;
+
+        bar.discard.addEventListener("click", () => {
+            this.ConfirmDiscard(() => {});
+        });
+        bar.save.addEventListener("click", () => {
+            this.Save();
+        });
+        return bar;
+    }
 
     static RenderPanel(name, full) {
         let old = this.panels[name];
@@ -157,10 +278,23 @@ export class ArchiveEditor {
         let editor = document.getElementById("editor");
         editor.innerHTML = "";
 
+        // copies so unsaved changes never touch the cached version
+        this.original = JSON.parse(JSON.stringify(full));
+        this.draft = {
+            "Screenshots": JSON.parse(JSON.stringify(full.Screenshots)),
+            "Mirrors": JSON.parse(JSON.stringify(full.Mirrors))
+        };
+        this.forms = {};
+
         let left = D2.Div("main-left");
         let right = D2.Div("main-right");
         editor.appendChild(left);
         editor.appendChild(right);
+        for (let column of [left, right]) {
+            column.addEventListener("input", () => this.UpdateSaveBar());
+            column.addEventListener("change", () => this.UpdateSaveBar());
+            column.addEventListener("valuechange", () => this.UpdateSaveBar());
+        }
 
         this.panels = {};
         // left: details + screenshots, right: status, file, mirrors
@@ -170,6 +304,14 @@ export class ArchiveEditor {
         this.panels.status = right.appendChild(this.RenderStatus(full));
         if (PermissionChecker("snapshots.admin.version.upload")) this.panels.file = right.appendChild(this.RenderFile(full));
         if (PermissionChecker("snapshots.admin.version.edit")) this.panels.mirrors = right.appendChild(this.RenderMirrors(full));
+
+        // the code fields only have their value once they're on the page
+        for (let name in this.forms) {
+            this.forms[name].original = JSON.stringify(this.forms[name].read());
+        }
+
+        this.saveBar = editor.appendChild(this.RenderSaveBar());
+        this.UpdateSaveBar();
     }
 
     static RenderStatus(full) {
@@ -233,7 +375,7 @@ export class ArchiveEditor {
         let inputs = {};
         let groups = ArchiveData.GetGroupsSync().map(group => ({"name": group.Group_Name, "value": group.ID}));
 
-        return this.Panel("Details", () => {
+        let panel = this.Panel("Details", () => {
             D2.Div("form", () => {
                 // related inputs side by side, like the medal admin panel
                 D2.Div("archive-editor-row", () => {
@@ -249,7 +391,7 @@ export class ArchiveEditor {
                         inputs.Meta_Name = D2.Input("", "text", full.Meta_Name ?? "");
                     });
                     this.Field("Group", () => {
-                        inputs.Group_ID = D2.Dropdown(groups, full.Group_ID);
+                        inputs.Group_ID = D2.Dropdown(groups, full.Group_ID, false, () => this.UpdateSaveBar());
                     });
                 });
                 D2.Div("archive-editor-row", () => {
@@ -279,8 +421,11 @@ export class ArchiveEditor {
                 });
             });
 
-            let save = D2.Text("button", "Save", "lumen-button");
-            save.addEventListener("click", async () => {
+        });
+
+        this.forms.details = {
+            "original": null,
+            "read": () => {
                 let data = {};
                 for (let key in inputs) {
                     if (inputs[key].type == "checkbox") {
@@ -290,12 +435,10 @@ export class ArchiveEditor {
                         data[key] = inputs[key].value;
                     }
                 }
-                let resp = await DoRequestWithLoader("POST", `/api/archive/${full.ID}/edit`, data, "Saving");
-                if (await this.Changed(resp)) {
-                    PushToast({theme: "success", content: "Saved!"});
-                }
-            });
-        });
+                return data;
+            }
+        };
+        return panel;
     }
 
     static RenderChangelog(full) {
@@ -310,13 +453,12 @@ export class ArchiveEditor {
                 notes.element.classList.add("archive-editor-code");
                 D2._currentParent.appendChild(notes.element);
 
-                let save = D2.Text("button", "Save", "lumen-button");
-                save.addEventListener("click", async () => {
-                    let resp = await DoRequestWithLoader("POST", `/api/archive/${full.ID}/changelog`, {"Meta_Changelog_Notes": notes.value(), "Meta_Changelog_Link": link.value}, "Saving");
-                    if (await this.Changed(resp)) {
-                        PushToast({theme: "success", content: "Saved!"});
+                this.forms.changelog = {
+                    "original": null,
+                    "read": () => {
+                        return {"Meta_Changelog_Notes": notes.value(), "Meta_Changelog_Link": link.value};
                     }
-                });
+                };
             });
         });
     }
@@ -366,17 +508,17 @@ export class ArchiveEditor {
     static RenderScreenshots(full) {
         let screens = this.GameScreenOptions();
 
-        let reorder = async (from, to) => {
-            let ids = full.Screenshots.map(screenshot => screenshot.ID);
-            let moved = ids.splice(from, 1)[0];
-            ids.splice(to, 0, moved);
-            let resp = await DoRequest("POST", `/api/archive/${full.ID}/screenshots/reorder`, {"ids": JSON.stringify(ids)});
-            await this.Changed(resp, "screenshots");
+        let screenshots = this.draft.Screenshots;
+
+        let reorder = (from, to) => {
+            let moved = screenshots.splice(from, 1)[0];
+            screenshots.splice(to, 0, moved);
+            this.DraftChanged("screenshots");
         };
 
         return this.Panel("Screenshots", () => {
             D2.Div("archive-editor-screenshots", () => {
-                full.Screenshots.forEach((screenshot, index) => {
+                screenshots.forEach((screenshot, index) => {
                     D2.Div("archive-editor-screenshot", () => {
                         D2.Div("image", () => {
                             D2.Image("", screenshot.Thumb);
@@ -388,21 +530,21 @@ export class ArchiveEditor {
                                 up.addEventListener("click", () => reorder(index, index - 1));
 
                                 let down = D2.IconOnlyButton("chevron-right");
-                                down.disabled = index == full.Screenshots.length - 1;
+                                down.disabled = index == screenshots.length - 1;
                                 down.addEventListener("click", () => reorder(index, index + 1));
                             });
                             D2.Div("controls right", () => {
                                 let del = D2.IconOnlyButton("trash");
-                                del.addEventListener("click", async () => {
-                                    let resp = await DoRequest("POST", `/api/archive/screenshots/${screenshot.ID}/delete`);
-                                    await this.Changed(resp, "screenshots");
+                                del.addEventListener("click", () => {
+                                    screenshots.splice(index, 1);
+                                    this.DraftChanged("screenshots");
                                 });
                             });
                         });
 
-                        D2.Dropdown(screens, screenshot.Game_Screen, true, async (value) => {
-                            let resp = await DoRequest("POST", `/api/archive/screenshots/${screenshot.ID}/edit`, {"game_screen": value});
-                            await this.Changed(resp);
+                        D2.Dropdown(screens, screenshot.Game_Screen, true, (value) => {
+                            screenshot.Game_Screen = value;
+                            this.UpdateSaveBar();
                         });
                     });
                 });
@@ -411,7 +553,7 @@ export class ArchiveEditor {
             let area = this.DragArea(true);
             area.addEventListener("change", async () => {
                 if (area.files.length == 0) return;
-                let before = full.Screenshots.map(screenshot => screenshot.ID);
+                let before = this.original.Screenshots.map(screenshot => screenshot.ID);
                 let loader = new LoaderOverlay("Uploading screenshots");
 
                 // one at a time, same as the api expects
@@ -422,20 +564,27 @@ export class ArchiveEditor {
                 }
                 loader.overlay.remove();
                 if (!resp.success) {
-                    await this.Changed(resp, "screenshots");
-                    return;
+                    PushToast({theme: "error", content: resp.message});
+                } else {
+                    let added = resp.content.Screenshots.filter(screenshot => !before.includes(screenshot.ID));
+                    await this.AskGameScreens(added);
                 }
 
-                let added = resp.content.Screenshots.filter(screenshot => !before.includes(screenshot.ID));
-                await this.AskGameScreens(added);
+                // some might've made it before a failure
                 let fresh = await DoRequest("GET", `/api/archive/${full.ID}`);
-                await this.Changed(fresh, "screenshots");
+                if (!await this.Changed(fresh)) return;
+                for (let screenshot of fresh.content.Screenshots) {
+                    if (before.includes(screenshot.ID)) continue;
+                    this.original.Screenshots.push(JSON.parse(JSON.stringify(screenshot)));
+                    screenshots.push(JSON.parse(JSON.stringify(screenshot)));
+                }
+                this.DraftChanged("screenshots");
             });
         }, () => {
             let guess = D2.Text("button", "Guess all", "button cta pill-button");
             guess.setAttribute("tooltip", "Reads the text on each screenshot to guess what it is. Overwrites existing types, unless it has no idea");
             guess.addEventListener("click", async () => {
-                let todo = full.Screenshots;
+                let todo = screenshots;
                 if (todo.length == 0) return;
 
                 guess.disabled = true;
@@ -449,8 +598,7 @@ export class ArchiveEditor {
                         // no idea means keep whatever it already was
                         if (screens[i] == null) continue;
                         guessed++;
-                        if (screens[i] == todo[i].Game_Screen) continue;
-                        await DoRequest("POST", `/api/archive/screenshots/${todo[i].ID}/edit`, {"game_screen": screens[i]});
+                        todo[i].Game_Screen = screens[i];
                     }
                 } catch (e) {
                     console.error("[archive ocr]", e);
@@ -459,8 +607,7 @@ export class ArchiveEditor {
                 await ArchiveOCR.Terminate();
 
                 PushToast({theme: "success", content: "Guessed " + guessed + " of " + todo.length + " screenshots"});
-                let fresh = await DoRequest("GET", `/api/archive/${full.ID}`);
-                await this.Changed(fresh, "screenshots");
+                this.DraftChanged("screenshots");
             });
         });
     }
@@ -468,17 +615,18 @@ export class ArchiveEditor {
     static RenderMirrors(full) {
         return this.Panel("Mirrors", () => {
             D2.Div("archive-editor-mirrors", () => {
-                for (let mirror of full.Mirrors) {
+                let mirrors = this.draft.Mirrors;
+                mirrors.forEach((mirror, index) => {
                     D2.Div("archive-editor-mirror", () => {
                         let link = D2.Link(mirror.Name, "", mirror.URL);
                         link.target = "_blank";
                         let del = D2.IconOnlyButton("trash");
-                        del.addEventListener("click", async () => {
-                            let resp = await DoRequest("POST", `/api/archive/mirrors/${mirror.ID}/delete`);
-                            await this.Changed(resp, "mirrors");
+                        del.addEventListener("click", () => {
+                            mirrors.splice(index, 1);
+                            this.DraftChanged("mirrors");
                         });
                     });
-                }
+                });
             });
 
             let name, url;
@@ -491,9 +639,14 @@ export class ArchiveEditor {
                 });
             });
             let add = D2.Text("button", "Add Mirror", "lumen-button");
-            add.addEventListener("click", async () => {
-                let resp = await DoRequest("POST", `/api/archive/${full.ID}/mirrors/add`, {"name": name.value, "url": url.value});
-                await this.Changed(resp, "mirrors");
+            add.addEventListener("click", () => {
+                // the rest gets checked on save
+                if (name.value.trim() == "" || url.value.trim() == "") {
+                    PushToast({theme: "error", content: "Mirrors need a name and a URL"});
+                    return;
+                }
+                this.draft.Mirrors.push({"ID": null, "Name": name.value.trim(), "URL": url.value.trim()});
+                this.DraftChanged("mirrors");
             });
         });
     }

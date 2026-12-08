@@ -390,6 +390,32 @@ export class D2 {
         return el;
     }
 
+    // plain text with any urls in it turned into links, no html allowed through
+    static LinkedText(tag, text = "", className = "") {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        let last = 0;
+        for (const match of text.matchAll(/https?:\/\/[^\s<>"]+/g)) {
+            let url = match[0];
+            // trailing punctuation is almost always the sentence, not the link
+            while (/[.,;:!?)\]]$/.test(url)) {
+                if (url.endsWith(")") && url.split("(").length > url.split(")").length - 1) break;
+                url = url.slice(0, -1);
+            }
+            el.append(text.slice(last, match.index));
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.innerText = url;
+            el.append(link);
+            last = match.index + url.length;
+        }
+        el.append(text.slice(last));
+        if (D2._currentParent) D2._currentParent.appendChild(el);
+        return el;
+    }
+
     static Loader(small = true) {
         const el = document.createElement("div");
         el.classList.add("loader");

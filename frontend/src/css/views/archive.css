@@ -178,6 +178,7 @@ body {
             overflow-y: auto;
             min-height: 0;
             width: 100%;
+            container-type: inline-size;
         }
         .archive-year {
             width: 100%;
@@ -216,8 +217,16 @@ body {
             .info {
                 flex: 1;
                 min-width: 0;
+                h1, h2 {
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
             }
             .archiver {
+                flex-shrink: 0;
+                max-width: 35%;
+                min-width: 0;
                 text-align: right;
                 font-size: 14px;
                 font-weight: 300;
@@ -227,6 +236,9 @@ body {
                     strong {
                         display: block;
                         font-size: 14px;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
                     }
                 }
             }
@@ -258,6 +270,34 @@ body {
                 font-size: 15px;
                 font-weight: 400;
                 color: var(--col-text-l2);
+            }
+        }
+        @container (max-width: 440px) {
+            .archive-version-button {
+                .archiver {
+                    display: none;
+                }
+            }
+        }
+        @container (max-width: 340px) {
+            .archive-version-button {
+                gap: 10px;
+                .thumb, &.active .thumb {
+                    width: 96px;
+                }
+                h1 {
+                    font-size: 16px;
+                }
+                h2, p {
+                    font-size: 13px;
+                }
+            }
+        }
+        @container (max-width: 260px) {
+            .archive-version-button {
+                .thumb, &.active .thumb {
+                    width: 64px;
+                }
             }
         }
         .panel {
@@ -314,6 +354,7 @@ body {
         }
         .archive-editor {
             display: flex;
+            flex-wrap: wrap;
             gap: 20px;
             align-items: flex-start;
             &.otab-hidden {
@@ -344,6 +385,28 @@ body {
             display: flex;
             gap: 6px;
             margin-top: 10px;
+        }
+        .panel.archive-editor-savebar {
+            flex-basis: 100%;
+            order: 1;
+            position: sticky;
+            bottom: 10px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 10px 10px 18px;
+            .archive-editor-buttons {
+                margin-top: 0;
+            }
+            button:disabled {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+            &.unsaved:before {
+                background: #ff623e;
+            }
         }
         .archive-editor-progress {
             font-size: 13px;
@@ -533,27 +596,6 @@ body {
                 background: linear-gradient(to right, var(--col-sat-1), var(--col-sat-3));
                 color: white;
             }
-            .archive-hero-screen {
-                font-size: 13px;
-                margin-top: 8px;
-                color: var(--col-text-l2);
-                min-height: 16px;
-                display: flex;
-                align-items: center;
-                gap: 3px;
-                padding: 2px 8px;
-                border-radius: 90px;
-                corner-shape: round;
-                cursor: pointer;
-                svg {
-                    height: 14px;
-                    width: 14px;
-                }
-                &:hover {
-                    color: white;
-                    background: #fff1;
-                }
-            }
         }
         .archive-carousel {
             width: 100%;
@@ -566,6 +608,10 @@ body {
             .archive-carousel-container {
                 display: flex;
                 touch-action: pan-y pinch-zoom;
+                user-select: none;
+                img {
+                    -webkit-user-drag: none;
+                }
             }
 
             .archive-carousel-slide {
@@ -577,9 +623,9 @@ body {
                     display: block;
                     width: 100%;
                     aspect-ratio: 16 / 9;
-                    object-fit: cover;
+                    object-fit: contain;
                     border-radius: var(--border-radius);
-                    background: var(--col-l1);
+                    background: #000;
                     box-shadow: 0 10px 30px #0008;
                     pointer-events: none;
                 }
@@ -610,19 +656,43 @@ body {
         }
         .archive-carousel-dots {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
             gap: 6px;
+            max-width: 100%;
             margin-top: 12px;
             .dot {
+                display: flex;
+                align-items: center;
                 height: 8px;
-                width: 8px;
+                min-width: 8px;
                 padding: 0;
                 border-radius: 90px;
                 corner-shape: round;
                 background: #fff4;
+                overflow: hidden;
                 transition: all 0.2s ease;
+                span {
+                    max-width: 0;
+                    opacity: 0;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    font-size: 13px;
+                    transition: all 0.2s ease;
+                }
+                &:hover:not(.active) {
+                    background: #fff8;
+                }
                 &.active {
-                    width: 22px;
+                    height: 24px;
+                    padding: 0 12px;
                     background: var(--col-sat-1);
+                    span {
+                        max-width: 260px;
+                        opacity: 1;
+                    }
                 }
             }
         }
@@ -784,8 +854,14 @@ body {
                 }
                 .archive-changelog-text {
                     flex: 1;
+                    min-width: 0;
                     p {
                         display: inline;
+                    }
+                    a {
+                        color: var(--col-sat-1);
+                        text-decoration: underline;
+                        overflow-wrap: anywhere;
                     }
                 }
                 .archive-changelog-area {
@@ -903,9 +979,9 @@ body {
                 img {
                     width: 100%;
                     aspect-ratio: 16 / 9;
-                    object-fit: cover;
+                    object-fit: contain;
                     border-radius: calc(var(--border-radius) / 1.5);
-                    background: var(--col-l1);
+                    background: #000;
                 }
                 p {
                     font-size: 13px;
@@ -923,8 +999,9 @@ body {
     > img {
         width: 100%;
         aspect-ratio: 16 / 9;
-        object-fit: cover;
+        object-fit: contain;
         border-radius: var(--border-radius);
+        background: #000;
         margin-bottom: 14px;
     }
     .buttons {
@@ -976,10 +1053,6 @@ body {
 .archive-content .main-footer {
     padding-top: 50px;
     padding-bottom: 25px;
-}
-
-.archive-screen-dropdown {
-    min-width: 220px;
 }
 
 .archive-back {
@@ -1085,6 +1158,10 @@ body {
     .archive-featured-container {
         display: flex;
         touch-action: pan-y pinch-zoom;
+        user-select: none;
+        a, img {
+            -webkit-user-drag: none;
+        }
     }
     .archive-featured-slide {
         flex: 0 0 62%;
@@ -1144,9 +1221,9 @@ body {
                 display: block;
                 width: 100%;
                 aspect-ratio: 16 / 9;
-                object-fit: cover;
+                object-fit: contain;
                 border-radius: calc(var(--border-radius) * 0.5714);
-                background: var(--col-l2);
+                background: #000;
             }
             .small {
                 display: grid;

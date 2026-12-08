@@ -47,6 +47,14 @@ window.addEventListener("popstate", () => {
  * @param scrollTo : boolean Scroll the sidebar to the version
  */
 export function SetVersion(id, setUrl = false, scrollTo = false) {
+    // unsaved edits on the current version
+    if (id != ArchiveData.CurrentVersion && ArchiveEditor.HasChanges()) {
+        ArchiveEditor.ConfirmDiscard(() => {
+            SetVersion(id, setUrl, scrollTo);
+        });
+        return;
+    }
+
     if (id == null || id === "" || id === "undefined") {
         ArchiveData.CurrentVersion = null;
         ArchiveUI.ShowHome();
@@ -91,6 +99,10 @@ ArchiveEditor.OnChanged = (full) => {
         ArchiveUI.Refresh(version, full);
     }
 };
+
+window.addEventListener("beforeunload", (e) => {
+    if (ArchiveEditor.HasChanges()) e.preventDefault();
+});
 
 ArchiveEditor.OnDeleted = () => {
     sidebar.RenderAll();

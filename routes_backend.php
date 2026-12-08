@@ -413,6 +413,9 @@ $router->post("/api/archive/mirrors/([^/]+)/delete", function ($id) {
 $router->post("/api/archive/([^/]+)/edit", function ($id) {
     echo \Data\Archive\Versions::Edit($id, $_POST)->ReturnJson();
 });
+$router->post("/api/archive/([^/]+)/save", function ($id) {
+    echo \Data\Archive\Versions::Save($id, json_decode($_POST['changes'] ?? '', true))->ReturnJson();
+});
 $router->post("/api/archive/([^/]+)/changelog", function ($id) {
     echo \Data\Archive\Versions::Changelog($id, $_POST)->ReturnJson();
 });

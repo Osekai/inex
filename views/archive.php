@@ -160,7 +160,6 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                         <button class="archive-carousel-arrow next" id="version_carousel_next"><i data-lucide="chevron-right"></i></button>
                     </div>
                     <div class="archive-carousel-dots" id="version_carousel_dots"></div>
-                    <button class="archive-hero-screen" id="version_screen" tooltip="<?= tr("Jump to a screenshot") ?>"></button>
                     <div class="archive-hero-title">
                         <div class="archive-hero-name">
                             <h1 id="version_name"></h1>

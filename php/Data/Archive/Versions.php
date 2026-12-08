@@ -151,6 +151,104 @@ class Versions
         return Archive::Get($id);
     }
 
+    // everything from the edit tab in one go, sections are only sent if they changed
+    public static function Save($id, $changes): Response
+    {
+        if (!Session::LoggedIn()) return new Response(false, "Not logged in");
+        if (!is_numeric($id)) return new Response(false, "Invalid version");
+        if (!is_array($changes)) return new Response(false, "Invalid changes");
+
+        $current = Connection::execSelect("SELECT ID FROM Snapshots_Versions WHERE ID = ?", "i", [$id]);
+        if (count($current) == 0) return new Response(false, "Version not found");
+
+        $screenshots = $changes['screenshots'] ?? null;
+        $mirrors = $changes['mirrors'] ?? null;
+
+        // check everything that touches s3 before the transaction starts
+        $removedScreenshots = [];
+        if ($screenshots !== null) {
+            if (!OsekaiUsers::HasPermission("snapshots.admin.version.screenshots")) return new Response(false, "You can't do that");
+            if (!is_array($screenshots['order'] ?? null) || !is_array($screenshots['removed'] ?? null)) return new Response(false, "Invalid screenshots");
+
+            foreach ($screenshots['removed'] as $screenshotId) {
+                if (!is_numeric($screenshotId)) return new Response(false, "Invalid screenshot");
+                $screenshot = Connection::execSelect("SELECT * FROM Snapshots_Versions_Screenshots WHERE ID = ? AND Version_ID = ?", "ii", [$screenshotId, $id]);
+                if (count($screenshot) == 0) return new Response(false, "Screenshot not found");
+                $removedScreenshots[] = $screenshot[0];
+            }
+            foreach ($screenshots['order'] as $screenshot) {
+                if (!is_numeric($screenshot['ID'] ?? null)) return new Response(false, "Invalid screenshot");
+                [$error] = Screenshots::ValidateGameScreen($screenshot['Game_Screen'] ?? "");
+                if ($error !== null) return new Response(false, $error);
+            }
+        }
+
+        if ($mirrors !== null) {
+            if (!OsekaiUsers::HasPermission("snapshots.admin.version.edit")) return new Response(false, "You can't do that");
+            if (!is_array($mirrors['added'] ?? null) || !is_array($mirrors['removed'] ?? null)) return new Response(false, "Invalid mirrors");
+
+            foreach ($mirrors['removed'] as $mirrorId) {
+                if (!is_numeric($mirrorId)) return new Response(false, "Invalid mirror");
+                $mirror = Connection::execSelect("SELECT ID FROM Snapshots_Versions_Download_Mirrors WHERE ID = ? AND Version_ID = ?", "ii", [$mirrorId, $id]);
+                if (count($mirror) == 0) return new Response(false, "Mirror not found");
+            }
+        }
+
+        $db = Connection::getConnection();
+        $db->begin_transaction();
+
+        if (isset($changes['changelog'])) {
+            $resp = Versions::Changelog($id, $changes['changelog']);
+            if (!$resp->success) {
+                $db->rollback();
+                return $resp;
+            }
+        }
+
+        if ($screenshots !== null) {
+            foreach ($removedScreenshots as $screenshot) {
+                Connection::execOperation("DELETE FROM Snapshots_Versions_Screenshots WHERE ID = ?", "i", [$screenshot['ID']]);
+            }
+            $order = 0;
+            foreach ($screenshots['order'] as $screenshot) {
+                [, $gameScreen] = Screenshots::ValidateGameScreen($screenshot['Game_Screen'] ?? "");
+                Connection::execOperation("UPDATE Snapshots_Versions_Screenshots SET Game_Screen = ?, `Order` = ? WHERE ID = ? AND Version_ID = ?", "siii", [$gameScreen, $order, $screenshot['ID'], $id]);
+                $order++;
+            }
+        }
+
+        if ($mirrors !== null) {
+            foreach ($mirrors['removed'] as $mirrorId) {
+                Connection::execOperation("DELETE FROM Snapshots_Versions_Download_Mirrors WHERE ID = ?", "i", [$mirrorId]);
+            }
+            foreach ($mirrors['added'] as $mirror) {
+                $resp = Mirrors::Add($id, $mirror['Name'] ?? "", $mirror['URL'] ?? "");
+                if (!$resp->success) {
+                    $db->rollback();
+                    return $resp;
+                }
+            }
+        }
+
+        // last, a rename moves the download on s3 and nothing after it can fail
+        if (isset($changes['details'])) {
+            $resp = Versions::Edit($id, $changes['details']);
+            if (!$resp->success) {
+                $db->rollback();
+                return $resp;
+            }
+        }
+
+        $db->commit();
+
+        // after the commit, a rollback can't bring files back
+        foreach ($removedScreenshots as $screenshot) {
+            Screenshots::DeleteFiles($screenshot);
+        }
+
+        return Archive::Get($id);
+    }
+
     // $_file is either an uploaded file or a local path (migrations use paths), same as anthera's ItemImages::Create
     public static function UploadFile($id, $_file): Response
     {
