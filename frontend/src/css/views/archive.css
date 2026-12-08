@@ -245,7 +245,7 @@ body {
             .thumb {
                 width: 150px;
                 aspect-ratio: 16 / 9;
-                object-fit: cover;
+                object-fit: contain;
                 flex-shrink: 0;
                 background: var(--col-l1);
                 transition: all 0.2s ease;
@@ -434,7 +434,7 @@ body {
                     display: block;
                     width: 100%;
                     aspect-ratio: 16 / 9;
-                    object-fit: cover;
+                    object-fit: contain;
                     border-radius: calc(var(--border-radius) / 1.5);
                     background: var(--col-l1);
                 }
@@ -661,36 +661,36 @@ body {
             align-items: center;
             gap: 6px;
             max-width: 100%;
+            min-height: 24px;
             margin-top: 12px;
             .dot {
                 display: flex;
                 align-items: center;
-                height: 8px;
-                min-width: 8px;
-                padding: 0;
+                height: 24px;
+                padding: 0 12px;
                 border-radius: 90px;
                 corner-shape: round;
-                background: #fff4;
+                background: #fff2;
                 overflow: hidden;
                 transition: all 0.2s ease;
                 span {
-                    max-width: 0;
-                    opacity: 0;
+                    max-width: 260px;
                     white-space: nowrap;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     font-size: 13px;
+                    opacity: 0.7;
                     transition: all 0.2s ease;
                 }
                 &:hover:not(.active) {
-                    background: #fff8;
+                    background: #fff4;
+                    span {
+                        opacity: 1;
+                    }
                 }
                 &.active {
-                    height: 24px;
-                    padding: 0 12px;
                     background: var(--col-sat-1);
                     span {
-                        max-width: 260px;
                         opacity: 1;
                     }
                 }
@@ -1356,7 +1356,7 @@ body {
             width: 64px;
             flex-shrink: 0;
             border-radius: calc(var(--border-radius) * 0.5714);
-            object-fit: cover;
+            object-fit: contain;
             background: var(--col-l3);
         }
         p {

@@ -265,7 +265,7 @@ export class ArchiveUI {
             });
             container.appendChild(slide);
 
-            // the active one opens up into a pill with the name in it
+            // pill with the screen name, active one gets highlighted
             let name = this.ScreenName(screenshot, index);
             let dot = D2.Custom("button", "dot", () => {
                 D2.Text("span", name);
