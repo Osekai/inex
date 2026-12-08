@@ -126,6 +126,31 @@ namespace AWS {
             return self::getInstance()->client->doesObjectExistV2(BUCKET_NAME, $path);
         }
 
+        // lets the browser PUT straight to the bucket, cloudflare caps proxied uploads at 100mb
+        public static function presignedPut(string $path, string $contentType, string $expires = "+1 hour"): string
+        {
+            $command = self::getInstance()->client->getCommand('PutObject', [
+                'Bucket' => BUCKET_NAME,
+                'Key' => $path,
+                'ContentType' => $contentType,
+            ]);
+            $request = self::getInstance()->client->createPresignedRequest($command, $expires);
+            return (string)$request->getUri();
+        }
+
+        // null if it isn't there
+        public static function fileSize(string $path): ?int
+        {
+            if (!self::fileExists($path)) {
+                return null;
+            }
+            $head = self::getInstance()->client->headObject([
+                'Bucket' => BUCKET_NAME,
+                'Key' => $path,
+            ]);
+            return (int)$head['ContentLength'];
+        }
+
         public static function getUrl(string $path): string
         {
             return S3_URL_PATH . $path;

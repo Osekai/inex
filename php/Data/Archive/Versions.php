@@ -285,6 +285,43 @@ class Versions
         return Archive::Get($id);
     }
 
+    // the browser uploads the zip straight to r2 with this url, then calls FinishUpload
+    public static function StartUpload($id, $name): Response
+    {
+        if (!Session::LoggedIn()) return new Response(false, "Not logged in");
+        if (!OsekaiUsers::HasPermission("snapshots.admin.version.upload")) return new Response(false, "You can't do that");
+        if (!is_numeric($id)) return new Response(false, "Invalid version");
+
+        $version = Connection::execSelect("SELECT * FROM Snapshots_Versions WHERE ID = ?", "i", [$id]);
+        if (count($version) == 0) return new Response(false, "Version not found");
+        $version = $version[0];
+
+        if (strtolower(pathinfo($name ?? "", PATHINFO_EXTENSION)) !== "zip") return new Response(false, "Versions have to be uploaded as a .zip");
+
+        return new Response(true, "Success", [
+            "Url" => S3::presignedPut(Archive::DownloadPath($version, "zip"), "application/zip")
+        ]);
+    }
+
+    public static function FinishUpload($id): Response
+    {
+        if (!Session::LoggedIn()) return new Response(false, "Not logged in");
+        if (!OsekaiUsers::HasPermission("snapshots.admin.version.upload")) return new Response(false, "You can't do that");
+        if (!is_numeric($id)) return new Response(false, "Invalid version");
+
+        $version = Connection::execSelect("SELECT * FROM Snapshots_Versions WHERE ID = ?", "i", [$id]);
+        if (count($version) == 0) return new Response(false, "Version not found");
+        $version = $version[0];
+
+        // trust the bucket, not the client
+        $size = S3::fileSize(Archive::DownloadPath($version, "zip"));
+        if ($size === null) return new Response(false, "Upload didn't reach the bucket");
+
+        Connection::execOperation("UPDATE Snapshots_Versions SET File_Format = ?, File_Size = ? WHERE ID = ?", "sii", ["zip", $size, $id]);
+
+        return Archive::Get($id);
+    }
+
     public static function Publish($id, $published): Response
     {
         if (!Session::LoggedIn()) return new Response(false, "Not logged in");

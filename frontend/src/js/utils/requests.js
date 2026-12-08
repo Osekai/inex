@@ -326,6 +326,20 @@ export async function DoRequestWithFile(method, url, data = {}, options = {}) {
 }
 
 /**
+ * raw PUT of a file to a presigned bucket url, with optional progress callback.
+ * no envelope, the bucket just answers with a status
+ */
+export async function UploadToSignedUrl(url, file, contentType, onProgress = () => {}) {
+    const headers = new Headers();
+    headers.set("Content-Type", contentType);
+
+    const response = await xhrFetch("PUT", url, file, headers, undefined, onProgress);
+    if (response.status < 200 || response.status >= 300) {
+        throw new RequestError("Upload failed", { status: response.status });
+    }
+}
+
+/**
  * cached get — deduplicates in-flight requests for the same url+data, persists via indexeddb
  */
 export async function DoRequestCache(method, url, data = null, ttl = DEFAULT_CACHE_TTL, options = {}) {

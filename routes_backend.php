@@ -419,8 +419,11 @@ $router->post("/api/archive/([^/]+)/save", function ($id) {
 $router->post("/api/archive/([^/]+)/changelog", function ($id) {
     echo \Data\Archive\Versions::Changelog($id, $_POST)->ReturnJson();
 });
-$router->post("/api/archive/([^/]+)/upload", function ($id) {
-    echo \Data\Archive\Versions::UploadFile($id, $_FILES['file'] ?? null)->ReturnJson();
+$router->post("/api/archive/([^/]+)/upload/start", function ($id) {
+    echo \Data\Archive\Versions::StartUpload($id, $_POST['name'] ?? null)->ReturnJson();
+});
+$router->post("/api/archive/([^/]+)/upload/finish", function ($id) {
+    echo \Data\Archive\Versions::FinishUpload($id)->ReturnJson();
 });
 $router->post("/api/archive/([^/]+)/publish", function ($id) {
     echo \Data\Archive\Versions::Publish($id, $_POST['published'] ?? 0)->ReturnJson();

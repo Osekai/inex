@@ -1,6 +1,6 @@
 import {ArchiveData} from "./ArchiveData";
 import {D2} from "../../utils/d2";
-import {DoRequest, DoRequestWithFile, DoRequestWithLoader} from "../../utils/requests";
+import {DoRequest, DoRequestWithFile, DoRequestWithLoader, UploadToSignedUrl} from "../../utils/requests";
 import {PermissionChecker} from "../../utils/permissionChecker";
 import {PushToast} from "../../ui/toasts";
 import {Modal, ModalButton, ModalIcon, Overlay} from "../../ui/overlay";
@@ -495,11 +495,22 @@ export class ArchiveEditor {
                 if (area.files.length == 0) return;
                 let file = area.files[0];
                 title.innerText = file.name;
-                let resp = await DoRequestWithFile("POST", `/api/archive/${full.ID}/upload`, {"file": file}, {
-                    onProgress: (fraction) => {
+                // goes straight to r2, cloudflare won't proxy anything over 100mb
+                let start = await DoRequest("POST", `/api/archive/${full.ID}/upload/start`, {"name": file.name});
+                if (!start.success) {
+                    await this.Changed(start, "file");
+                    return;
+                }
+                try {
+                    await UploadToSignedUrl(start.content.Url, file, "application/zip", (fraction) => {
                         subtitle.innerText = "Uploading... " + Math.round(fraction * 100) + "%";
-                    }
-                });
+                    });
+                } catch (err) {
+                    subtitle.innerText = "Upload failed, try again";
+                    PushToast({theme: "error", content: "Upload failed"});
+                    return;
+                }
+                let resp = await DoRequest("POST", `/api/archive/${full.ID}/upload/finish`);
                 await this.Changed(resp, "file");
             });
         });
