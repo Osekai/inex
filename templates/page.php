@@ -84,24 +84,25 @@ use Database\Session; ?>
                 }
                 ?>
 
-                <a class="navbar-right-button navbar-language-button<?= \Localization\Translations::PickerEnabled() ? "" : " hidden" ?>" tooltip="<?= tr("language") ?>"
-                   dropdown-button="language-dropdown">
-                    <img src="<?= \Localization\Languages::$flagPath . \Localization\Languages::Get(\Localization\Translations::Locale())['Flag'] ?>.svg" alt="">
+                <?php
+                if (Session::LoggedIn()) {
+                    ?>
+                    <a class="navbar-right-button" id="process-state-button" tooltip="<?= tr("process state") ?>"
+                       dropdown-button="process-dropdown">
+                        <div class="radial-progress"></div>
+                    </a>
+                    <?php
+                }
+                ?>
+
+                <a class="navbar-right-button" tooltip="<?= tr("settings") ?>" dropdown-button="settings-dropdown">
+                    <i data-lucide="cog"></i>
                 </a>
-                <div dropdown-mode="legacy" dropdown="language-dropdown"
-                     class="navbar-pfp-dropdown navbar-pfp-dropdown-hidden navbar-language-dropdown">
-                    <h1><?= tr("Language") ?></h1>
-                    <div id="language-picker" class="language-picker"></div>
-                </div>
 
                 <?php
                 if (Session::LoggedIn()) {
                     ?>
 
-                    <a class="navbar-right-button" id="process-state-button" tooltip="<?= tr("process state") ?>"
-                       dropdown-button="process-dropdown">
-                        <div class="radial-progress"></div>
-                    </a>
                     <a dropdown-button="bugs" tooltip="<?= tr("suggestions / bugs") ?>"
                        class="navbar-right-button"><i data-lucide="bug"></i></a>
                     <div dropdown-mode="legacy" dropdown="bugs"
@@ -110,9 +111,6 @@ use Database\Session; ?>
                         <div id="bug-reporter-bug" class="button"><?= tr("Report a bug") ?></div>
                         <div id="bug-reporter-feedback" class="button"><?= tr("Feature request / Other feedback") ?></div>
                     </div>
-                    <a class="navbar-right-button" tooltip="<?= tr("settings") ?>" dropdown-button="settings-dropdown">
-                        <i data-lucide="cog"></i>
-                    </a>
                     <a class="navbar-right-button" tooltip="<?= tr("notifications") ?>" id="notif-button"
                        dropdown-button="notifs-dropdown">
                         <i data-lucide="bell"></i>

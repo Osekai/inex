@@ -1,20 +1,22 @@
-.navbar-language-button img {
-    width: 24px;
-    height: 18px;
-    border-radius: 5px;
-    object-fit: cover;
+.language-picker-panel:not(:empty) {
+    margin: 0 15px 8px;
+    max-height: min(400px, 50dvh);
+    overflow-y: auto;
 }
 
 .language-picker {
-    display: flex;
-    flex-direction: column;
-    max-height: min(60vh, 520px);
-    overflow-y: auto;
-    padding-bottom: 5px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+
+    .navbar-pfp-dropdown-item {
+        margin: 0;
+        padding: 10px;
+    }
 }
 
 .language-picker-item {
-    gap: 12px;
+    gap: 10px;
     border: none;
     font: inherit;
     text-align: left;
@@ -42,6 +44,9 @@
 
     p {
         font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     small {
@@ -51,6 +56,7 @@
 }
 
 .language-picker-toggle {
+    grid-column: 1 / -1;
     border: none;
     font: inherit;
     cursor: pointer;
@@ -71,7 +77,6 @@
 
 .language-picker-experimental {
     display: none;
-    flex-direction: column;
 }
 
 .language-picker.experimental-open {
@@ -80,6 +85,6 @@
     }
 
     .language-picker-experimental {
-        display: flex;
+        display: contents;
     }
 }

@@ -72,6 +72,11 @@ export class Settings {
 
     constructor() {
         let outer = document.getElementById("settings-v2-outer");
+
+        if (window.be.lang.picker) {
+            this.languagePicker = new LanguagePicker(outer);
+        }
+
         for (let setting in this.settings) {
             let settingData = this.settings[setting];
             let inputType = settingData.type;
@@ -270,7 +275,6 @@ export class Process {
 export class Navbar {
     constructor() {
         this.settings = new Settings();
-        this.languagePicker = new LanguagePicker();
         if (loggedIn) {
             this.process = new Process();
         }
@@ -279,8 +283,45 @@ export class Navbar {
 
 // language is per client, so it's just the lang cookie php reads
 export class LanguagePicker {
-    constructor() {
-        let picker = document.getElementById("language-picker");
+    elements = {};
+    open = false;
+
+    constructor(outer) {
+        let current = window.be.lang.languages.find(language => language.Code === window.be.lang.locale);
+
+        this.elements['setting'] = D2.Div("setting", () => {
+            D2.Div("info", () => {
+                D2.Text("h3", t`Language`);
+                D2.Text("h5", current.Name);
+            })
+            this.elements['inputarea'] = D2.Div("inputarea", () => {
+                D2.Image("language-picker-flag", current.FlagUrl);
+                this.elements['button'] = D2.Button(t`Change`, "", () => {
+                    this.Toggle();
+                });
+            });
+        })
+        this.elements['panel'] = D2.Div("language-picker-panel");
+
+        outer.appendChild(this.elements['setting']);
+        outer.appendChild(this.elements['panel']);
+    }
+
+    Toggle() {
+        this.open = !this.open;
+
+        if (!this.open) {
+            this.elements['panel'].replaceChildren();
+            this.elements['button'].innerText = t`Change`;
+            return;
+        }
+
+        this.elements['button'].innerText = t`Close`;
+        this.elements['panel'].appendChild(this.CreateList());
+    }
+
+    CreateList() {
+        let picker = D2.Div("language-picker");
 
         let experimental = [];
         for (let language of window.be.lang.languages) {
@@ -291,7 +332,7 @@ export class LanguagePicker {
             picker.appendChild(this.CreateItem(language));
         }
 
-        if (experimental.length === 0) return;
+        if (experimental.length === 0) return picker;
 
         let toggle = D2.Custom("button", "navbar-pfp-dropdown-item language-picker-toggle", () => {
             D2.Text("p", t`Show experimental`);
@@ -314,6 +355,8 @@ export class LanguagePicker {
         toggle.addEventListener("click", () => {
             picker.classList.toggle("experimental-open");
         });
+
+        return picker;
     }
 
     CreateItem(language) {

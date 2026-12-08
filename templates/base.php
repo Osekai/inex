@@ -36,6 +36,7 @@ if (Site::$base_loaded == false) {
             "languages" => \Localization\Languages::All(),
             "debug" => \Localization\Translations::Locale() === \Localization\Languages::$debugCode,
             "translate" => \Localization\Translations::TranslateMode(),
+            "picker" => \Localization\Translations::PickerEnabled(),
         ]) ?>;
         window.be.weblate = <?= json_encode(\Localization\WeblateLinks::PageData()) ?>;
     </script>
