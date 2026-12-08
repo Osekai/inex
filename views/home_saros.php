@@ -28,35 +28,7 @@ $moderators = [
     new Member(17465623, "yandax", "Medals Moderator"),
 ];
 
-$donators = [
-    [8923804, "vexAkita", 245.12],
-    [11539225, "[HD]Urrk", 79.54],
-    [6291386, "Tactic", 49.78],
-    [12453848, "Glassive", 29.61],
-    [17058819, "2th", 20.00],
-    [14741282, "Cyrius", 18.56],
-    [7111139, "Chinoya", 12.77],
-    [7671790, "Komm", 10.10],
-    [2330619, "Mr HeliX", 10.00],
-    [7279762, "Coppertine", 10.00],
-    [16849319, "janmagtoast", 8.41],
-    [16196079, "Romania", 7.27],
-    [1699875, "Remyria", 7.27],
-    [14889628, "Tomy", 5.73],
-    [6403393, "Kotoki1337", 5.07],
-    [25695490, "W-108", 5.00],
-    [14125695, "TheEggo", 5.00],
-    [11954090, "an3", 5.00],
-    [8511890, "McSqueezy", 5.00],
-    [15716075, "SSilvester", 5.00],
-    [18152711, "MegaMix_Craft", 5.00],
-    [10238680, "chromb", 5.00],
-    [12433422, "Hap", 5.00],
-    [13641450, "CBT", 4.20],
-    [10491903, "RaFaReAcH", 4.08],
-    [10504284, "Wolfey-", 1.90],
-    [17416390, "DJMakerMusician", 1.00],
-];
+$donators = \Data\Home\Donations::Grouped();
 ?>
 
 <div class="saros-header" id="unicorn-holder">
@@ -195,7 +167,7 @@ $donators = [
                         <h2><?= htmlspecialchars($translatorsLanguageName) ?></h2>
                     </div>
                     <div class="translators-language-list">
-                        <?phpc
+                        <?php
                         foreach ($translatorsList as $translatorRow) {
                             $translatorName = $translatorRow['Name'];
                             if ($translatorName === null) {
@@ -227,14 +199,23 @@ $donators = [
 
 <div class="panel-donations" style="--hue: 200;">
     <h1><?= tr("Donators") ?></h1>
-    <div>
+    <div no-url-replace>
         <?php
         foreach ($donators as $donator) {
+            // home_saros.js turns this into the history tooltip
+            $donatorHistory = [];
+            foreach ($donator['Donations'] as $donation) {
+                $donatorHistory[] = [
+                    "Date" => $donation['Donated_At'],
+                    "Amount" => round(\Data\Home\Donations::ToGBP($donation['Amount'], $donation['Currency']), 2),
+                    "Note" => $donation['Note'],
+                ];
+            }
             ?>
-            <a class="donator-card" href="/profiles/<?= $donator[0] ?>">
-                <img src="https://a.ppy.sh/<?= $donator[0] ?>" loading="lazy">
-                <h1><?= $donator[1] ?></h1>
-                <p>€<?= $donator[2] ?></p>
+            <a class="donator-card" href="/profiles/<?= $donator['User_ID'] ?>" data-donations="<?= htmlspecialchars(json_encode($donatorHistory)) ?>">
+                <img src="https://a.ppy.sh/<?= $donator['User_ID'] ?>" loading="lazy">
+                <h1><?= htmlspecialchars($donator['Name']) ?></h1>
+                <p>£<?= number_format($donator['Total'], 2) ?></p>
             </a>
             <?php
         }

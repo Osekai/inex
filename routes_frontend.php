@@ -125,6 +125,11 @@ $router->get('/archive/admin', function () {
     DrawViewWithTemplate("archive_admin", "page");
 });
 
+$router->get('/admin/donations', function () {
+    if (!\Data\OsekaiUsers::HasPermission("donations.admin")) exit;
+    DrawViewWithTemplate("admin_donations", "page");
+});
+
 
 $router->get('/poll/1', function () {
     DrawViewWithTemplate("poll_1_hardware", "page");

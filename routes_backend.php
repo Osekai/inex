@@ -383,6 +383,18 @@ $router->get("/api/archive/admin/submissions", function () {
 $router->post("/api/archive/admin/submissions/([^/]+)/status", function ($id) {
     echo \Data\Archive\Submissions::SetStatus($id, $_POST['status'] ?? '')->ReturnJson();
 });
+$router->get("/api/admin/donations", function () {
+    echo \Data\Home\Donations::GetAll()->ReturnJson();
+});
+$router->get("/api/admin/donations/lookup/([^/]+)", function ($id) {
+    echo \Data\Home\Donations::Lookup($id)->ReturnJson();
+});
+$router->post("/api/admin/donations/create", function () {
+    echo \Data\Home\Donations::Create($_POST['user_id'] ?? '', $_POST['amount'] ?? '', $_POST['currency'] ?? '', $_POST['date'] ?? '', $_POST['name_fallback'] ?? '', $_POST['note'] ?? '')->ReturnJson();
+});
+$router->post("/api/admin/donations/([^/]+)/delete", function ($id) {
+    echo \Data\Home\Donations::Delete($id)->ReturnJson();
+});
 $router->post("/api/archive/submit", function () {
     echo \Data\Archive\Submissions::Submit($_POST['title'] ?? '', $_POST['description'] ?? '', $_POST['link'] ?? '')->ReturnJson();
 });
