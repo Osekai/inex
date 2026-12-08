@@ -195,7 +195,7 @@ $donators = [
                         <h2><?= htmlspecialchars($translatorsLanguageName) ?></h2>
                     </div>
                     <div class="translators-language-list">
-                        <?php
+                        <?phpc
                         foreach ($translatorsList as $translatorRow) {
                             $translatorName = $translatorRow['Name'];
                             if ($translatorName === null) {
@@ -244,6 +244,7 @@ $donators = [
     <p><?= tr("If you feel like financially supporting Osekai, you can support me (Tanza) personally <0>here</0>! I've been pretty much single handedly developing the site for the past 2 years, along with paying for most the infrastructure out of pocket, so anything is greatly appreciated!", null, null, ['<a href="https://ko-fi.com/tanza">']) ?></p>
     <p><?= tr("Mention your osu! username in the message (and make it private if you want), and I'll give you a little heart on your profile and add you to the donators list! (might take a few days until i notice, be patient or poke me) - Please keep in mind that donating does not come with any extra features or benefits, it's just for support!") ?></p>
 </div>
+<?= tr("test") ?>
 
 <div class="panel-footer" style="--hue: 200;">
     <div>
