@@ -214,6 +214,7 @@ $donators = [
                         }
                         ?>
                     </div>
+                    <p><?= tr("Are you a trnaslator? Link your Weblate account in the settings in the top right to get listed here!") ?></p>
                 </div>
                 <?php
             }
