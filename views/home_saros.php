@@ -224,6 +224,7 @@ $donators = [
     </div>
 
 </div>
+<?= tr("test2") ?>
 
 <div class="panel-donations" style="--hue: 200;">
     <h1><?= tr("Donators") ?></h1>
