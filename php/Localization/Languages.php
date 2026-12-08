@@ -273,6 +273,13 @@ class Languages
             "Flag" => "vn",
             "Experimental" => true,
         ],
+        [
+            "Code" => "cy",
+            "EnglishName" => "Welsh",
+            "Name" => "Cymraeg",
+            "Flag" => "gb-wls",
+            "Experimental" => true,
+        ],
     ];
 
     // browser languages that don't line up with a code by themselves
