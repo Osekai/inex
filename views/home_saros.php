@@ -218,13 +218,12 @@ $donators = [
                 <?php
             }
             ?>
-            <p><?= tr("Are you a translator? Link your Weblate account in the settings in the top right to get listed here!") ?></p>
+            <p><?= tr("Are you a translator? Link your Weblate account in the settings popup (see navbar)! If you have over 100 strings translated you'll show up here.") ?></p>
 
         </div>
     </div>
 
 </div>
-<?= tr("test2") ?>
 
 <div class="panel-donations" style="--hue: 200;">
     <h1><?= tr("Donators") ?></h1>
