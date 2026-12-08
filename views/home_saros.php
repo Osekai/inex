@@ -245,7 +245,7 @@ $donators = [
     <p><?= tr("Mention your osu! username in the message (and make it private if you want), and I'll give you a little heart on your profile and add you to the donators list! (might take a few days until i notice, be patient or poke me) - Please keep in mind that donating does not come with any extra features or benefits, it's just for support!") ?></p>
 </div>
 <?= tr("tes4t ") ?>
-<?= tr("tes5t") ?>
+<?= tr("tes52") ?>
 <?= tr("tes5e") ?>
 
 <div class="panel-footer" style="--hue: 200;">
