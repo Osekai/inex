@@ -13,25 +13,25 @@ var conf = {
     fixed: true
 };
 if (window.innerWidth < 600) {
-    conf.scale = 0.5;
+    conf.scale = 0.8;
 }
 
-UnicornStudio.addScene(conf)
-    .then((scene) => {
-        document.body.classList.add("saros-loaded");
-        const el = document.getElementById("saros-loaded");
-        window.addEventListener("resize", () => {
-            el.style.width = window.innerWidth + "px";
-            scene.resize();
-            scene.requestSceneRender?.();
+window.addEventListener("load", () => {
+    UnicornStudio.addScene(conf)
+        .then((scene) => {
+            scene.paused = true;
+            setTimeout(() => {
+                // tiny delay to let the site init properly
+                document.body.classList.add("saros-loaded");
+                scene.paused = false;
+            }, 50);
+        })
+        .catch((err) => {
+            console.error(err);
+            document.body.classList.add("saros-loaded");
+            document.body.classList.add("saros-loaded-fail");
         });
-    })
-    .catch((err) => {
-        console.error(err);
-        document.body.classList.add("saros-loaded");
-        document.body.classList.add("saros-loaded-fail");
-
-    });
+})
 
 // donation history on the donator cards, one row per donation
 for (let card of document.querySelectorAll(".donator-card[data-donations]")) {

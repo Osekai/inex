@@ -597,7 +597,7 @@
     border-radius: 0px;
     border: 0;
     margin: 0;
-    width: 100vw !important;
+    width: 100% !important;
     height: 600px;
     display: flex;
     align-content: center;
@@ -667,5 +667,128 @@
         .note {
             font-size: 14px;
         }
+    }
+}
+
+@media (max-width: 700px) {
+    .saros-header-scroll {
+        font-size: 20px;
+        bottom: 24px;
+    }
+    [class^="panel-"] {
+        padding: 24px;
+        margin: 12px;
+        width: calc(100% - 24px) !important;
+        border-radius: 28px;
+    }
+    [class^="panel-"]>h1 {
+        font-size: 36px;
+    }
+    .panel-welcome {
+        h1 {
+            font-size: 48px;
+            margin-bottom: 40px;
+        }
+        p {
+            font-size: 17px;
+        }
+    }
+    .panel-apps {
+        .grid {
+            grid-template-columns: 1fr;
+
+            a {
+                >div {
+                    padding: 16px;
+
+                    img {
+                        height: 56px;
+                    }
+                    h2 {
+                        font-size: 32px;
+                    }
+                }
+                p {
+                    max-width: none;
+                    text-align: left;
+                    margin: -10px 16px 16px;
+                }
+            }
+        }
+    }
+    .panel-help {
+        gap: 32px;
+
+        >div + div {
+            padding-top: 32px;
+        }
+        h1 {
+            font-size: 32px;
+        }
+    }
+    .panel-team {
+        >div>h1 {
+            font-size: 36px;
+        }
+        >div>div {
+            grid-template-columns: 1fr;
+
+            >h2 {
+                font-size: 22px;
+                margin-top: 20px;
+            }
+        }
+        >div>div.translators {
+            grid-template-columns: 1fr;
+        }
+        >div + div {
+            margin-top: 40px;
+        }
+
+        .saros-member {
+            padding: 16px;
+            gap: 14px;
+
+            .saros-member-info h1 {
+                font-size: 22px;
+            }
+            .alumni {
+                top: auto;
+                bottom: 14px;
+                right: 14px;
+            }
+            &.inactive .saros-member-info h1 {
+                padding-right: 0;
+            }
+        }
+    }
+    .panel-footer {
+        margin: 0;
+        margin-top: -150px;
+        width: 100% !important;
+        padding: 200px 24px 24px;
+
+        >div {
+            gap: 20px;
+
+            img {
+                width: 32px;
+                height: 32px;
+            }
+        }
+        small {
+            font-size: 16px;
+            margin-top: 30px;
+            text-align: center;
+        }
+    }
+}
+
+.navbar {
+    transition: all 1.5s ease;
+}
+body:not(.saros-loaded) {
+    .navbar {
+        transform: translateY(-100%);
     }
 }
