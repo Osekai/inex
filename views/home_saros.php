@@ -2,6 +2,10 @@
 
 use Data\Home\Member;
 
+\Site\Embed::SetTitle("Osekai");
+\Site\Embed::SetDescription(trText("Osekai is a collection of apps for osu!, primarily oriented towards medal hunters and all-mode players!"));
+\Site\Embed::SetBannerImage("/public/img/home/saros-embed.jpg");
+
 $developers = [
     new Member(10379965, "Tanza", "Project Lead"),
     new Member(2211396, "Badewanne3", "Rankings Data Engineer"),
