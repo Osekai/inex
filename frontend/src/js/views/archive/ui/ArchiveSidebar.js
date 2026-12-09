@@ -1,11 +1,12 @@
 import {ArchiveData} from "../ArchiveData";
-import {SetVersion} from "../../archive";
+import {ArchiveHome} from "../ArchiveHome";
 import {D2} from "../../../utils/d2";
 import {t} from "@lingui/core/macro";
 
 export class ArchiveSidebar {
     RenderVersionButton(version) {
-        let button = D2.Div("archive-version-button", () => {
+        // a real link so middle click and long press work
+        let button = ArchiveHome.VersionLink(version, "archive-version-button", () => {
             if (version.Thumbnail != null) {
                 D2.Image("thumb", version.Thumbnail, null, version.Version);
             } else {
@@ -25,11 +26,8 @@ export class ArchiveSidebar {
                     D2.TaggedText("p", t`archived by <0/>`, [name]);
                 });
             }
-        });
+        }, false);
         button.setAttribute("version-button-id", version.ID);
-        button.addEventListener("click", () => {
-            SetVersion(version.ID, true, false);
-        });
         return button;
     }
 
@@ -182,7 +180,8 @@ export class ArchiveSidebar {
         });
 
         let input = document.getElementById("version_search");
-        input.addEventListener("keyup", () => {
+        // input catches pasting and autofill too, keyup doesn't
+        input.addEventListener("input", () => {
             this.Search(input.value);
         });
         document.getElementById("version_search_clear").addEventListener("click", () => {
@@ -191,6 +190,18 @@ export class ArchiveSidebar {
         });
 
         this.RenderAll();
+    }
+
+    // mobile only, the sidebar slides over the page as a drawer
+    Open() {
+        document.querySelector(".archive-outer").classList.add("sidebar-open");
+        if (ArchiveData.CurrentVersion != null) {
+            this.ScrollTo(ArchiveData.CurrentVersion);
+        }
+    }
+
+    Close() {
+        document.querySelector(".archive-outer").classList.remove("sidebar-open");
     }
 
     SetActive(id) {

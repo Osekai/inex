@@ -38,10 +38,16 @@ if(isset($_GET['archive_access'])) {
     General::Redirect("/archive");
 }
 
-if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
-    if(!isset($_COOKIE['allow_archive'])) {
-        General::Redirect("https://osekai.net/snapshots");
-    }
+// flag off still lets staff and anyone with the early access cookie in
+$can_bypass_flag = false;
+if ($can_edit || $can_see_unpublished) {
+    $can_bypass_flag = true;
+}
+if (isset($_COOKIE['allow_archive'])) {
+    $can_bypass_flag = true;
+}
+if (FEATURE_FLAGS['snapshots'] == false && $can_bypass_flag == false) {
+    General::Redirect("https://osekai.net/snapshots");
 }
 ?>
 <script>
@@ -49,7 +55,9 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
     const archive_groups_preload = <?= json_encode($groups->Return()) ?>;
     const archive_featured_preload = <?= json_encode(\Data\Archive\Featured::GetActive()->Return()) ?>;
 </script>
-<div class="archive-outer<?= $cur_version == null ? " home" : "" ?>" otab-container="page" otab-no-replace otab-animate otab-no-history otab-default="<?= $cur_version == null ? "home" : "version" ?>" no-url-replace>
+<div class="archive-outer" otab-container="page" otab-no-replace otab-animate otab-no-history otab-default="<?= $cur_version == null ? "home" : "version" ?>" no-url-replace>
+    <button class="archive-sidebar-handle" id="archive_sidebar_open" tooltip="<?= tr("Browse versions") ?>"><i data-lucide="chevron-right"></i></button>
+    <div class="archive-sidebar-backdrop" id="archive_sidebar_backdrop"></div>
     <div class="archive-sidebar" otab-container="sidebar" otab-no-replace otab-animate otab-default="<?= $default_group ?>">
         <div class="sidebar-md-toolbar">
             <div class="input-container">
@@ -61,11 +69,12 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
             <?php if (\Database\Session::LoggedIn()) { ?>
                 <button class="archive-submit-button" submit-version tooltip="<?= tr("Got a version we don't have? Send it to us!") ?>"><i data-lucide="upload"></i> <span><?= tr("Submit") ?></span></button>
             <?php } else { ?>
-                <a class="archive-submit-button" href="/login" tooltip="<?= tr("Log in to submit versions") ?>"><i data-lucide="upload"></i> <span><?= tr("Submit") ?></span></a>
+                <a class="archive-submit-button" href="/login"><i data-lucide="log-in"></i> <span><?= tr("Log in to submit") ?></span></a>
             <?php } ?>
             <?php if ($can_see_unpublished) { ?>
                 <a href="/archive/admin" class="button square" tooltip="Archive Admin"><i data-lucide="shield"></i></a>
             <?php } ?>
+            <button class="button square archive-sidebar-close" id="archive_sidebar_close"><i data-lucide="x"></i></button>
         </div>
         <div class="archive-early-access">
             <div class="header">
@@ -106,6 +115,7 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                 </div>
                 <p id="home_subtitle"></p>
             </div>
+            <button class="button cta pill-button archive-browse-button" id="archive_browse"><i data-lucide="library"></i> <?= tr("Browse versions") ?></button>
             <div class="panel archive-home-stats" id="home_stats"></div>
             <div class="archive-featured" id="home_featured"></div>
             <div class="archive-home-columns">
@@ -150,80 +160,83 @@ if(FEATURE_FLAGS['archive'] == false && $can_edit == false) {
                     </div>
                 <?php } ?>
             </div>
-            <div otab-name="info" class="archive-version">
-                <div class="panel archive-hero" id="version_header">
-                    <div class="archive-carousel" id="version_carousel">
-                        <div class="archive-carousel-viewport">
-                            <div class="archive-carousel-container" id="version_screenshots"></div>
+            <div otab-name="info" class="archive-version-stack" id="version_stack"></div>
+            <template id="version_template">
+                <div class="archive-version">
+                    <div class="panel archive-hero" id="version_header">
+                        <div class="archive-carousel" id="version_carousel">
+                            <div class="archive-carousel-viewport">
+                                <div class="archive-carousel-container" id="version_screenshots"></div>
+                            </div>
+                            <button class="archive-carousel-arrow prev" id="version_carousel_prev"><i data-lucide="chevron-left"></i></button>
+                            <button class="archive-carousel-arrow next" id="version_carousel_next"><i data-lucide="chevron-right"></i></button>
                         </div>
-                        <button class="archive-carousel-arrow prev" id="version_carousel_prev"><i data-lucide="chevron-left"></i></button>
-                        <button class="archive-carousel-arrow next" id="version_carousel_next"><i data-lucide="chevron-right"></i></button>
+                        <div class="archive-carousel-dots" id="version_carousel_dots"></div>
+                        <div class="archive-hero-title">
+                            <div class="archive-hero-name">
+                                <h1 id="version_name"></h1>
+                                <span class="archive-version-pill" id="version_version"></span>
+                            </div>
+                            <h3 id="version_release"></h3>
+                        </div>
+                        <div class="archive-hero-toolbar">
+                            <div class="archive-archiver" id="version_archiver"></div>
+                            <div class="archive-hero-stats">
+                                <p><i data-lucide="eye"></i> <span id="version_views"></span></p>
+                                <p><i data-lucide="download"></i> <span id="version_downloads"></span></p>
+                            </div>
+                            <div id="version_download"></div>
+                        </div>
                     </div>
-                    <div class="archive-carousel-dots" id="version_carousel_dots"></div>
-                    <div class="archive-hero-title">
-                        <div class="archive-hero-name">
-                            <h1 id="version_name"></h1>
-                            <span class="archive-version-pill" id="version_version"></span>
+                    <div class="archive-version-columns">
+                        <div class="main-left">
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <h1><?= tr("Comments") ?></h1>
+                                    <div class="left sort-toggle" id="comments_dropdown"><?= tr("loading") ?></div>
+                                </div>
+                                <div class="divider"></div>
+                                <comments-section dropdown="comments_dropdown" section="Snapshots_Versions" ref="<?= $cur_version == null ? "" : intval($cur_version['ID']) ?>" id="comments"></comments-section>
+                            </div>
                         </div>
-                        <h3 id="version_release"></h3>
-                    </div>
-                    <div class="archive-hero-toolbar">
-                        <div class="archive-archiver" id="version_archiver"></div>
-                        <div class="archive-hero-stats">
-                            <p><i data-lucide="eye"></i> <span id="version_views"></span></p>
-                            <p><i data-lucide="download"></i> <span id="version_downloads"></span></p>
+                        <div class="main-right">
+                            <div class="archive-warnings" id="version_warnings"></div>
+                            <div class="panel" id="version_description_panel">
+                                <div class="panel-header">
+                                    <h1><?= tr("Description") ?></h1>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="archive-description" id="version_description"></div>
+                            </div>
+                            <div class="panel" id="version_changelog_panel">
+                                <div class="panel-header">
+                                    <h1><?= tr("Changelog") ?></h1>
+                                    <a id="version_changelog_link" class="button cta pill-button" target="_blank"><?= tr("View on osu!") ?></a>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="archive-description" id="version_changelog"></div>
+                                <div class="archive-changelog" id="version_changelog_entries"></div>
+                            </div>
+                            <div class="panel" id="version_mirrors_outer">
+                                <div class="panel-header">
+                                    <h1><?= tr("Mirrors") ?></h1>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="archive-mirrors">
+                                    <div id="version_mirrors"></div>
+                                </div>
+                            </div>
+                            <div class="panel" id="version_video_panel">
+                                <div class="panel-header">
+                                    <h1><?= tr("Video") ?></h1>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="archive-video" id="version_video"></div>
+                            </div>
                         </div>
-                        <div id="version_download"></div>
                     </div>
                 </div>
-                <div class="archive-version-columns">
-                    <div class="main-left">
-                        <div class="panel">
-                            <div class="panel-header">
-                                <h1><?= tr("Comments") ?></h1>
-                                <div class="left sort-toggle" id="comments_dropdown"><?= tr("loading") ?></div>
-                            </div>
-                            <div class="divider"></div>
-                            <comments-section dropdown="comments_dropdown" section="Snapshots_Versions" ref="<?= $cur_version == null ? "" : intval($cur_version['ID']) ?>" id="comments"></comments-section>
-                        </div>
-                    </div>
-                    <div class="main-right">
-                        <div class="archive-warnings" id="version_warnings"></div>
-                        <div class="panel" id="version_description_panel">
-                            <div class="panel-header">
-                                <h1><?= tr("Description") ?></h1>
-                            </div>
-                            <div class="divider"></div>
-                            <div class="archive-description" id="version_description"></div>
-                        </div>
-                        <div class="panel" id="version_changelog_panel">
-                            <div class="panel-header">
-                                <h1><?= tr("Changelog") ?></h1>
-                                <a id="version_changelog_link" class="button cta pill-button" target="_blank"><?= tr("View on osu!") ?></a>
-                            </div>
-                            <div class="divider"></div>
-                            <div class="archive-description" id="version_changelog"></div>
-                            <div class="archive-changelog" id="version_changelog_entries"></div>
-                        </div>
-                        <div class="panel" id="version_mirrors_outer">
-                            <div class="panel-header">
-                                <h1><?= tr("Mirrors") ?></h1>
-                            </div>
-                            <div class="divider"></div>
-                            <div class="archive-mirrors">
-                                <div id="version_mirrors"></div>
-                            </div>
-                        </div>
-                        <div class="panel" id="version_video_panel">
-                            <div class="panel-header">
-                                <h1><?= tr("Video") ?></h1>
-                            </div>
-                            <div class="divider"></div>
-                            <div class="archive-video" id="version_video"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </template>
             <?php if ($can_edit) { ?>
                 <div otab-name="edit" class="archive-editor" id="editor"></div>
             <?php } ?>

@@ -2,7 +2,7 @@ import "../../css/views/archive.css";
 // <solution-note> and friends, same as medal solutions
 import "./medals/SolutionElements.js";
 
-import {getSections, setSections} from "../utils/urlQuery";
+import {getSections, setSections, removeSection} from "../utils/urlQuery";
 import {ArchiveData} from "./archive/ArchiveData";
 import {ArchiveUI} from "./archive/ArchiveUI";
 import {ArchiveSidebar} from "./archive/ui/ArchiveSidebar";
@@ -36,6 +36,23 @@ document.getElementById("archive_home").addEventListener("click", () => {
     SetVersion("", true);
 });
 
+// mobile version drawer
+document.getElementById("archive_sidebar_open").addEventListener("click", () => {
+    if (sidebar != null) sidebar.Open();
+});
+document.getElementById("archive_browse").addEventListener("click", () => {
+    if (sidebar != null) sidebar.Open();
+});
+document.getElementById("archive_sidebar_close").addEventListener("click", () => {
+    if (sidebar != null) sidebar.Close();
+});
+document.getElementById("archive_sidebar_backdrop").addEventListener("click", () => {
+    if (sidebar != null) sidebar.Close();
+});
+window.addEventListener("keydown", (e) => {
+    if (e.key == "Escape" && sidebar != null) sidebar.Close();
+});
+
 window.addEventListener("popstate", () => {
     GetVersionFromUrl();
 });
@@ -55,11 +72,17 @@ export function SetVersion(id, setUrl = false, scrollTo = false) {
         return;
     }
 
+    // picking anything closes the mobile drawer
+    if (sidebar != null) sidebar.Close();
+
     if (id == null || id === "" || id === "undefined") {
         ArchiveData.CurrentVersion = null;
         ArchiveUI.ShowHome();
         if (sidebar != null) sidebar.SetActive(null);
-        if (setUrl) setSections(`/archive/{version}`, {"version": ""});
+        // plain /archive, setSections would leave a trailing slash
+        if (setUrl && window.location.pathname != "/archive") {
+            removeSection(`/archive/{version}`, "version");
+        }
         return;
     }
 

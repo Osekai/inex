@@ -4,15 +4,14 @@ import {marked} from "marked";
 import EmblaCarousel from "embla-carousel";
 import Autoplay from "embla-carousel-autoplay";
 import Lightbox from "../../ui/lightbox";
-import {t} from "@lingui/core/macro";
+import {PushToast} from "../../ui/toasts";
+import {t, plural} from "@lingui/core/macro";
 
 export class ArchiveUI {
     static ShowPage(page) {
         let container = document.querySelector("[otab-container='page']");
         // otabs might not be loaded yet, the default is what it'll pick up when it is
         container.setAttribute("otab-default", page);
-        // on mobile the sidebar covers the page while we're home, same as medals
-        container.classList.toggle("home", page == "home");
         if (typeof container.switch === "function") {
             container.switch(page, false);
         }
@@ -43,8 +42,8 @@ export class ArchiveUI {
         document.getElementById("version_version").innerText = version.Version;
         let releaseDate = D2.TimeFull(ArchiveData.ReleaseDate(version), {style: "short"});
         document.getElementById("version_release").innerText = t`released ${releaseDate}`;
-        document.getElementById("version_views").innerText = version.Analytics_Views;
-        document.getElementById("version_downloads").innerText = version.Analytics_Downloads;
+        document.getElementById("version_views").innerText = (parseInt(version.Analytics_Views) || 0).toLocaleString();
+        document.getElementById("version_downloads").innerText = (parseInt(version.Analytics_Downloads) || 0).toLocaleString();
 
         let archiver = document.getElementById("version_archiver");
         archiver.innerHTML = "";
@@ -91,12 +90,16 @@ export class ArchiveUI {
         let download = document.getElementById("version_download");
         download.innerHTML = "";
         if (full.Download != null) {
+            let fileInfo = ArchiveData.FormatSize(full.File_Size) + " · " + full.Version + "." + full.File_Format;
             let button = D2.DivLink(full.Download, "archive-hero-download", () => {
                 D2.LucideIcon("download");
-                D2.Text("span", t`Download`);
+                D2.Div("texts", () => {
+                    D2.Text("span", t`Download`);
+                    D2.Text("small", fileInfo);
+                });
             });
             button.target = "_blank";
-            button.setAttribute("tooltip", ArchiveData.FormatSize(full.File_Size) + " · " + full.Version + "." + full.File_Format);
+            button.setAttribute("tooltip", fileInfo);
             button.addEventListener("click", () => {
                 ArchiveData.Record(full.ID, "download");
             });
@@ -150,6 +153,26 @@ export class ArchiveUI {
         "important": "alert-triangle",
     };
 
+    static CHANGELOG_PREVIEW = 12;
+
+    static ChangelogDay(day) {
+        return D2.Div("archive-changelog-day", () => {
+            D2.Text("h3", D2.TimeFull(new Date(day.date + "T00:00:00"), {style: "short"}));
+            for (let entry of day.entries) {
+                D2.Div("archive-changelog-entry type-" + entry.Type, () => {
+                    let icon = this.CHANGELOG_ICONS[entry.Type];
+                    if (icon == null) icon = "dot";
+                    D2.LucideIcon(icon);
+                    D2.Div("archive-changelog-text", () => {
+                        if (entry.Area != null) D2.Text("span", entry.Area, "archive-changelog-area");
+                        D2.LinkedText("p", entry.Text);
+                    });
+                    if (entry.Author != null) D2.Text("span", entry.Author, "archive-changelog-author");
+                });
+            }
+        });
+    }
+
     // grouped by day, newest first, ends on the previous version we have
     static LoadChangelog(full) {
         let container = document.getElementById("version_changelog_entries");
@@ -165,22 +188,34 @@ export class ArchiveUI {
             last.entries.push(entry);
         }
 
+        // only the newest few up front, the rest waits behind a button instead of a scroll box
+        let shown = 0;
+        let rest = [];
         for (let day of days) {
-            container.appendChild(D2.Div("archive-changelog-day", () => {
-                D2.Text("h3", D2.TimeFull(new Date(day.date + "T00:00:00"), {style: "short"}));
-                for (let entry of day.entries) {
-                    D2.Div("archive-changelog-entry type-" + entry.Type, () => {
-                        let icon = this.CHANGELOG_ICONS[entry.Type];
-                        if (icon == null) icon = "dot";
-                        D2.LucideIcon(icon);
-                        D2.Div("archive-changelog-text", () => {
-                            if (entry.Area != null) D2.Text("span", entry.Area, "archive-changelog-area");
-                            D2.LinkedText("p", entry.Text);
-                        });
-                        if (entry.Author != null) D2.Text("span", entry.Author, "archive-changelog-author");
-                    });
+            if (shown >= this.CHANGELOG_PREVIEW) {
+                rest.push(day);
+                continue;
+            }
+            container.appendChild(this.ChangelogDay(day));
+            shown += day.entries.length;
+        }
+
+        if (rest.length > 0) {
+            let restCount = 0;
+            for (let day of rest) {
+                restCount += day.entries.length;
+            }
+            let more = D2.Custom("button", "archive-changelog-more", () => {
+                D2.LucideIcon("chevrons-down");
+                D2.Text("span", plural(restCount, {one: "Show # more change", other: "Show # more changes"}));
+            });
+            more.addEventListener("click", () => {
+                for (let day of rest) {
+                    more.before(this.ChangelogDay(day));
                 }
-            }));
+                more.remove();
+            });
+            container.appendChild(more);
         }
 
         if (full.Changelog_Previous != null) {
@@ -204,13 +239,9 @@ export class ArchiveUI {
     }
 
     static carousel = null;
-    static carouselBound = false;
 
-    // arrows are in the page markup, so only hook them up once and always use the current carousel
+    // called once per version tree, always uses the current carousel
     static BindCarouselArrows() {
-        if (this.carouselBound) return;
-        this.carouselBound = true;
-
         document.getElementById("version_carousel_prev").addEventListener("click", () => {
             if (this.carousel != null) this.carousel.scrollPrev();
         });
@@ -225,8 +256,6 @@ export class ArchiveUI {
     }
 
     static LoadScreenshots(full) {
-        this.BindCarouselArrows();
-
         let container = document.getElementById("version_screenshots");
         let dots = document.getElementById("version_carousel_dots");
         container.innerHTML = "";
@@ -325,20 +354,83 @@ export class ArchiveUI {
         tween();
     }
 
+    // the version that's on screen, each version gets its own copy of the template so they can crossfade
+    static tree = null;
+
+    static NewTree() {
+        let stack = document.getElementById("version_stack");
+        let scroller = document.getElementById("main-col");
+        let old = this.tree;
+
+        if (old != null) {
+            // the old one is just a picture now, its ids belong to the new tree
+            for (let el of old.querySelectorAll("[id]")) {
+                el.removeAttribute("id");
+            }
+            // keep it where it was on screen while we jump back to the top
+            old.style.top = (-scroller.scrollTop) + "px";
+            old.classList.add("leaving");
+            stack.classList.add("transitioning");
+        }
+
+        let tree = document.importNode(document.getElementById("version_template").content, true).firstElementChild;
+        if (old != null) {
+            tree.classList.add("entering");
+        }
+        stack.appendChild(tree);
+        this.tree = tree;
+        scroller.scrollTop = 0;
+        this.BindCarouselArrows();
+
+        if (old != null) {
+            // double frame so the entering styles actually get painted first
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    tree.classList.remove("entering");
+                    old.classList.add("gone");
+                    setTimeout(() => {
+                        old.remove();
+                        if (stack.querySelector(".leaving") == null) {
+                            stack.classList.remove("transitioning");
+                        }
+                    }, 350);
+                });
+            });
+        }
+    }
+
     static async LoadVersion(version, record = true) {
         this.ShowPage("version");
         this.ShowGroup(version);
-        this.LoadHeader(version);
-        document.getElementById("main-col").scrollTop = 0;
 
         if (record) {
             ArchiveData.Record(version.ID, "view");
         }
 
+        // first one in has nothing to fade from, show the header straight away
+        let filledEarly = false;
+        if (this.tree == null) {
+            this.NewTree();
+            this.LoadHeader(version);
+            filledEarly = true;
+        }
+
         let full = await ArchiveData.GetFull(version.ID);
         // they clicked something else while it was loading
         if (ArchiveData.CurrentVersion != version.ID) return;
-        if (full == null) return;
+
+        if (!filledEarly) {
+            this.NewTree();
+            this.LoadHeader(version);
+        }
+
+        if (full == null) {
+            this.tree.querySelector(".archive-version-columns").classList.add("hidden");
+            this.SetHidden("version_carousel", true);
+            this.SetHidden("version_carousel_dots", true);
+            PushToast({theme: "error", content: t`Couldn't load this version, try again in a bit!`});
+            return;
+        }
 
         this.Fill(full);
         // only on a real load, editor refreshes shouldn't reset comments

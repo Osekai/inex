@@ -19,12 +19,12 @@ export class ArchiveHome {
     }
 
     // a link so middle click works, normal clicks stay on the page
-    static VersionLink(version, className, children) {
+    static VersionLink(version, className, children, scrollTo = true) {
         let link = D2.DivLink("/archive/" + version.ID, className, children);
         link.addEventListener("click", (e) => {
             if (e.ctrlKey || e.metaKey || e.button == 1) return;
             e.preventDefault();
-            SetVersion(version.ID, true, true);
+            SetVersion(version.ID, true, scrollTo);
         });
         return link;
     }
