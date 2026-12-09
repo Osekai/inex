@@ -243,6 +243,29 @@
         }
     }
 
+    >div>p {
+        max-width: 900px;
+        font-size: 16px;
+        line-height: 1.6;
+        margin-top: 12px;
+        color: hsl(var(--vhue), 30%, 85%);
+
+        &:first-of-type {
+            margin-top: 30px;
+        }
+        a {
+            color: hsl(var(--vhue), 100%, 80%);
+            text-decoration: underline;
+            text-decoration-color: hsl(var(--vhue), 100%, 80%, 0.4);
+            text-underline-offset: 3px;
+            transition: text-decoration-color 0.2s ease;
+
+            &:hover {
+                text-decoration-color: hsl(var(--vhue), 100%, 80%);
+            }
+        }
+    }
+
     .saros-member {
         position: relative;
         overflow: hidden;
