@@ -13,8 +13,14 @@
     z-index: 01189998819991197253;
     &:not(.jsdropdown-open) {
         transform: translateX(100%);
+        display: none;
     }
-    transition: transform 0.3s ease;
+    &.jsdropdown-open {
+        @starting-style {
+            transform: translateX(100%);
+        }
+    }
+    transition: transform 0.3s ease, display 0.3s allow-discrete;
     h1 {
         padding: 25px;
         display: flex;

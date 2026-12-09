@@ -169,7 +169,7 @@ use Database\Session; ?>
                     <?php
                     if (Session::LoggedIn()) {
                         ?>
-                        <a class="navbar-pfp-dropdown-header"
+                        <a no-url-replace class="navbar-pfp-dropdown-header"
                            href="/profiles/<?= Session::UserData()['id'] ?>">
                             <img src="<?= Database\Session::UserData()['avatar_url'] ?>"
                                  alt="<?= tr("Your Profile Picture") ?>">
