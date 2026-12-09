@@ -23,6 +23,12 @@
     align-items: center;
     justify-content: center;
     height: 100vh;
+    background: url("/public/img/home/saros-fallback.webp") center / cover no-repeat;
+
+    img {
+        width: min(434px, 70vw);
+        height: auto;
+    }
 }
 
 @keyframes saros-fadein {

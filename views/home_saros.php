@@ -38,7 +38,7 @@ $donators = \Data\Home\Donations::Grouped();
     </div>
 </div>
 <div class="saros-header-fallback">
-    fallback header
+    <img src="/public/img/branding/logo_monochrome.svg" alt="Osekai">
 </div>
 
 <div class="panel-welcome">
