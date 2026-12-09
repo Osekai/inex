@@ -6,7 +6,7 @@ namespace Localization;
 class Languages
 {
     // flag svgs, named by the Flag field
-    public static string $flagPath = "/public/static/assets/flags/4x3/";
+    public static string $flagPath = "/assets/flags/4x3/";
 
     // shows message ids instead of text, only listed on dev
     public static string $debugCode = "debug";
