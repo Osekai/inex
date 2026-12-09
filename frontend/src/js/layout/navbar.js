@@ -325,6 +325,10 @@ export class LanguagePicker {
 
         let experimental = [];
         for (let language of window.be.lang.languages) {
+            // hidden ones only show up if you're already on them
+            if (language.Hidden && language.Code !== window.be.lang.locale) {
+                continue;
+            }
             if (language.Experimental) {
                 experimental.push(language);
                 continue;

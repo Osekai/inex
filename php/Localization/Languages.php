@@ -11,7 +11,8 @@ class Languages
     // shows message ids instead of text, only listed on dev
     public static string $debugCode = "debug";
 
-    // Code matches the po file name in weblate, Experimental ones get a badge in the picker
+    // Code matches the po file name in weblate, Experimental ones go under "show experimental" in the picker,
+    // Hidden ones are left out of the picker and never auto-selected but still work everywhere else (credits etc)
     public static array $languages = [
         [
             "Code" => "en",
@@ -19,6 +20,7 @@ class Languages
             "Name" => "English",
             "Flag" => "gb",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "debug",
@@ -26,6 +28,7 @@ class Languages
             "Name" => "Debug",
             "Flag" => "xx",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "ar",
@@ -33,6 +36,7 @@ class Languages
             "Name" => "العربية",
             "Flag" => "arab",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "bg",
@@ -40,13 +44,15 @@ class Languages
             "Name" => "Български",
             "Flag" => "bg",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "ca",
             "EnglishName" => "Catalan",
             "Name" => "Català",
             "Flag" => "es-ct",
-            "Experimental" => true,
+            "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "zh_Hans",
@@ -54,6 +60,7 @@ class Languages
             "Name" => "简体中文",
             "Flag" => "cn",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "zh_Hant",
@@ -61,6 +68,7 @@ class Languages
             "Name" => "繁體中文",
             "Flag" => "tw",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "cs",
@@ -68,6 +76,7 @@ class Languages
             "Name" => "Čeština",
             "Flag" => "cz",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "da",
@@ -75,6 +84,7 @@ class Languages
             "Name" => "Dansk",
             "Flag" => "dk",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "nl",
@@ -82,13 +92,15 @@ class Languages
             "Name" => "Nederlands",
             "Flag" => "nl",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "eo",
             "EnglishName" => "Esperanto",
             "Name" => "Esperanto",
             "Flag" => "eo",
-            "Experimental" => true,
+            "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "fil",
@@ -96,13 +108,15 @@ class Languages
             "Name" => "Filipino",
             "Flag" => "ph",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "fi",
             "EnglishName" => "Finnish",
             "Name" => "Suomi",
             "Flag" => "fi",
-            "Experimental" => true,
+            "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "fr",
@@ -110,6 +124,7 @@ class Languages
             "Name" => "Français",
             "Flag" => "fr",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "de",
@@ -117,6 +132,7 @@ class Languages
             "Name" => "Deutsch",
             "Flag" => "de",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "el",
@@ -124,21 +140,23 @@ class Languages
             "Name" => "Ελληνικά",
             "Flag" => "gr",
             "Experimental" => true,
+            "Hidden" => true,
         ],
-        // hebrew held back for now
-        // [
-        //     "Code" => "he",
-        //     "EnglishName" => "Hebrew",
-        //     "Name" => "עברית",
-        //     "Flag" => "il",
-        //     "Experimental" => true,
-        // ],
+        [
+            "Code" => "he",
+            "EnglishName" => "Hebrew",
+            "Name" => "עברית",
+            "Flag" => "il",
+            "Experimental" => true,
+            "Hidden" => false,
+        ],
         [
             "Code" => "hu",
             "EnglishName" => "Hungarian",
             "Name" => "Magyar",
             "Flag" => "hu",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "ig",
@@ -146,6 +164,7 @@ class Languages
             "Name" => "Asụsụ Igbo",
             "Flag" => "ng",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "id",
@@ -153,6 +172,7 @@ class Languages
             "Name" => "Bahasa Indonesia",
             "Flag" => "id",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "it",
@@ -160,6 +180,7 @@ class Languages
             "Name" => "Italiano",
             "Flag" => "it",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "ja",
@@ -167,6 +188,7 @@ class Languages
             "Name" => "日本語",
             "Flag" => "jp",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "ko",
@@ -174,6 +196,7 @@ class Languages
             "Name" => "한국어",
             "Flag" => "kr",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "ms",
@@ -181,6 +204,7 @@ class Languages
             "Name" => "Bahasa Melayu",
             "Flag" => "my",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "nb_NO",
@@ -188,6 +212,7 @@ class Languages
             "Name" => "Norsk",
             "Flag" => "no",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "pl",
@@ -195,6 +220,7 @@ class Languages
             "Name" => "Polski",
             "Flag" => "pl",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "pt_BR",
@@ -202,6 +228,7 @@ class Languages
             "Name" => "Português (Brasil)",
             "Flag" => "br",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "pt_PT",
@@ -209,6 +236,7 @@ class Languages
             "Name" => "Português (Portugal)",
             "Flag" => "pt",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "ro",
@@ -216,6 +244,7 @@ class Languages
             "Name" => "Română",
             "Flag" => "ro",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "ru",
@@ -223,6 +252,7 @@ class Languages
             "Name" => "Русский",
             "Flag" => "ru",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "sr",
@@ -230,6 +260,7 @@ class Languages
             "Name" => "Српски",
             "Flag" => "rs",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "es",
@@ -237,6 +268,7 @@ class Languages
             "Name" => "Español",
             "Flag" => "es",
             "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "es_MX",
@@ -244,20 +276,23 @@ class Languages
             "Name" => "Español (México)",
             "Flag" => "mx",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "sv",
             "EnglishName" => "Swedish",
             "Name" => "Svenska",
             "Flag" => "se",
-            "Experimental" => true,
+            "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "tr",
             "EnglishName" => "Turkish",
             "Name" => "Türkçe",
             "Flag" => "tr",
-            "Experimental" => true,
+            "Experimental" => false,
+            "Hidden" => false,
         ],
         [
             "Code" => "uk",
@@ -265,6 +300,7 @@ class Languages
             "Name" => "Українська",
             "Flag" => "ua",
             "Experimental" => true,
+            "Hidden" => true,
         ],
         [
             "Code" => "vi",
@@ -272,6 +308,7 @@ class Languages
             "Name" => "Tiếng Việt",
             "Flag" => "vn",
             "Experimental" => true,
+            "Hidden" => false,
         ],
         [
             "Code" => "cy",
@@ -279,6 +316,7 @@ class Languages
             "Name" => "Cymraeg",
             "Flag" => "gb-wls",
             "Experimental" => true,
+            "Hidden" => true,
         ],
     ];
 
@@ -318,29 +356,41 @@ class Languages
         return array_column(self::Visible(), "Code");
     }
 
+    // codes we're allowed to pick from the browser's languages
+    public static function AutoCodes(): array
+    {
+        $codes = [];
+        foreach (self::Visible() as $language) {
+            if ($language["Hidden"]) continue;
+            $codes[] = $language["Code"];
+        }
+        return $codes;
+    }
+
     // best language for a browser tag like pt-PT or zh-CN, null if nothing is close
     public static function Match(string $tag): ?string
     {
         $tag = str_replace("-", "_", trim($tag));
-        $codes = self::Codes();
+        $codes = self::AutoCodes();
 
         foreach ($codes as $code) {
             if (strcasecmp($code, $tag) === 0) return $code;
         }
 
         $primary = strtolower(explode("_", $tag)[0]);
-        if (isset(self::$aliases[$primary])) return self::$aliases[$primary];
+        if (isset(self::$aliases[$primary]) && in_array(self::$aliases[$primary], $codes, true)) {
+            return self::$aliases[$primary];
+        }
 
         // traditional chinese readers shouldn't land on simplified
         if ($primary === "zh" && preg_match('/^zh_(hant|tw|hk|mo)/i', $tag)) {
-            if (self::Get("zh_Hant") !== null) return "zh_Hant";
+            if (in_array("zh_Hant", $codes, true)) return "zh_Hant";
             return null;
         }
 
         // es-419, es-AR, es-CO... are latin american spanish, plain es and es-ES stay on spain
         if ($primary === "es" && strcasecmp($tag, "es") !== 0 && strcasecmp($tag, "es_ES") !== 0) {
-            $latinAmerican = self::Match("es_MX");
-            if ($latinAmerican !== null) return $latinAmerican;
+            if (in_array("es_MX", $codes, true)) return "es_MX";
         }
 
         foreach ($codes as $code) {
