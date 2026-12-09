@@ -10,6 +10,19 @@ if (isset($args[0])) {
         }
     }
 }
+// old eclipse links, matched by version name
+if (isset($_GET['legacy'])) {
+    $legacy = \Data\Archive\Migrate::CleanVersion($_GET['legacy']);
+    foreach ($archive->content as $version) {
+        if ($version['Version'] == $legacy) {
+            General::Redirect("/archive/" . $version['ID']);
+            exit;
+        }
+    }
+    General::Redirect("/archive");
+    exit;
+}
+
 if ($cur_version == null) {
     \Site\Embed::$title = "Osekai Archive";
     \Site\Embed::$description = trText("archiving osu! versions from 2007 to now");
@@ -33,17 +46,9 @@ if (count($groups->content) > 0) {
     $default_group = "group-" . $groups->content[0]['ID'];
 }
 
-if(isset($_GET['archive_access'])) {
-    setcookie("allow_archive", "true", time() + (86400 * 365), "/");
-    General::Redirect("/archive");
-}
-
-// flag off still lets staff and anyone with the early access cookie in
+// flag off still lets staff in
 $can_bypass_flag = false;
 if ($can_edit || $can_see_unpublished) {
-    $can_bypass_flag = true;
-}
-if (isset($_COOKIE['allow_archive'])) {
     $can_bypass_flag = true;
 }
 if (FEATURE_FLAGS['snapshots'] == false && $can_bypass_flag == false) {
@@ -75,13 +80,6 @@ if (FEATURE_FLAGS['snapshots'] == false && $can_bypass_flag == false) {
                 <a href="/archive/admin" class="button square" tooltip="Archive Admin"><i data-lucide="shield"></i></a>
             <?php } ?>
             <button class="button square archive-sidebar-close" id="archive_sidebar_close"><i data-lucide="x"></i></button>
-        </div>
-        <div class="archive-early-access">
-            <div class="header">
-                <i data-lucide="alert-triangle"></i>
-                <h3>Early access</h3>
-            </div>
-            <p>Most data from Osekai Snapshots should be here but please let us know of any missing. This string is left untranslatable intentionally.</p>
         </div>
         <div class="archive-sidebar-inner">
             <div class="archive-pages">
@@ -185,7 +183,7 @@ if (FEATURE_FLAGS['snapshots'] == false && $can_bypass_flag == false) {
                                 <p><i data-lucide="eye"></i> <span id="version_views"></span></p>
                                 <p><i data-lucide="download"></i> <span id="version_downloads"></span></p>
                             </div>
-                            <div id="version_download"></div>
+                            <div class="archive-version-download" id="version_download"></div>
                         </div>
                     </div>
                     <div class="archive-version-columns">
@@ -223,7 +221,7 @@ if (FEATURE_FLAGS['snapshots'] == false && $can_bypass_flag == false) {
                                 </div>
                                 <div class="divider"></div>
                                 <div class="archive-mirrors">
-                                    <div id="version_mirrors"></div>
+                                    <div class="archive-mirrors-list" id="version_mirrors"></div>
                                 </div>
                             </div>
                             <div class="panel" id="version_video_panel">

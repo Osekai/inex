@@ -247,9 +247,10 @@
         padding: 20px;
         border-radius: 28px;
         background: hsl(var(--vhue), 60%, 80%, 0.07);
-        transition: background 0.2s ease;
+        transition: transform 0.2s ease, background 0.2s ease;
 
         &:hover {
+            transform: translateY(-3px);
             background: hsl(var(--vhue), 60%, 80%, 0.12);
         }
 
@@ -380,9 +381,10 @@
         padding: 4px 6px 4px 4px;
         border-radius: 99px;
         background: hsl(var(--vhue), 60%, 80%, 0.08);
-        transition: background 0.2s ease;
+        transition: transform 0.2s ease, background 0.2s ease;
 
         &:hover {
+            transform: translateY(-2px);
             background: hsl(var(--vhue), 60%, 80%, 0.16);
         }
     }
@@ -459,9 +461,10 @@
         border-radius: 99px;
         background: hsl(var(--vhue), 60%, 80%, 0.07);
         color: inherit;
-        transition: background 0.2s ease;
+        transition: transform 0.2s ease, background 0.2s ease;
 
         &:hover {
+            transform: translateY(-2px);
             background: hsl(var(--vhue), 60%, 80%, 0.14);
         }
         img {
@@ -525,6 +528,14 @@
             border-radius: var(--border-radius);
             overflow: hidden;
             position: relative;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+            &:hover {
+                transform: translateY(-4px);
+                background: hsl(var(--vhue), 80%, 18%);
+                border-color: hsl(var(--vhue), 80%, 32%);
+                box-shadow: 0 8px 30px hsl(var(--vhue), 100%, 50%, 0.25);
+            }
 
             &:before {
                 content: "";

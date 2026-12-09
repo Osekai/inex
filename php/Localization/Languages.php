@@ -356,12 +356,13 @@ class Languages
         return array_column(self::Visible(), "Code");
     }
 
-    // codes we're allowed to pick from the browser's languages
+    // codes we're allowed to pick from the browser's languages, experimental ones need picking by hand
     public static function AutoCodes(): array
     {
         $codes = [];
         foreach (self::Visible() as $language) {
             if ($language["Hidden"]) continue;
+            if ($language["Experimental"]) continue;
             $codes[] = $language["Code"];
         }
         return $codes;

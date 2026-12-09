@@ -34,32 +34,6 @@ body {
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        .archive-early-access {
-            padding: 10px 14px;
-            margin-bottom: 16px;
-            border-radius: var(--border-radius);
-            background: color-mix(in srgb, #ffa800 18%, var(--col-l1));
-            border: 1px solid color-mix(in srgb, #ffa800 50%, transparent);
-            .header {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                color: #ffc04d;
-                svg {
-                    height: 16px;
-                    width: 16px;
-                }
-                h3 {
-                    font-size: 15px;
-                    font-weight: 500;
-                }
-            }
-            p {
-                font-size: 12px;
-                margin-top: 3px;
-                opacity: 0.85;
-            }
-        }
         .sidebar-md-toolbar {
             display: flex;
             gap: 6px;
@@ -765,7 +739,7 @@ body {
                     }
                 }
             }
-            #version_download {
+            .archive-version-download {
                 width: auto;
                 align-self: stretch;
                 display: flex;
@@ -815,7 +789,7 @@ body {
                 }
             }
         }
-        #version_download {
+        .archive-version-download {
             width: 100%;
         }
         .archive-download-card {
@@ -850,7 +824,7 @@ body {
             margin-top: 12px;
             font-size: 13px;
             color: var(--col-text-l2);
-            #version_mirrors {
+            .archive-mirrors-list {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 10px;
@@ -1642,7 +1616,7 @@ body {
         flex-wrap: wrap;
         row-gap: 8px;
         padding: 10px 14px;
-        #version_download {
+        .archive-version-download {
             width: calc(100% + 28px);
             margin: 2px -14px -10px -14px;
             align-self: auto;

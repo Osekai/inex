@@ -31,9 +31,6 @@ function LoginPage($name)
 
 
 $router->get('/', function () {
-    DrawViewWithTemplate("home", "page");
-});
-$router->get('/home_saros', function () {
     DrawViewWithTemplate("home_saros", "page");
 });
 
@@ -156,11 +153,6 @@ $router->get('/legal/licences', function () {
 
 $router->get('/translate', function () {
     DrawViewWithTemplate("translate", "none");
-});
-$router->get('/translate_enable', function () {
-    Site::$login_redir_here = false;
-    setcookie(\Localization\Translations::$pickerCookieName, "1", time() + 31536000, "/");
-    General::Redirect("/");
 });
 $router->get('/guidelines', function () {
     DrawViewWithTemplate("communityguidelines", "page");

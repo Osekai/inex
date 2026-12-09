@@ -73,9 +73,7 @@ export class Settings {
     constructor() {
         let outer = document.getElementById("settings-v2-outer");
 
-        if (window.be.lang.picker) {
-            this.languagePicker = new LanguagePicker(outer);
-        }
+        this.languagePicker = new LanguagePicker(outer);
 
         for (let setting in this.settings) {
             let settingData = this.settings[setting];

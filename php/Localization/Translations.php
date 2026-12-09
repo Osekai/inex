@@ -12,8 +12,6 @@ class Translations
     public static string $cookieName = "lang";
     // set by the /translate page, holds the locale being translated
     public static string $translateCookieName = "translate";
-    // set by /translate_enable, shows the language picker before localization is released
-    public static string $pickerCookieName = "translate_enable";
 
     // po files from weblate (the lang repo)
     public static string $poDir = ROOT . "/public/lang";
@@ -47,11 +45,6 @@ class Translations
         self::$locale = $locale;
         self::$messages = null;
         setcookie(self::$cookieName, $locale, time() + 31536000, "/");
-    }
-
-    public static function PickerEnabled(): bool
-    {
-        return isset($_COOKIE[self::$pickerCookieName]);
     }
 
     // translate mode is the inex side of /translate: every message gets wrapped in markers with its id for the overlay.

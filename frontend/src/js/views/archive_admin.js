@@ -5,7 +5,6 @@ import {UTCify} from "../utils/time";
 import {DoRequest, DoRequestWithLoader} from "../utils/requests";
 import {PushToast} from "../ui/toasts";
 import {CenteredLoader} from "../utils/loaderUtils";
-import {ArchiveEditor} from "./archive/ArchiveEditor";
 import {InputTextarea} from "../utils/dom";
 
 const STATUS_NAMES = ["Pending", "Accepted", "Denied"];
@@ -39,7 +38,7 @@ async function LoadCreate() {
             D2.Div("input-with-text slide", () => {
                 D2.Text("p", "Group");
                 let options = groups.map(g => ({"name": g.Group_Name, "value": g.ID}));
-                group = ArchiveEditor.Dropdown(options, options[0]?.value);
+                group = D2.Dropdown(options, options[0]?.value);
             });
         });
         let create = D2.Text("button", "Create", "lumen-button");
@@ -235,7 +234,7 @@ async function LoadFeatured() {
         D2.Div("form", () => {
             D2.Div("input-with-text slide", () => {
                 D2.Text("p", "Version");
-                version = ArchiveEditor.Dropdown([{"name": "Pick a version", "value": ""}, ...options], "", true);
+                version = D2.Dropdown([{"name": "Pick a version", "value": ""}, ...options], "", true);
             });
             D2.Div("input-with-text slide", () => {
                 D2.Text("p", "Feature until");
