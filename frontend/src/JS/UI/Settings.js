@@ -116,6 +116,10 @@ function CreateLanguagePicker() {
 
 export function InitSettings() {
     const popup = document.getElementById("settings-popup");
+    // pages without a navbar have no settings
+    if (popup === null) {
+        return;
+    }
     popup.addEventListener("click", (e) => {
         if (e.target === popup) {
             popup.dropdown.close();

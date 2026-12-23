@@ -8,6 +8,7 @@ use Tirian\Database\Connection;
 use Tirian\Frontend\Embed;
 use Tirian\Plugins\Roles\Roles;
 use Tirian\Plugins\Session\Session;
+use Tirian\Services;
 use Tirian\Utils\Discord;
 
 // one level of replies, on anything in Targets::COMMENTS
@@ -79,9 +80,42 @@ class Comments
             [$id, $table, Session::UserID(), $parent, $text]
         );
         $commentId = Connection::getLastInsertId();
-        Notifications::Comment(self::GetOne($commentId));
+        $comment = self::GetOne($commentId);
+        Notifications::Comment($comment);
+        self::SendToBot($comment);
 
         return new Response(true, "", self::Fetch("Common_Comments.ID = ?", "i", [$commentId])[0]);
+    }
+
+    // the discord bot posts every new comment
+    private static function SendToBot($comment)
+    {
+        Services::Send("Ampra", "comment", [
+            "comment" => $comment,
+            "user" => [
+                "id" => Session::UserID(),
+                "username" => User::Current()["username"],
+            ],
+            "url" => self::Url($comment),
+            "title" => self::Title($comment),
+        ]);
+    }
+
+    // what the comment is on, only medals can be commented on for now
+    private static function Title($comment)
+    {
+        if ($comment["Target_Table"] == "Medals_Data") {
+            return Medals::Get($comment["Target_ID"])["Name"];
+        }
+        $rows = Connection::execSelect(
+            "SELECT Medals_Data.Name FROM Medals_Data INNER JOIN Medals_Configuration ON Medals_Configuration.Medal_ID = Medals_Data.Medal_ID WHERE Medals_Configuration.Solution LIKE ? AND Medals_Configuration.Solution LIKE ?",
+            "ss",
+            ['%section="Custom"%', '%ref="' . (int)$comment["Target_ID"] . '"%']
+        );
+        if (count($rows) > 0) {
+            return $rows[0]["Name"];
+        }
+        return "a medal";
     }
 
     static function Delete($id)

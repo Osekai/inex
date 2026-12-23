@@ -74,7 +74,7 @@ By default, there's no data included with dev builds (no medals, solutions, beat
 mariadb -u root -p your_database < inex-tirian.sql
 ```
 
-Keep in mind this SQL package excludes comments, votes, user medal achievement data (so suggestions wont work and profiles might be a little sad), and 
+Keep in mind this SQL package excludes comments, votes, user medal achievement data (so suggestions wont work and profiles might be a little sad).
 
 # Contributing
 

@@ -33,6 +33,12 @@ class ImportOld extends Task
         "Rankings_Users_Medals",
         "Badges_Data",
         "Badges_Users",
+        "Home_Donations",
+        "Translations_Weblate_Links",
+        "Translations_Weblate_Contributions",
+        "Snapshots_Versions",
+        "UserFeedback_Bug",
+        "UserFeedback_Feedback",
     ];
 
     // big enough that filling it with its indexes on takes forever, so they come off and go back after

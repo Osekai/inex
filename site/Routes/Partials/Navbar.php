@@ -1,6 +1,7 @@
 <?php
 
 use App\Apps;
+use App\Notifications;
 use App\User;
 use Tirian\Config\FrameworkConfig;
 
@@ -9,6 +10,10 @@ return function () {
     $avatar = "https://osu.ppy.sh/assets/images/avatar-guest.8a2df920.png";
     if ($user !== null) {
         $avatar = $user["avatar_url"];
+    }
+    $unreadNotifs = 0;
+    if ($user !== null) {
+        $unreadNotifs = Notifications::UnreadCount($user["id"]);
     }
     ?>
     <div dropdown="settings-dropdown" dropdown-inline class="settings-popup" id="settings-popup">
@@ -25,7 +30,7 @@ return function () {
             <div id="settings" class="settings"></div>
         </div>
     </div>
-    <div class="navbar">
+    <div class="navbar" bug="navbar" bug-name="Navbar">
         <a class="skip-link" href="#main"><?= tr("Skip to content") ?></a>
         <div class="navbar-upper">
             <div class="navbar-left">
@@ -68,9 +73,35 @@ return function () {
                     <a class="navbar-right-button" tooltip="<?= tr("settings") ?>" dropdown-button="settings-dropdown">
                         <i data-lucide="cog"></i>
                     </a>
-                    <a tooltip="<?= tr("report a bug") ?>" class="navbar-right-button" href="https://github.com/Osekai/inex/issues/new/">
-                        <i data-lucide="bug"></i>
-                    </a>
+                    <?php if ($user !== null) { ?>
+                        <a dropdown-button="bugs" tooltip="<?= tr("suggestions / bugs") ?>" class="navbar-right-button">
+                            <i data-lucide="bug"></i>
+                        </a>
+                        <div dropdown="bugs" dropdown-inline dropdown-pos="bottom-end" class="navbar-pfp-dropdown">
+                            <h1><?= tr("Help us make Osekai better") ?></h1>
+                            <div id="bug-reporter-bug" class="button" dropdown-close><?= tr("Report a bug") ?></div>
+                            <div id="bug-reporter-feedback" class="button" dropdown-close><?= tr("Feature request / Other feedback") ?></div>
+                        </div>
+                        <a class="navbar-right-button" tooltip="<?= tr("notifications") ?>" id="notif-button" dropdown-button="notifs-dropdown">
+                            <i data-lucide="bell"></i>
+                            <?php if ($unreadNotifs > 0) { ?>
+                                <div class="notification-pill" id="notif-pill">
+                                    <?= $unreadNotifs ?>
+                                </div>
+                            <?php } ?>
+                        </a>
+                        <div dropdown="notifs-dropdown" dropdown-inline id="notifications-overlay" class="notifications-overlay">
+                            <h1>
+                                <i data-lucide="bell"></i>
+                                <?= tr("Notifications") ?>
+                            </h1>
+                            <div id="notifications" class="notification-list"></div>
+                        </div>
+                    <?php } else { ?>
+                        <a tooltip="<?= tr("report a bug") ?>" class="navbar-right-button" href="https://github.com/Osekai/inex/issues/new/">
+                            <i data-lucide="bug"></i>
+                        </a>
+                    <?php } ?>
                 </div>
                 <div class="navbar-pfp-container">
                     <button dropdown-button="pfp-dropdown">

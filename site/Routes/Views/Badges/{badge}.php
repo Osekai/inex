@@ -39,7 +39,7 @@ if ($badge === null) {
     <div class="list__area">
         <div class="list__bar-outer">
             <div class="list__bar">
-                <div>
+                <div bug="badges/filtering">
                     <searchable-dropdown id="sort-dropdown" searchable="false"></searchable-dropdown>
                     <button id="ascend-button" class="button square">
 
@@ -47,16 +47,16 @@ if ($badge === null) {
                 </div>
                 <div class="input-icon-container">
                     <i data-lucide="search"></i>
-                    <input type="text" class="input" placeholder="<?= tr("Search Badges") ?>" id="badge_search">
+                    <input type="text" class="input" placeholder="<?= tr("Search Badges") ?>" id="badge_search" bug="badges/searchbar">
                 </div>
-                <div id="display_toggle" class="badges__display-toggles">
+                <div id="display_toggle" class="badges__display-toggles" bug="badges/display-toggles">
 
                 </div>
             </div>
         </div>
         <div id="spacer" class="">
             <div id="grid-loader"><?php View::Partial("Spinner"); ?></div>
-            <div id="grid" class="padding badges__grid"></div>
+            <div id="grid" class="padding badges__grid" bug="badges/grid"></div>
         </div>
     </div>
     <div class="badges__sidebar-close-area" id="close-sidebar-2"></div>
@@ -69,18 +69,18 @@ if ($badge === null) {
                 </button>
             </div>
             <div class="padding info">
-                <div class="top">
+                <div class="top" bug="badges/info">
                     <img src="" id="badge-img">
                     <div class="size-1x">
                         <img src="" id="badge-img-1x">
                         <p>1x</p>
                     </div>
                 </div>
-                <div class="floater">
+                <div class="floater" bug="badges/data">
                     <code id="badge-name-real">name-name</code>
                     <h1 id="badge-description">Name</h1>
                 </div>
-                <div>
+                <div bug="badges/extradata">
                     <h2 id="badge-users-text"><strong id="badge-users"></strong></h2>
                     <h3><?= tr("first achieved <0>2 years ago</0>", null, null, ['<strong id="badge-achieved">']) ?></h3>
                 </div>
@@ -88,7 +88,7 @@ if ($badge === null) {
             <div class="divider"></div>
             <div class="padding">
                 <h1><?= tr("Users") ?></h1>
-                <div id="badge-users-list" class="users-list">
+                <div id="badge-users-list" class="users-list" bug="badges/users-list">
 
                 </div>
             </div>

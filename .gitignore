@@ -8,3 +8,4 @@ app.tar.gz
 
 # the lang repo, weblate writes to it
 site/Translations
+scripts/.cache

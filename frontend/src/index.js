@@ -7,6 +7,8 @@ import { InitAlerts } from "./JS/UI/Alerts.js";
 import { InitProfileLinks } from "./JS/UI/ProfileLinks.js";
 import { RoleBadge } from "./JS/UI/RoleBadge.js";
 import { InitSettings } from "./JS/UI/Settings.js";
+import { InitNotifications } from "./JS/UI/Notifications.js";
+import { InitBugReporter } from "./JS/UI/BugReporter.js";
 import { CurrentUser } from "./JS/Utils/User.js";
 
 // the site's own spinner instead of tirian's, it's in the Base layout
@@ -30,6 +32,8 @@ OnPageChange(() => {
 InitSettings();
 InitAlerts();
 InitProfileLinks();
+InitNotifications();
+InitBugReporter();
 
 const user = CurrentUser();
 if (user !== null) {

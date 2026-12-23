@@ -15,6 +15,8 @@
 @import "./UI/Overlay.css";
 @import "./UI/Toasts.css";
 @import "./UI/RoleBadge.css";
+@import "./UI/Notifications.css";
+@import "./UI/BugReporter.css";
 
 a {
     color: var(--col-text-l25);

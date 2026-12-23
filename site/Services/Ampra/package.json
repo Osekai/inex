@@ -1,0 +1,9 @@
+{
+    "name": "ampra",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "tirian-services": "workspace:*",
+        "discord.js": "^14.14.1"
+    }
+}

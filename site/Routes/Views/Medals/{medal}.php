@@ -36,13 +36,13 @@ foreach ($medals as $medal) {
         <div class="sidebar-md-toolbar">
             <div class="input-container">
                 <i data-lucide="search"></i>
-                <input type="text" class="input" placeholder="<?= tr("search") ?>" id="medal_search">
+                <input type="text" class="input" placeholder="<?= tr("search") ?>" id="medal_search" bug="medals/search">
                 <button class="hidden" id="medal_search_clear"><i data-lucide="x"></i></button>
             </div>
             <?php
             if ($user !== null) {
                 ?>
-                <button class="button square" tooltip="<?= tr("Filter") ?>" id="filter-button">
+                <button class="button square" tooltip="<?= tr("Filter") ?>" id="filter-button" bug="medals/search_filter">
                     <i data-lucide="filter"></i>
                 </button>
             <?php } else { ?>
@@ -89,7 +89,7 @@ foreach ($medals as $medal) {
                 }
                 if ($new !== []) {
                     ?>
-                    <div class="homepage-panel">
+                    <div class="homepage-panel" bug="medals/home/new">
                         <h1><?= tr("New Medals are here!") ?></h1>
                         <div class="medals-grid">
                             <?php
@@ -106,7 +106,7 @@ foreach ($medals as $medal) {
                     <?php
                 }
                 ?>
-                <div class="homepage-panel">
+                <div class="homepage-panel" bug="medals/home/suggestions">
                     <h1><?= tr("Our recommendations for you") ?></h1>
                     <div class="recommendations-grid" id="recommendations-grid">
                         <?php
@@ -131,7 +131,7 @@ foreach ($medals as $medal) {
                 </div>
                 <div class="main-left">
                     <div class="panel medal__info">
-                        <div class="medal__info-upper">
+                        <div class="medal__info-upper" bug="medals/info/info">
                             <medal-icon id="medal_image" fancy="true" src="all-secret-jackpot"></medal-icon>
                             <div class="medal__info-text">
                                 <div>
@@ -153,7 +153,7 @@ foreach ($medals as $medal) {
                                 <?php } ?>
                             </div>
                         </div>
-                        <div class="medal__info-solution">
+                        <div class="medal__info-solution" bug="medals/info/solution">
                             <h1><?= tr("Solution") ?></h1>
                             <p id="medal_solution"><?= tr("Solution") ?></p>
                             <div class="md-toolbar">
@@ -173,7 +173,7 @@ foreach ($medals as $medal) {
                     </div>
 
 
-                    <div class="panel" id="medal_beatmaps_panel">
+                    <div class="panel" id="medal_beatmaps_panel" bug="medals/info/beatmaps">
                         <div class="panel-header">
                             <h1><?= tr("Beatmaps") ?></h1>
                             <button id="medal_beatmaps_add" class="button cta pill-button"><?= tr("Add Beatmap") ?></button>
@@ -185,7 +185,7 @@ foreach ($medals as $medal) {
                     </div>
                 </div>
                 <div class="main-right">
-                    <div class="panel hidden" id="medal_video_panel">
+                    <div class="panel hidden" id="medal_video_panel" bug="medals/info/video">
                         <div class="panel-header">
                             <h1><?= tr("Video") ?></h1>
                         </div>
@@ -201,7 +201,7 @@ foreach ($medals as $medal) {
                         </div>
                         <div class="divider"></div>
                         <div class="medal__extra-info col-reset">
-                            <div extra-info-panel="release">
+                            <div bug="medals/info/stats/release" extra-info-panel="release">
                                 <div class="header">
                                     <h3><?= tr("Release Date") ?></h3>
                                     <button selector="collapse">
@@ -213,7 +213,7 @@ foreach ($medals as $medal) {
                                     <h2 id="medal_release_date_ago"></h2>
                                 </div>
                             </div>
-                            <div class="fab" extra-info-panel="first">
+                            <div class="fab" bug="medals/info/stats/first_achieved" extra-info-panel="first">
                                 <div class="header">
                                     <h3><?= tr("First Achieved By") ?></h3>
                                     <button selector="collapse">
@@ -226,7 +226,7 @@ foreach ($medals as $medal) {
                                     <h2 id="medal_first_achieved_date"></h2>
                                 </a>
                             </div>
-                            <div extra-info-panel="adoption">
+                            <div bug="medals/info/stats/adoption" extra-info-panel="adoption">
                                 <div class="header">
                                     <h3><?= tr("Medal Adoption") ?></h3>
                                     <p id="medal_adoption_text"><span id="medal_adoption_users"></span></p>
@@ -238,7 +238,7 @@ foreach ($medals as $medal) {
 
                                 </div>
                             </div>
-                            <div extra-info-panel="users" class="collapsed">
+                            <div bug="medals/info/stats/users" extra-info-panel="users" class="collapsed">
                                 <div class="header">
                                     <h3><?= tr("Medal Owners") ?></h3>
                                     <button selector="collapse">

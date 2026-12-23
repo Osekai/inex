@@ -2,9 +2,12 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+use App\AdminAccess;
 use App\Auth;
 use Site\AppConfig;
 use Tirian\App;
+use Tirian\Plugins\Admin\Admin;
+use Tirian\Plugins\ErrorCollector\ErrorCollector;
 use Tirian\Plugins\Memcache\Memcache;
 use Tirian\Plugins\OauthLogin\OauthLogin;
 use Tirian\Plugins\Roles\Roles;
@@ -19,6 +22,10 @@ $app->Enable(OauthLogin::class, [
     'provider' => 'osu',
     'on_login' => [Auth::class, 'OnLogin'],
 ]);
+$app->Enable(Admin::class, [
+    'provider' => AdminAccess::class,
+]);
+$app->Enable(ErrorCollector::class);
 $app->Enable(Translations::class, [
     'languages' => require __DIR__ . '/app/Languages.php',
 ]);
