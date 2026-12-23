@@ -1,0 +1,24 @@
+{
+    "name": "site/inex-tirian",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework.git"
+        }
+    ],
+    "require": {
+        "tirian/framework": "~0.0.7",
+        "jfcherng/php-diff": "^6.16"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Site\\": "site/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.2"
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "name": "frontend",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build"
+    },
+    "dependencies": {
+        "@codemirror/lang-html": "^6.4.9",
+        "@codemirror/state": "^6.5.0",
+        "@lingui/core": "^6.13.0",
+        "@lingui/message-utils": "^6.13.0",
+        "codemirror": "^6.0.1",
+        "d3-interpolate": "^3.0.1",
+        "d3-scale": "^4.0.2",
+        "js-bbcode-parser": "^6.0.0",
+        "marked": "^14.1.2",
+        "thememirror": "^2.0.1",
+        "tippy.js": "^6.3.7",
+        "tirian": "workspace:*"
+    },
+    "devDependencies": {
+        "@lingui/cli": "^6.13.0",
+        "@lingui/vite-plugin": "^6.13.0",
+        "vite": "^8.4.4"
+    }
+}

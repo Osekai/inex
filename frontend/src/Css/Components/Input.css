@@ -1,0 +1,35 @@
+.input {
+    background-color: var(--col-d1);
+    width: 100%;
+    cursor: text;
+}
+
+.input:hover {
+    background-color: var(--col-d2);
+}
+
+.input:focus {
+    background-color: var(--col-l2);
+    outline: 2px solid var(--col-l4);
+}
+
+.input-icon-container {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    align-items: stretch;
+    > i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 20px;
+        pointer-events: none;
+    }
+    input {
+        flex: 1;
+        min-width: 0;
+        padding-left: 40px;
+    }
+}

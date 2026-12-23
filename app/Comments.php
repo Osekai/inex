@@ -1,0 +1,146 @@
+<?php
+
+namespace App;
+
+use Site\AppConfig;
+use Tirian\API\Response;
+use Tirian\Database\Connection;
+use Tirian\Frontend\Embed;
+use Tirian\Plugins\Roles\Roles;
+use Tirian\Plugins\Session\Session;
+use Tirian\Utils\Discord;
+
+// one level of replies, on anything in Targets::COMMENTS
+class Comments
+{
+    static function GetOne($id)
+    {
+        $rows = Connection::execSelect("SELECT * FROM Common_Comments WHERE ID = ? AND Deleted = 0", "i", [$id]);
+        if (count($rows) == 0) {
+            return null;
+        }
+        return $rows[0];
+    }
+
+    // the top ones, or the replies to $parent. the text is what they typed, the frontend escapes it
+    static function Get($table, $id, $parent = null)
+    {
+        if ($parent === null) {
+            return self::Fetch("Common_Comments.Target_Table = ? AND Common_Comments.Target_ID = ? AND Common_Comments.Parent_Comment_ID IS NULL", "si", [$table, $id]);
+        }
+        return self::Fetch("Common_Comments.Target_Table = ? AND Common_Comments.Target_ID = ? AND Common_Comments.Parent_Comment_ID = ?", "sii", [$table, $id, $parent]);
+    }
+
+    private static function Fetch($where, $types, $values)
+    {
+        // nobody has id 0, so HasVoted is always 0 when logged out
+        $comments = Connection::execSelect("
+            SELECT Common_Comments.*, System_Users.Name AS Username, Rankings_Users.Count_Medals AS Medals,
+                (SELECT COUNT(*) FROM Medals_Data) AS Medals_Total,
+                (SELECT COUNT(*) FROM Common_Comments Children WHERE Children.Parent_Comment_ID = Common_Comments.ID AND Children.Deleted = 0) AS Replies,
+                (SELECT COUNT(*) FROM Common_Votes
+                    WHERE Common_Votes.Target_Table = 'Common_Comments' AND Common_Votes.Target_ID = Common_Comments.ID) AS VoteCount,
+                (SELECT COUNT(*) FROM Common_Votes
+                    WHERE Common_Votes.Target_Table = 'Common_Comments' AND Common_Votes.Target_ID = Common_Comments.ID AND Common_Votes.User_ID = ?) AS HasVoted
+            FROM Common_Comments
+            LEFT JOIN System_Users ON System_Users.User_ID = Common_Comments.User_ID
+            LEFT JOIN Rankings_Users ON Rankings_Users.ID = Common_Comments.User_ID
+            WHERE Common_Comments.Deleted = 0 AND $where
+            ORDER BY Is_Pinned DESC, VoteCount DESC, Replies DESC
+        ", "i" . $types, array_merge([Session::UserID() ?? 0], $values));
+
+        $roles = Roles::ForUsers(array_column($comments, "User_ID"));
+        foreach ($comments as $index => $comment) {
+            $comments[$index]["Roles"] = $roles[$comment["User_ID"]];
+        }
+        return $comments;
+    }
+
+    static function Post($table, $id, $text, $parent)
+    {
+        if (!in_array($table, Targets::COMMENTS, true) || !Targets::Exists($table, $id)) {
+            return Response::UserError("You can't comment on that");
+        }
+        $text = Text::Clean((string)$text);
+        if ($text == "") {
+            return Response::UserError("Write something first");
+        }
+
+        if ($parent !== null) {
+            $parentRow = self::GetOne($parent);
+            if ($parentRow === null || $parentRow["Target_Table"] != $table || $parentRow["Target_ID"] != $id) {
+                return Response::UserError("That comment is gone already");
+            }
+        }
+
+        Connection::execOperation(
+            "INSERT INTO Common_Comments (Target_ID, Target_Table, User_ID, Parent_Comment_ID, Text, Date, Is_Pinned) VALUES (?, ?, ?, ?, ?, NOW(), 0)",
+            "isiis",
+            [$id, $table, Session::UserID(), $parent, $text]
+        );
+        $commentId = Connection::getLastInsertId();
+        Notifications::Comment(self::GetOne($commentId));
+
+        return new Response(true, "", self::Fetch("Common_Comments.ID = ?", "i", [$commentId])[0]);
+    }
+
+    static function Delete($id)
+    {
+        Connection::execOperation("UPDATE Common_Comments SET Deleted = 1 WHERE ID = ?", "i", [$id]);
+    }
+
+    static function TogglePin($id)
+    {
+        Connection::execOperation("UPDATE Common_Comments SET Is_Pinned = IF(Is_Pinned = 1, 0, 1) WHERE ID = ?", "i", [$id]);
+    }
+
+    static function Report($id, $reason)
+    {
+        $comment = self::GetOne($id);
+        if ($comment === null) {
+            return Response::UserError("That comment is gone already");
+        }
+
+        if (!AppConfig::Skip("comment report", ["MOD_WEBHOOK"])) {
+            $url = Embed::Absolute(self::Url($comment));
+            Discord::SendMessage(AppConfig::Get("MOD_WEBHOOK"), [
+                "content" => "Report from " . User::Current()["username"],
+                "username" => "COMMENT",
+                "avatar_url" => "https://a.ppy.sh/" . Session::UserID(),
+                "embeds" => [[
+                    "title" => "Comment report on " . $url,
+                    "description" => mb_substr(Text::Clean((string)$reason), 0, 4000),
+                    "url" => $url,
+                    "color" => 0x66aaff,
+                    "fields" => [["name" => "Comment Content", "value" => mb_substr($comment["Text"], 0, 1000)]],
+                    "footer" => [
+                        "text" => $comment["Target_Table"] . ":" . $comment["Target_ID"],
+                        "icon_url" => "https://a.ppy.sh/" . $comment["User_ID"],
+                    ],
+                ]],
+            ]);
+        }
+        return new Response(true, "ok");
+    }
+
+    // the page a comment is on
+    static function Url($comment)
+    {
+        if ($comment["Target_Table"] == "Medals_Data") {
+            return "/medals/" . $comment["Target_ID"];
+        }
+        if ($comment["Target_Table"] == "Custom") {
+            // whichever medal has it in its solution
+            $rows = Connection::execSelect(
+                "SELECT Medal_ID FROM Medals_Configuration WHERE Solution LIKE ? AND Solution LIKE ?",
+                "ss",
+                ['%section="Custom"%', '%ref="' . $comment["Target_ID"] . '"%']
+            );
+            if (count($rows) > 0) {
+                return "/medals/" . $rows[0]["Medal_ID"];
+            }
+            return "/medals";
+        }
+        return "/profiles/" . $comment["Target_ID"];
+    }
+}

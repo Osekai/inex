@@ -1,0 +1,75 @@
+.basic-modal {
+    width: 90vw;
+    max-width: 364px;
+    padding: 20px;
+    background: var(--col-l1);
+    border-radius: var(--border-radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border: 1px solid var(--col-l4);
+
+    .buttons {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+}
+
+.basic-modal h1 {
+    font-size: 26px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.basic-modal h1 {
+    font-size: 26px;
+    font-weight: 300;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.basic-modal > .input {
+    margin: 4px 0px;
+}
+
+.basic-modal > handle-check {
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+.basic-modal > i {
+    font-size: 100px;
+    padding: 25px;
+    margin: 25px;
+    border-radius: 900px;
+    corner-shape: round;
+    overflow: visible;
+    position: relative;
+    background-color: var(--col-l3);
+}
+.basic-modal .button-row {
+    margin-top: 20px;
+    display: flex;
+    gap: 8px;
+}
+.basic-modal textarea {
+    margin: 20px 0px;
+}
+.basic-modal .icon {
+    width: 50px;
+    height: 50px;
+    margin: 10px 0px;
+    border-radius: 900px;
+    corner-shape: round;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.basic-modal .icon i {
+    font-size: 50px;
+    color: var(--col);
+}

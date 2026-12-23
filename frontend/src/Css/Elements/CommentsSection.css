@@ -1,0 +1,307 @@
+.panel:has(comments-section) .sort-toggle {
+    background: #0003;
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 90px;
+    corner-shape: round;
+    gap: 5px;
+    cursor: pointer;
+    justify-content: flex-end;
+}
+.panel:has(comments-section) .sort-toggle i {
+    font-size: 20px;
+    width: 24px;
+}
+comments-section {
+    width: 100%;
+}
+
+.comment-outer {
+    margin-top: 25px;
+}
+.comment-outer.replies-opened {
+    margin-bottom: 30px;
+}
+.comment-outer.replies-opened .view-replies i {
+    transform: rotate(-180deg) translateY(1px);
+}
+
+.comment-outer .comment-replies {
+    opacity: 0;
+    max-height: 0px;
+    pointer-events: none;
+    transition: all 0.2s ease;
+}
+@keyframes open {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+.comment-outer.replies-opened .comment-replies {
+    max-height: var(--reply-height);
+    opacity: 1;
+    animation: open 0.3s ease;
+    pointer-events: all;
+}
+.comment-reply {
+    padding-top: 8px;
+    padding-left: 12px;
+}
+.comment-inner {
+    position: relative;
+}
+.comment-inner.pinned:after, .comment-inner.pinned:before {
+    content: "";
+    position: absolute;
+    --offset: -12px;
+    border-radius: var(--border-radius);
+    top: var(--offset);
+    left: var(--offset);
+    width: calc(100% + (var(--offset)*(-2)));
+    height: calc(100% + 20px);
+    pointer-events: none;
+}
+.comment-inner.pinned:before {
+    border: 1px solid var(--col-sat-3);
+    mask-image: linear-gradient(to bottom right, #fff, #fff0 50%);
+}
+.comment-inner.pinned:after {
+    background: color-mix(in srgb, var(--col-sat-1) 20%, transparent);
+    box-shadow: 0px 0px 40px inset var(--col-sat-2);
+    z-index: -1;
+    mask-image: linear-gradient(-20deg, #fff0 40%, #fff);
+}
+.comment .name, .comment .name .name-inner {
+    display: flex;
+    align-items: center;
+}
+.comment .name .pin {
+    margin-left: auto;
+    transform: rotate(45deg);
+}
+.comment .name .pin, .comment .name .pin * {
+    font-size: 20px;
+}
+.comment .name > div {
+    display: flex;
+    align-items: center;
+}
+.comment .name > div .role-badge {
+    margin-left: 5px;
+}
+.comment .name h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-left: 5px;
+}
+.comment .name h3 {
+    font-weight: 300;
+    margin-left: 10px;
+}
+.comment .name-inner > img {
+    height: 32px;
+    border-radius: 200px;
+    corner-shape: round;
+
+    &.club-icon {
+        height: 24px;
+        margin: 0px 5px;
+    }
+}
+.comment .content {
+    margin-top: 6px;
+    font-size: 16px;
+}
+.comment .content,
+.comment .content p {
+    font-weight: 300 !important;
+}
+.comment .content * {
+    display: inline;
+}
+
+.comment .content img {
+    width: 60%;
+}
+.comment .comment-toolbar .right {
+    margin-left: auto;
+}
+.comment .comment-toolbar {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    margin-left: -8px;
+    margin-right: -8px;
+}
+.comment .comment-toolbar > * {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    opacity: 0.6;
+
+    padding: 5px;
+    padding-right: 12px;
+    padding-left: 11px;
+
+    margin-left: -3px;
+    border-radius: 900px;
+    corner-shape: round;
+}
+
+.comment .comment-toolbar > .view-replies {
+    padding-left: 5px;
+    opacity: 1;
+}
+.comment .comment-toolbar > *:not(.view-replies) i {
+    margin-right: 3px;
+}
+.comment .comment-toolbar .view-replies i {
+    transition: all 0.2s ease;
+}
+
+.comment .comment-toolbar > *:hover {
+    background: #fff2;
+}
+
+.comment .comment-toolbar i {
+    font-size: 20px;
+    height: 24px;
+}
+
+.comment .content, .comment .content * {
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word;
+}
+.comment-input {
+    display: flex;
+    align-items: stretch;
+    border-radius: calc(var(--border-radius) * 1.7857);
+    overflow: hidden;
+}
+.comment-input .input {
+    border-radius: 0px;
+    margin-right: 2px;
+    resize: vertical;
+    background: #0004;
+}
+.comment-input .button {
+    display: flex;
+    align-items: center;
+    border-radius: 0px;
+    padding-left: 12px;
+    padding-right: 16px;
+    background-color: var(--col-sat-1);
+}
+.comment-input .button i {
+    font-size: 20px;
+}
+
+.comment-input textarea {
+    flex: 1;
+    min-height: 44px;
+}
+
+.comment .comment-toolbar > *.active {
+    background: #fff1;
+    opacity: 1;
+}
+.comment .name h3,
+.comment .comment-toolbar > * {
+    white-space: nowrap;
+}
+
+.comment .comment-toolbar {
+    flex-wrap: wrap;
+}
+
+.comment .content img {
+    max-width: 100%;
+}
+
+@media (max-width: 700px) {
+    .comment-outer {
+        margin-top: 18px;
+    }
+
+    .comment .name {
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+
+    .comment .name-inner {
+        min-width: 0;
+        max-width: 100%;
+
+        h1 {
+            font-size: 18px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    
+    .comment .name .groups {
+        display: flex;
+        gap: 4px;
+        margin-left: 6px;
+        order: 1;
+
+        .role-badge {
+            margin-left: 0;
+            font-size: 10px;
+            height: 16px;
+            padding: 0 6px;
+
+            i {
+                font-size: 11px;
+            }
+        }
+    }
+
+    .comment .name h3 {
+        order: 2;
+        flex-basis: 100%;
+        margin: 0 0 0 37px;
+        font-size: 12px;
+        opacity: 0.6;
+    }
+
+    .comment .name .pin {
+        order: 1;
+    }
+
+    .comment .content {
+        font-size: 15px;
+    }
+
+    .comment .comment-toolbar {
+        margin-left: -4px;
+        margin-right: 0;
+
+        > * {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .right {
+            margin-left: auto;
+        }
+    }
+
+    .comment-reply {
+        padding-left: 8px;
+    }
+
+    .comment-inner.pinned:after,
+    .comment-inner.pinned:before {
+        --offset: -8px;
+    }
+
+    .comment-input .input {
+        min-width: 0;
+    }
+}

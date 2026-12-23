@@ -1,0 +1,8 @@
+{
+    "name": "inex-tirian",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "vendor/tirian/framework/frontend"
+    ]
+}

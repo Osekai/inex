@@ -1,0 +1,10 @@
+vendor/
+node_modules/
+.env
+storage/*
+!storage/.gitkeep
+public/dist/
+app.tar.gz
+
+# the lang repo, weblate writes to it
+site/Translations

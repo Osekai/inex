@@ -1,0 +1,47 @@
+.panel {
+    --padding: 22px;
+    padding: var(--padding);
+    background-color: var(--col-l1);
+    border-radius: var(--border-radius);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    position: relative;
+    border: 1px solid var(--col-l4);
+}
+
+.panel > h1:first-child, .panel .panel-header h1 {
+    font-size: 22px;
+    font-weight: 300;
+}
+
+.panel > .divider:not(.basic) {
+    margin-top: 11px;
+    margin-bottom: 18px;
+    margin-left: -1px;
+    height: 5px;
+    width: 70px;
+    border-radius: 90px;
+    corner-shape: round;
+    transition: background 1s ease;
+    background: var(--col-sat-1);
+}
+
+.panel-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.panel-header > :not(h1) {
+    position: absolute;
+    top: calc(var(--padding) + 14px);
+    right: var(--padding);
+    transform: translateY(-50%);
+}
+
+.panel-header-left {
+    margin-left: auto;
+}
