@@ -96,13 +96,15 @@ searchable-dropdown {
 .dropdown-search-container {
     display: flex;
     align-items: center;
+    gap: 0px;
 
     background-color: var(--col-l3);
     border-radius: var(--border-radius);
 }
 
-.dropdown-search-container *[data-lucide], .dropdown-search-container .lucide {
+.dropdown-search-container i {
     margin: 0px 12px;
+    font-size: 24px;
 }
 .dropdown-search-container input {
     font-size: 18px;
