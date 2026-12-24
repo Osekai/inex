@@ -1,5 +1,6 @@
 import { D2, View } from "tirian";
 import tippy from "tippy.js";
+import { Unicorn } from "tirian/elements/unicorn-player.js";
 import "../../Css/Views/Home.css";
 
 export default class Home extends View {
@@ -29,14 +30,13 @@ export default class Home extends View {
             conf.scale = 0.8;
         }
 
-        // the view loads it with its own script tag
-        if (window.UnicornStudio === undefined) {
-            this.SceneFailed("unicorn studio didn't load");
-            return;
-        }
-
-        window.UnicornStudio.addScene(conf)
+        Unicorn.AddScene(conf)
             .then((scene) => {
+                if (this.signal.aborted) {
+                    scene.destroy();
+                    return;
+                }
+
                 scene.paused = true;
                 setTimeout(() => {
                     // tiny delay to let the site init properly
@@ -45,6 +45,7 @@ export default class Home extends View {
                 }, 50);
             })
             .catch((err) => {
+                if (this.signal.aborted) return;
                 this.SceneFailed(err);
             });
     }

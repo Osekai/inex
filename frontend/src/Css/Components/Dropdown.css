@@ -41,7 +41,6 @@ searchable-dropdown {
     position: absolute;
 
     border-radius: var(--border-radius);
-    z-index: 90;
     max-height: 40vh;
     overflow-y: auto;
     min-width: 300px;
@@ -135,9 +134,4 @@ searchable-dropdown {
 .jsdropdown-clickoff-layer {
     background: linear-gradient(to bottom, #000a, #0002, #0000);
     backdrop-filter: blur(2px);
-}
-
-/* this file isn't layered, so its z-index: 90 beat the framework's and the click-off layer covered open dropdowns */
-body > .dropdown-content.jsdropdown-open {
-    z-index: 50002;
 }

@@ -167,4 +167,11 @@ class Archive extends DataController
     {
         return ArchiveData::Get($id);
     }
+
+    static function ScrubUser($userId)
+    {
+        Submissions::ScrubUser($userId);
+        Featured::ScrubUser($userId);
+        Versions::ScrubUser($userId);
+    }
 }

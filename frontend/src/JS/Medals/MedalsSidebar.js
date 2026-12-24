@@ -114,6 +114,7 @@ export class MedalsSidebar {
             }
         });
         medal.Button.setAttribute("tooltip", medal.Name);
+        medal.Button.setAttribute("test", "medal-" + medal.Medal_ID);
         medal.Button.classList.toggle("obtained", medal.Obtained);
         medal.Button.addEventListener("click", () => {
             this.onSelect(medal);

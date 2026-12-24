@@ -177,7 +177,7 @@ async function LoadMore(fromStart = false) {
         });
     }
 
-    DoRequest("POST", "/api/notifications/readall", { items: JSON.stringify(more.map((item) => ({ ID: item.ID }))) });
+    DoRequest("POST", "/api/notifications/readall", { items: JSON.stringify(more.map((item) => ({ ID: item.ID }))) }, { toast: false });
     offset += PER_PAGE;
 
     document.getElementById("notif-pill")?.classList.add("hidden");

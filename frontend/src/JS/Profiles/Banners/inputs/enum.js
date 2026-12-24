@@ -17,6 +17,7 @@ export class Enum extends Input {
         }
 
         var last = data.default;
+        dropdown.searchable = false;
         dropdown.create(data.values, "name", defaultNum, null, (item) => {
             this.value = item.key;
             if(item.key !== last) {

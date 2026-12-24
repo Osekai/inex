@@ -33,4 +33,9 @@ class Notifications extends DataController
         NotificationData::SetRead(Session::UserID(), $ids);
         return new Response(true, "ok");
     }
+
+    static function ScrubUser($userId)
+    {
+        NotificationData::ScrubUser($userId);
+    }
 }

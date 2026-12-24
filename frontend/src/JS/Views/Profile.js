@@ -137,7 +137,7 @@ export default class Profiles extends View {
 
         // counts towards most viewed, the backend skips your own profile and quick refreshes
         if (CurrentUser() !== null && !this.Am_User()) {
-            DoRequest("POST", "/api/profiles/visits/" + this.profile.User.id + "/record");
+            DoRequest("POST", "/api/profiles/visits/" + this.profile.User.id + "/record", null, { toast: false });
         }
 
         document.getElementById("profiles-loader").classList.add("hidden");

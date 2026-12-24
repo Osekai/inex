@@ -17,6 +17,7 @@
     }
 }
 .toasts__toast {
+    --toast-col: hsl(234, 97%, 68%);
     pointer-events: all;
     margin-bottom: 8px;
     background: var(--col-l2);
@@ -29,9 +30,18 @@
     cursor: pointer;
     animation: slideup 0.4s ease;
 }
+.toasts__toast-error {
+    --toast-col: hsl(0, 97%, 68%);
+}
+.toasts__toast-success {
+    --toast-col: hsl(112, 97%, 68%);
+}
+.toasts__toast-warning {
+    --toast-col: hsl(45, 97%, 68%);
+}
 .toasts__loader {
     height: 4px;
-    background: hsl(var(--hue), 97%, 68%);
+    background: var(--toast-col);
 }
 .toasts__toast-inner {
 
@@ -53,7 +63,7 @@
 .toasts__toast i {
     font-size: 20px;
     margin-right: 8px;
-    color: hsl(var(--hue), 97%, 68%);
+    color: var(--toast-col);
 }
 .toasts__toast p {
     font-size: 18px;

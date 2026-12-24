@@ -10,7 +10,6 @@
     "dependencies": {
         "@codemirror/lang-html": "^6.4.9",
         "@codemirror/state": "^6.5.0",
-        "@jaames/iro": "^5.5.2",
         "@lingui/core": "^6.13.0",
         "@lingui/message-utils": "^6.13.0",
         "@tesseract.js-data/eng": "^1.0.0",

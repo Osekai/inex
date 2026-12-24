@@ -24,4 +24,9 @@ class Votes
         Connection::execOperation("INSERT IGNORE INTO Common_Votes (Target_ID, Target_Table, User_ID) VALUES (?, ?, ?)", "isi", $values);
         return new Response(true, "vote_add", "vote_add");
     }
+
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation("DELETE FROM Common_Votes WHERE User_ID = ?", "i", [$userId]);
+    }
 }

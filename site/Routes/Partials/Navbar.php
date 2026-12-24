@@ -70,6 +70,12 @@ return function () {
                             </form>
                         </div>
                     <?php } ?>
+                    <?php if ($user !== null) { ?>
+                        <a class="navbar-right-button" id="process-state-button" tooltip="<?= tr("process state") ?>" dropdown-button="process-dropdown">
+                            <div class="radial-progress"></div>
+                        </a>
+                        <div dropdown="process-dropdown" dropdown-inline dropdown-pos="bottom-end" class="navbar-pfp-dropdown" id="process-state-ui"></div>
+                    <?php } ?>
                     <a class="navbar-right-button" tooltip="<?= tr("settings") ?>" dropdown-button="settings-dropdown">
                         <i data-lucide="cog"></i>
                     </a>

@@ -153,4 +153,13 @@ class Profiles extends DataController
     {
         return Banners::Delete($id);
     }
+
+    static function ScrubUser($userId)
+    {
+        ProfileData::ScrubUser($userId);
+        Goals::ScrubUser($userId);
+        Timeline::ScrubUser($userId);
+        Banners::ScrubUser($userId);
+        Visits::ScrubUser($userId);
+    }
 }

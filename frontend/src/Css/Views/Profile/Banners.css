@@ -406,21 +406,7 @@
 }
 
 .colour-picker-dropdown {
-    display: flex;
-    flex-direction: column;
     min-width: 0px;
-
-    #IroColorPicker {
-        display: flex;
-        flex-direction: column !important;
-
-        > * {
-            width: 100%;
-            max-width: 9999px;
-        }
-    }
-
-    gap: 8px;
     padding: 12px;
 }
 

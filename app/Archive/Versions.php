@@ -133,7 +133,7 @@ class Versions
             if (!Archive::CanUseBucket()) return new Response(false, Archive::NO_BUCKET);
 
             $oldPath = Archive::DownloadPath($current);
-            $newPath = Archive::DownloadPath(["ID" => $id, "Version" => $clean['Version']]);
+            $newPath = Archive::DownloadPath(["ID" => $id, "Version" => $clean['Version'], "File_Format" => $current['File_Format']]);
             if (S3::Exists($oldPath)) {
                 S3::Copy($oldPath, $newPath);
                 S3::Delete($oldPath);
@@ -324,5 +324,11 @@ class Versions
         Connection::execOperation("DELETE FROM Archive_Versions WHERE ID = ?", "i", [$id]);
 
         return new Response(true, "Deleted");
+    }
+
+    // the version stays, it just doesn't say who archived it
+    public static function ScrubUser($userId): void
+    {
+        Connection::execOperation("UPDATE Archive_Versions SET Meta_Archiver_ID = NULL WHERE Meta_Archiver_ID = ?", "i", [$userId]);
     }
 }

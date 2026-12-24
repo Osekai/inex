@@ -63,7 +63,7 @@ export class MedalEditor {
             });
         });
         const overlay = new Overlay(panel);
-        overlay.allowclickoff = false;
+        overlay.dismissable = false;
 
         close.addEventListener("click", () => {
             overlay.remove();

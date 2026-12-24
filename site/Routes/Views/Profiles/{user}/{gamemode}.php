@@ -234,7 +234,7 @@ View::PageData("profileRoles", Roles::For($embedUser['id']));
                     <div class="panel medals-unachieved">
                         <div class="panel-header">
                             <h1><?= tr("Medals to Achieve") ?></h1>
-                            <searchable-dropdown id="unachieved-sort"></searchable-dropdown>
+                            <searchable-dropdown id="unachieved-sort" searchable="false"></searchable-dropdown>
                         </div>
                         <div class="divider"></div>
                         <div id="medals-unachieved-outer"></div>

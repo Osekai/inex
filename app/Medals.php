@@ -383,4 +383,10 @@ class Medals
         }
         return $days;
     }
+
+    // nothing uses favourites, but the old site's are still in there
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation("DELETE FROM Medals_Favourites WHERE User_ID = ?", "i", [$userId]);
+    }
 }

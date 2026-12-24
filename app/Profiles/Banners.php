@@ -5,6 +5,7 @@ namespace App\Profiles;
 use App\Profiles;
 use Tirian\API\Response;
 use Tirian\Database\Connection;
+use Tirian\Internals\ServiceStatus;
 use Tirian\Permissions;
 use Tirian\Plugins\Session\Session;
 use Tirian\Services;
@@ -372,5 +373,17 @@ HTML
             $d['Settings'] = json_decode($d['Settings'], true);
         }
         return new Response(true, "ok", $data);
+    }
+
+    public static function ScrubUser($userId): void
+    {
+        $banners = Connection::execSelect("SELECT ID FROM Profiles_Banners WHERE User_ID = ?", "i", [$userId]);
+        Connection::execOperation("DELETE FROM Profiles_Banners WHERE User_ID = ?", "i", [$userId]);
+
+        // it's often not running for a scrub, that would report an error for each one
+        if (!ServiceStatus::Get("Imagepier")["alive"]) return;
+        foreach ($banners as $banner) {
+            Services::Send("Imagepier", "invalidate", ["userid" => $userId, "id" => $banner['ID']]);
+        }
     }
 }

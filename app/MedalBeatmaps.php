@@ -154,4 +154,26 @@ class MedalBeatmaps
         }
         return new Response(true, "ok");
     }
+
+    // ones other people voted for stay, just without a submitter
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation(
+            "UPDATE Medals_Beatmaps SET Beatmap_Submitted_User_ID = NULL
+            WHERE Beatmap_Submitted_User_ID = ? AND Deleted = 0 AND EXISTS (
+                SELECT 1 FROM Common_Votes
+                WHERE Common_Votes.Target_Table = 'Medals_Beatmaps' AND Common_Votes.Target_ID = Medals_Beatmaps.ID AND Common_Votes.User_ID != ?
+            )",
+            "ii",
+            [$userId, $userId]
+        );
+        // votes first, they're found through the beatmaps
+        Connection::execOperation(
+            "DELETE FROM Common_Votes WHERE Target_Table = 'Medals_Beatmaps' AND Target_ID IN (SELECT ID FROM Medals_Beatmaps WHERE Beatmap_Submitted_User_ID = ?)",
+            "i",
+            [$userId]
+        );
+        Connection::execOperation("DELETE FROM Medals_Beatmaps WHERE Beatmap_Submitted_User_ID = ?", "i", [$userId]);
+        Connection::execOperation("UPDATE Medals_Beatmaps SET Note_Submitted_User_ID = NULL WHERE Note_Submitted_User_ID = ?", "i", [$userId]);
+    }
 }

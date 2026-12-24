@@ -65,4 +65,9 @@ class Submissions
 
         return Submissions::GetAll();
     }
+
+    public static function ScrubUser($userId): void
+    {
+        Connection::execOperation("DELETE FROM Archive_Submissions WHERE User_ID = ?", "i", [$userId]);
+    }
 }

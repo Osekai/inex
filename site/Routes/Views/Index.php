@@ -260,4 +260,3 @@ $donators = Donations::Grouped();
         <?php View::Partial("Footer"); ?>
     </div>
 </div>
-<script src="/js/unicornStudio.umd.js"></script>

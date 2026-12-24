@@ -1,7 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import bbCodeParser from "js-bbcode-parser";
 import { D2, DoRequest, HasPermission } from "tirian";
-import { Dropdown } from "tirian/ui";
+import { Dropdown, UpdateAutosize } from "tirian/ui";
 import { SanitizeHTML, Timings, UTCify } from "tirian/utils";
 import { DeleteModal } from "../UI/DeleteModal.js";
 import { ReportOverlay } from "../UI/ReportOverlay.js";
@@ -109,6 +109,12 @@ class CommentsSection extends HTMLElement {
             input.classList.add("lighter");
             button = D2.IconOnlyButton("send", "", "button");
         });
+        // the test attributes are for site/Tests
+        if (replyingTo === null) {
+            button.setAttribute("test", "send-comment");
+        } else {
+            button.setAttribute("test", "send-reply");
+        }
 
         const send = async () => {
             if (input.value.trim() === "" || button.classList.contains("loading")) {
@@ -124,6 +130,7 @@ class CommentsSection extends HTMLElement {
                 const resp = await DoRequest("POST", `/api/comments/${this.section}/${this.ref}/send`, data);
                 if (resp.success) {
                     input.value = "";
+                    UpdateAutosize(input);
                     onSent(resp.content);
                 }
             } finally {
@@ -177,6 +184,10 @@ class CommentsSection extends HTMLElement {
             });
         });
         inner.classList.toggle("pinned", comment.Is_Pinned == 1);
+        if (toplevel) {
+            upvote.setAttribute("test", "vote-comment");
+            extra.setAttribute("test", "comment-menu");
+        }
         this.CreateMenu(comment, extra, outer, onRemoved);
 
         if (CurrentUser() === null) {

@@ -195,4 +195,16 @@ class Comments
         }
         return "/profiles/" . $comment["Target_ID"];
     }
+
+    // theirs, and everything on their profile
+    static function ScrubUser($userId)
+    {
+        // votes first, they're found through the comments
+        Connection::execOperation(
+            "DELETE FROM Common_Votes WHERE Target_Table = 'Common_Comments' AND Target_ID IN (SELECT ID FROM Common_Comments WHERE User_ID = ? OR (Target_Table = 'Profiles_Data' AND Target_ID = ?))",
+            "ii",
+            [$userId, $userId]
+        );
+        Connection::execOperation("DELETE FROM Common_Comments WHERE User_ID = ? OR (Target_Table = 'Profiles_Data' AND Target_ID = ?)", "ii", [$userId, $userId]);
+    }
 }

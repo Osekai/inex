@@ -54,6 +54,6 @@ export class ArchiveSubmit {
 
         overlay = new Overlay(modal);
         // don't lose what they typed to a stray click
-        overlay.allowclickoff = false;
+        overlay.dismissable = false;
     }
 }

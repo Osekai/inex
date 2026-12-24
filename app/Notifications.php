@@ -139,4 +139,10 @@ class Notifications
             array_merge($ids, [$userId])
         );
     }
+
+    // sent, received, or about their profile
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation("DELETE FROM Notifications WHERE SenderID = ? OR ReceiverID = ? OR Ref_Users = ?", "iii", [$userId, $userId, $userId]);
+    }
 }

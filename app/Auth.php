@@ -25,4 +25,9 @@ class Auth
         Connection::execOperation("REPLACE INTO System_Users (User_ID, Name, Joined_Date) VALUES (?, ?, NOW())", "is", [$id, $username]);
         Scripts26::AddUser($id);
     }
+
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation("DELETE FROM System_Users WHERE User_ID = ?", "i", [$userId]);
+    }
 }

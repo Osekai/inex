@@ -2,6 +2,7 @@
 
 use App\Medals;
 use App\User;
+use Site\AppConfig;
 use Tirian\Database\Connection;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
@@ -35,6 +36,7 @@ $alerts = Connection::execSimpleSelect("SELECT * FROM System_Alerts WHERE Start_
     View::PageData("user", $user);
     View::PageData("alerts", $alerts);
     View::PageData("medal-icons", Medals::IconsUrl());
+    View::PageData("scripts-api-url", AppConfig::Get("SCRIPTS_API_URL"));
     View::Asset();
     ?>
 </head>

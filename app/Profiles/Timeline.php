@@ -101,4 +101,9 @@ class Timeline
 
         return Timeline::Get($userId);
     }
+
+    public static function ScrubUser($userId): void
+    {
+        Connection::execOperation("DELETE FROM Profiles_Timeline WHERE User_ID = ?", "i", [$userId]);
+    }
 }

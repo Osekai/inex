@@ -16,7 +16,7 @@ export function ReportOverlay(title, send) {
     });
 
     const overlay = new Overlay(panel);
-    overlay.allowclickoff = false;
+    overlay.dismissable = false;
 
     text.addEventListener("input", () => {
         submit.classList.toggle("disabled", text.value.trim() === "");

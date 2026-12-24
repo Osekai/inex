@@ -228,7 +228,7 @@ export class ArchiveEditor {
                     });
                 });
                 overlay = new Overlay(modal);
-                overlay.allowclickoff = false;
+                overlay.dismissable = false;
             });
 
             if (chosen != null) {
@@ -479,7 +479,9 @@ export class ArchiveEditor {
                     });
                 } catch (err) {
                     subtitle.innerText = "Upload failed, try again";
-                    PushToast({theme: "error", content: "Upload failed"});
+                    if (err.shown !== true) {
+                        PushToast({theme: "error", content: "Upload failed"});
+                    }
                     return;
                 }
                 let resp = await DoRequest("POST", `/api/archive/${full.ID}/upload/finish`);
@@ -541,11 +543,14 @@ export class ArchiveEditor {
 
                 // one at a time, same as the api expects
                 let resp = null;
-                for (let file of area.files) {
-                    resp = await DoRequestWithFile("POST", `/api/archive/${full.ID}/screenshots/add`, {"file": file, "game_screen": ""});
-                    if (!resp.success) break;
+                try {
+                    for (let file of area.files) {
+                        resp = await DoRequestWithFile("POST", `/api/archive/${full.ID}/screenshots/add`, {"file": file, "game_screen": ""});
+                        if (!resp.success) break;
+                    }
+                } finally {
+                    loader.overlay.remove();
                 }
-                loader.overlay.remove();
                 if (!resp.success) {
                     PushToast({theme: "error", content: resp.message});
                 } else {

@@ -71,6 +71,12 @@ class Feedback extends DataController
         return $this->Save("UserFeedback_Feedback", "feedback", $item);
     }
 
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation("DELETE FROM UserFeedback_Bug WHERE Creator = ?", "i", [$userId]);
+        Connection::execOperation("DELETE FROM UserFeedback_Feedback WHERE Creator = ?", "i", [$userId]);
+    }
+
     private function Save($table, $message, $item)
     {
         Connection::insert($table, $item);

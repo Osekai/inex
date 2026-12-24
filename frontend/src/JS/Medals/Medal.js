@@ -1,4 +1,4 @@
-import { marked } from "marked";
+import { Markdown } from "tirian/markdown";
 import { SanitizeHTML } from "tirian/utils";
 
 // everything solutions use on top of the defaults, translations go through the same thing
@@ -26,7 +26,7 @@ export class Medal {
         if (solution === null || solution === "") {
             return "";
         }
-        return SanitizeHTML(marked.parse(solution), SOLUTION);
+        return Markdown(solution, SOLUTION);
     }
 
     // some have <i> in them

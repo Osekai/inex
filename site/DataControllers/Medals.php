@@ -97,4 +97,10 @@ class Medals extends DataController
     {
         return MedalBeatmaps::Report((int)$id, $_POST["reason"] ?? "");
     }
+
+    static function ScrubUser($userId)
+    {
+        MedalBeatmaps::ScrubUser($userId);
+        MedalData::ScrubUser($userId);
+    }
 }

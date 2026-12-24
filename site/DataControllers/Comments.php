@@ -65,4 +65,9 @@ class Comments extends DataController
     {
         return CommentData::Report((int)$id, $_POST["reason"] ?? "");
     }
+
+    static function ScrubUser($userId)
+    {
+        CommentData::ScrubUser($userId);
+    }
 }

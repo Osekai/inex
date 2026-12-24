@@ -256,5 +256,9 @@ LEFT JOIN (
         return new Response(true, "ok", $user[0]);
     }
 
-
+    // the bio and favourite medal are one row, so neither Bio nor FavouriteMedal owns it
+    static function ScrubUser($userId)
+    {
+        Connection::execOperation("DELETE FROM Profiles_Data WHERE User_ID = ?", "i", [$userId]);
+    }
 }

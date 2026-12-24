@@ -86,7 +86,7 @@ switch ($ranking) {
                 </div>
                 <pagination-el link-id="ranking"></pagination-el>
                 <div bug="rankings/search" class="rankings-search-combo">
-                    <searchable-dropdown id="searchtype-dropdown"></searchable-dropdown>
+                    <searchable-dropdown id="searchtype-dropdown" searchable="false"></searchable-dropdown>
                     <div class="input-icon-container">
                         <i data-lucide="search"></i>
                         <input type="text" class="input" placeholder="<?= tr("Search") ?>" id="search-bar">

@@ -14,6 +14,8 @@ class AppConfig extends AppConfigProvider
         $this->Key("MOD_WEBHOOK", "string", default: "");
         $this->Key("MOD_WEBHOOK_EDITS", "string", default: "");
 
+        // scripts-rust's public api, the browser asks it where you are in the queue
+        $this->Key("SCRIPTS_API_URL", "string", default: "");
         // scripts-rust's private api
         $this->Key("SCRIPTS26_ADDRESS", "string", default: "");
         $this->Key("SCRIPTS26_PASSWORD", "string", default: "");

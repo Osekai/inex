@@ -60,4 +60,10 @@ class Visits
             ORDER BY Last_Visited DESC LIMIT ?", "ii", [$visitorId, $limit]);
         return new Response(true, "Success", $rows);
     }
+
+    // both ways, who they looked at and who looked at them
+    public static function ScrubUser($userId): void
+    {
+        Connection::execOperation("DELETE FROM Profiles_Visits WHERE Visitor_User_ID = ? OR Visited_User_ID = ?", "ii", [$userId, $userId]);
+    }
 }

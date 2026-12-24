@@ -14,4 +14,9 @@ class Vote extends DataController
     {
         return Votes::Toggle($table, $id);
     }
+
+    static function ScrubUser($userId)
+    {
+        Votes::ScrubUser($userId);
+    }
 }

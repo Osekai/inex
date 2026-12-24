@@ -312,4 +312,9 @@ class Goals
         $goal['Progress'] = $progress;
         return $goal;
     }
+
+    public static function ScrubUser($userId): void
+    {
+        Connection::execOperation("DELETE FROM Profiles_Goals WHERE User_ID = ?", "i", [$userId]);
+    }
 }

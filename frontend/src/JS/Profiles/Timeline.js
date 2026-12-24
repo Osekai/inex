@@ -292,12 +292,14 @@ export default class Timeline {
                     D2.Div("timeline-entry-buttons", () => {
                         let edit = D2.IconButton("pencil", "", "timeline-entry-button");
                         edit.setAttribute("tooltip", t`Edit`);
+                        edit.setAttribute("test", "timeline-edit");
                         edit.addEventListener("click", () => {
                             this.openEditor(entry);
                         });
 
                         let del = D2.IconButton("trash-2", "", "timeline-entry-button danger");
                         del.setAttribute("tooltip", t`Delete`);
+                        del.setAttribute("test", "timeline-delete");
                         del.addEventListener("click", () => {
                             this.confirmDelete(entry);
                         });

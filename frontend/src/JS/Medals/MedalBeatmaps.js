@@ -202,7 +202,7 @@ export class MedalBeatmaps {
             });
         });
         const overlay = new Overlay(panel);
-        overlay.allowclickoff = false;
+        overlay.dismissable = false;
 
         cancel.addEventListener("click", () => {
             overlay.remove();

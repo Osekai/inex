@@ -97,4 +97,10 @@ class Featured
 
         return Featured::GetAll();
     }
+
+    // the pick stays, nobody has id 0
+    public static function ScrubUser($userId): void
+    {
+        Connection::execOperation("UPDATE Archive_Featured SET Created_By = 0 WHERE Created_By = ?", "i", [$userId]);
+    }
 }

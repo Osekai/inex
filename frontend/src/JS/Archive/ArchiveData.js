@@ -83,7 +83,7 @@ export class ArchiveData {
     }
 
     static Record(id, type) {
-        DoRequest("POST", `/api/archive/${id}/record/${type}`);
+        DoRequest("POST", `/api/archive/${id}/record/${type}`, null, { toast: false });
     }
 
     // release dates are plain dates, so keep them local or they shift a day in some timezones
