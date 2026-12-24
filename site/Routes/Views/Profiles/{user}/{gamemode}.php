@@ -24,6 +24,7 @@ if ($profileResponse->success) {
     Embed::SetTitle("Osekai Profiles • " . $embedUser['username']);
     Embed::SetDescription(trText("Check out the Osekai Profiles page for {username}! Including stats, medals, goals, timeline, and more!", ["username" => $embedUser['username']]));
     Embed::SetImage("https://a.ppy.sh/" . intval($embedUser['id']));
+    Embed::AddTags($embedUser['username'] . ",profiles,user_profile");
 } else {
     // unknown user, same page as any other 404
     return 404;

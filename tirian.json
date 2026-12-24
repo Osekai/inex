@@ -3,5 +3,11 @@
     "frontend": {
         "react": false,
         "svelte": false
+    },
+    "plugins": {
+        "deploy": {
+            "repositoryOwner": "osekai",
+            "repository": "inex"
+        }
     }
 }

@@ -7,6 +7,8 @@ use Tirian\Task;
 
 class UpdateProfilesBannersThemes extends Task
 {
+    public $onDeploy = true;
+
     public function Run(): void
     {
         $themes = [];

@@ -56,6 +56,7 @@ If you want to check that everything's set up right, run `./harmony env:check`!
 #### Running INEX
 - Open a terminal inside the root folder of the project
 - Run `composer install` to install all PHP requirements
+- Run `git submodule update --init` to get the translations, and `./harmony translations:compile` so the site can read them
 - Run `./harmony install` to install all frontend requirements
 - Run `./harmony db:migrate` to ensure the database is up to date
 - Run `./harmony dev` to start the server!

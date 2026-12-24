@@ -8,7 +8,8 @@
     ],
     "require": {
         "tirian/framework": "~0.0.9",
-        "jfcherng/php-diff": "^6.16"
+        "jfcherng/php-diff": "^6.16",
+        "aws/aws-sdk-php": "^3.415"
     },
     "autoload": {
         "psr-4": {

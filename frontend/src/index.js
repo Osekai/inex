@@ -1,6 +1,6 @@
 import "tirian/icons/lucide.css";
 import "./Css/Site.css";
-import { D2, StartTirian } from "tirian";
+import { D2, Tirian } from "tirian";
 import { InitAlerts } from "./JS/UI/Alerts.js";
 import { InitProfileLinks } from "./JS/UI/ProfileLinks.js";
 import { RoleBadge } from "./JS/UI/RoleBadge.js";
@@ -21,7 +21,9 @@ D2.Loader = (small = true) => {
     });
 };
 
-StartTirian();
+const tirian = new Tirian();
+tirian.dragScroll = true;
+tirian.Start();
 
 InitSettings();
 InitAlerts();

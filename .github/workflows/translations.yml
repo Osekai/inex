@@ -1,0 +1,38 @@
+name: translations
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # needs a token with write access to the lang repo
+      - uses: actions/checkout@v4
+        with:
+          repository: Osekai/inex-lang
+          ref: main
+          path: site/Translations
+          token: ${{ secrets.LANG_REPO_TOKEN }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - run: php harmony install --frozen
+
+      - run: php harmony translations:push
+        env:
+          GIT_AUTHOR_NAME: osekai-bot
+          GIT_AUTHOR_EMAIL: bot@osekai.net
+          GIT_COMMITTER_NAME: osekai-bot
+          GIT_COMMITTER_EMAIL: bot@osekai.net

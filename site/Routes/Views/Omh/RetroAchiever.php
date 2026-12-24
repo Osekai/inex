@@ -8,6 +8,7 @@ use Tirian\Plugins\Translations\Translations;
 
 // no layout: the page has no navbar or footer
 Embed::SetSiteName("Osekai");
+Embed::AddTags("achievements,osekai,solutions,tips,osu,medals,solution,osu!,osugame,game");
 Embed::SetTitle(trText("Medals required for Retro Achiever"));
 Embed::SetDescription(trText('A list of every medal required for the "Retro Achiever" medal on the osu! Medal Hunters Discord server!'));
 
@@ -80,7 +81,6 @@ $alerts = Connection::execSimpleSelect("SELECT * FROM System_Alerts WHERE Start_
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="darkreader-lock">
     <title><?= e(Embed::Title()) ?></title>
-    <meta name="description" content="<?= e(Embed::$description ?? "") ?>">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <?php View::EmbedTags(); ?>
 

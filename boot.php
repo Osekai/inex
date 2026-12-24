@@ -8,6 +8,7 @@ use App\Weblate;
 use Site\AppConfig;
 use Tirian\App;
 use Tirian\Plugins\Admin\Admin;
+use Tirian\Plugins\Deploy\Deploy;
 use Tirian\Plugins\ErrorCollector\ErrorCollector;
 use Tirian\Plugins\Memcache\Memcache;
 use Tirian\Plugins\OauthLogin\OauthLogin;
@@ -16,6 +17,7 @@ use Tirian\Plugins\S3\S3;
 use Tirian\Plugins\Session\Session;
 use Tirian\Plugins\Translations\Translations;
 use Tirian\Plugins\WeblateConnector\WeblateConnector;
+use Tirian\Routing;
 
 // shared by public/index.php and harmony
 $app = new App();
@@ -29,6 +31,7 @@ $app->Enable(Admin::class, [
     'provider' => AdminAccess::class,
 ]);
 $app->Enable(ErrorCollector::class);
+$app->Enable(Deploy::class);
 $app->Enable(Translations::class, [
     'languages' => require __DIR__ . '/app/Languages.php',
 ]);
@@ -48,5 +51,9 @@ if (AppConfig::Get("USE_MEMCACHE")) {
 if (AppConfig::Get("USE_S3")) {
     $app->Enable(S3::class);
 }
+
+// old addresses people still have bookmarked
+Routing::AddRedirect("/home", "/");
+Routing::AddRedirect("/translate", "/tirian/translate");
 
 return $app;

@@ -10,6 +10,7 @@ View::Script("ProfilesHome");
 
 Embed::SetTitle("Osekai Profiles");
 Embed::SetDescription(trText("Check out Osekai Profiles! Featuring stats, medals, goals, timeline, and more, for every single osu! user!"));
+Embed::AddTags("profiles,user_profile,badges,graph,chart,goals");
 ?>
 
 <div class="page-container-inner profiles-home" no-url-replace>

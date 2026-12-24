@@ -31,6 +31,7 @@ class ImportOld extends Task
         "System_Users",
         "Rankings_Users",
         "Rankings_Users_Medals",
+        "Rankings_Updates",
         "Badges_Data",
         "Badges_Users",
         "Home_Donations",

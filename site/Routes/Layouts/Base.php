@@ -10,6 +10,7 @@ use Tirian\Plugins\Roles\Roles;
 use Tirian\Plugins\Translations\Translations;
 
 Embed::SetSiteName("Osekai");
+Embed::AddTags("achievements,osekai,solutions,tips,osu,medals,solution,osu!,osugame,game");
 
 $user = User::Current();
 if ($user !== null) {
@@ -24,8 +25,6 @@ $alerts = Connection::execSimpleSelect("SELECT * FROM System_Alerts WHERE Start_
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="darkreader-lock">
     <title><?= e(Embed::Title()) ?></title>
-    <meta name="description" content="<?= e(Embed::$description ?? "") ?>">
-    <meta name="keywords" content="achievements,osekai,solutions,tips,osu,medals,solution,osu!,osugame,game">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <?php View::EmbedTags(); ?>
 

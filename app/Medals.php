@@ -217,10 +217,9 @@ class Medals
         if (count($rows) == 0) {
             return new Response(false, "We don't have your data just yet. Check back in a few minutes!");
         }
-        $playTime = [
+        $hits = [
             "osu" => (int)$rows[0]["Play_Time_Standard"],
             "catch" => (int)$rows[0]["Play_Time_Catch"],
-            "fruits" => (int)$rows[0]["Play_Time_Catch"],
             "taiko" => (int)$rows[0]["Play_Time_Taiko"],
             "mania" => (int)$rows[0]["Play_Time_Mania"],
         ];
@@ -230,7 +229,7 @@ class Medals
             return new Response(false, "You need at least 60 medals to get suggestions!");
         }
 
-        $counts = Memcache::Layer("medal_suggestions_" . $userId, function () use ($owned) {
+        $scores = Memcache::Layer("medal_suggestions_" . $userId, function () use ($owned) {
             $placeholders = implode(", ", array_fill(0, count($owned), "?"));
             $rows = Connection::execSelect(
                 "SELECT Theirs.Medal_ID, COUNT(*) AS Owners
@@ -251,80 +250,91 @@ class Medals
             return array_column($rows, "Owners", "Medal_ID");
         }, 3600);
 
+        arsort($scores);
+
         $medals = array_column(self::All(), null, "Medal_ID");
         $timing = new Timings("score suggestions");
-        $scores = [];
-        foreach ($counts as $medalId => $owners) {
-            if (isset($medals[$medalId])) {
-                $scores[$medalId] = self::Score($medals[$medalId], $owners, $playTime);
+        foreach ($scores as $medalId => $coOccurrence) {
+            // main scoring algo
+            $freq = $medals[$medalId]['Frequency'] ?? 1;
+
+            // the less rare the medal, the easier it is (probably) - so you should go get it
+            $scores[$medalId] = $coOccurrence * pow((float)$freq, 0.9);
+            $scores[$medalId] = $scores[$medalId] * 500;
+
+            $medal = $medals[$medalId] ?? null;
+            if ($medal === null) {
+                unset($scores[$medalId]);
+                continue;
             }
+            // str_contains doesn't like null
+            $medal['Solution'] = $medal['Solution'] ?? '';
+            $medal['Grouping'] = $medal['Grouping'] ?? '';
+
+            // if it's an FC it's probably hard
+            if (str_contains($medal['Solution'], "FC"))
+                $scores[$medalId] = $scores[$medalId] * 0.7;
+
+            // if it's a PFC it's probably even harder
+            if (str_contains($medal['Solution'], "PFC"))
+                $scores[$medalId] = $scores[$medalId] * 0.6;
+            if (str_contains($medal['Solution'], "Pass any ranked"))
+                $scores[$medalId] = $scores[$medalId] * 1.3;
+
+            // if the solution is super long it's gonna be complex, so we push it down a bit
+            $solutionLength = strlen($medal['Solution']);
+            $lengthPenalty = 1 / log(max($solutionLength, 70)); // not much though
+            $scores[$medalId] *= $lengthPenalty;
+
+            preg_match('/[\d,]+/', $medal['Name'], $matches);
+            if (!empty($matches)) {
+                $num = (int)str_replace(',', '', $matches[0]);
+                // if there's a number in the title that probably means it's a combo/plays/keys/etc medal
+                // these can be pushed down since it's basically "do you have spare time?"
+                if($num > 10000) $num = 10000;
+                $penalty = 1 / (1 + log($num / 400, 12));
+                $scores[$medalId] *= $penalty;
+
+            }
+
+            if (str_contains($medal['Grouping'], "Hush")) {
+                // hush-hush medals are more fun!
+                $scores[$medalId] *= 3.3;
+            }
+            if (str_contains($medal['Grouping'], "Pack") || str_contains($medal['Grouping'], "Spotlight")) {
+                // pack medals are NOT fun
+                $scores[$medalId] *= 0.2;
+            }
+
+            if (str_contains($medal['Grouping'], "Dedication")) {
+                // not that exciting
+                $scores[$medalId] *= 0.9;
+            }
+
+            preg_match('/<star-rating>(\d+\+?)<\/star-rating>/', $medal['Solution'], $matches);
+            if (!empty($matches)) {
+                $num = (int)$matches[1]; // "6" or "6+"
+
+                if($num <= 3) {
+                    // under 3 star map, probably easy
+                    $scores[$medalId] *= 6;
+                }
+                if($num > 6) {
+                    $scores[$medalId] *= 0.5;
+                }
+            }
+
+            if($medal['Gamemode'] == "") $medal['Gamemode'] = "osu"; // TODO: this should just be their most played mode instead of osu hardcoded
+            $scores[$medalId] *= pow($hits[$medal['Gamemode']]/100000, 1.03);
         }
         arsort($scores);
         $timing->Finish();
 
         $suggestions = [];
         foreach (array_slice($scores, 0, 20, true) as $medalId => $score) {
-            $suggestions[] = ["Medal" => $medalId, "Score" => round($score, 4)];
+            $suggestions[] = ["Medal" => (int)$medalId, "Score" => round($score, 4)];
         }
         return new Response(true, "Success", $suggestions);
-    }
-
-    private static function Score($medal, $owners, $playTime)
-    {
-        $solution = (string)$medal["Solution"];
-        $grouping = (string)$medal["Grouping"];
-
-        // the less rare the medal, the easier it is (probably) - so you should go get it
-        $score = $owners * pow((float)($medal["Frequency"] ?? 1), 0.9) * 500;
-
-        // if it's an FC it's probably hard, and a PFC even harder
-        if (str_contains($solution, "FC")) {
-            $score *= 0.7;
-        }
-        if (str_contains($solution, "PFC")) {
-            $score *= 0.6;
-        }
-        if (str_contains($solution, "Pass any ranked")) {
-            $score *= 1.3;
-        }
-
-        // a super long solution is gonna be complex, so we push it down a bit
-        $score *= 1 / log(max(strlen($solution), 70));
-
-        // a number in the name probably means it's a combo/plays/keys medal, that's just "do you have spare time?"
-        if (preg_match('/\d[\d,]*/', $medal["Name"], $match)) {
-            $number = min((int)str_replace(",", "", $match[0]), 10000);
-            if ($number >= 400) {
-                $score *= 1 / (1 + log($number / 400, 12));
-            }
-        }
-
-        // hush-hush medals are more fun, pack medals are NOT
-        if (str_contains($grouping, "Hush")) {
-            $score *= 3.3;
-        }
-        if (str_contains($grouping, "Pack") || str_contains($grouping, "Spotlight")) {
-            $score *= 0.2;
-        }
-        if (str_contains($grouping, "Dedication")) {
-            $score *= 0.9;
-        }
-
-        if (preg_match('/<star-rating>(\d+)\+?<\/star-rating>/', $solution, $match)) {
-            if ((int)$match[1] <= 3) {
-                $score *= 6;
-            }
-            if ((int)$match[1] > 6) {
-                $score *= 0.5;
-            }
-        }
-
-        // TODO: medals for every mode should use their most played one
-        $gamemode = $medal["Gamemode"];
-        if (!isset($playTime[$gamemode])) {
-            $gamemode = "osu";
-        }
-        return $score * pow($playTime[$gamemode] / 100000, 1.03);
     }
 
     static function OfUser($userId)
