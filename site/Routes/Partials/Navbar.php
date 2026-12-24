@@ -79,8 +79,8 @@ return function () {
                         </a>
                         <div dropdown="bugs" dropdown-inline dropdown-pos="bottom-end" class="navbar-pfp-dropdown">
                             <h1><?= tr("Help us make Osekai better") ?></h1>
-                            <div id="bug-reporter-bug" class="button" dropdown-close><?= tr("Report a bug") ?></div>
-                            <div id="bug-reporter-feedback" class="button" dropdown-close><?= tr("Feature request / Other feedback") ?></div>
+                            <button id="bug-reporter-bug" class="button" dropdown-close><?= tr("Report a bug") ?></button>
+                            <button id="bug-reporter-feedback" class="button" dropdown-close><?= tr("Feature request / Other feedback") ?></button>
                         </div>
                         <a class="navbar-right-button" tooltip="<?= tr("notifications") ?>" id="notif-button" dropdown-button="notifs-dropdown">
                             <i data-lucide="bell"></i>

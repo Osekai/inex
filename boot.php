@@ -4,6 +4,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use App\AdminAccess;
 use App\Auth;
+use App\Weblate;
 use Site\AppConfig;
 use Tirian\App;
 use Tirian\Plugins\Admin\Admin;
@@ -11,8 +12,10 @@ use Tirian\Plugins\ErrorCollector\ErrorCollector;
 use Tirian\Plugins\Memcache\Memcache;
 use Tirian\Plugins\OauthLogin\OauthLogin;
 use Tirian\Plugins\Roles\Roles;
+use Tirian\Plugins\S3\S3;
 use Tirian\Plugins\Session\Session;
 use Tirian\Plugins\Translations\Translations;
+use Tirian\Plugins\WeblateConnector\WeblateConnector;
 
 // shared by public/index.php and harmony
 $app = new App();
@@ -29,8 +32,21 @@ $app->Enable(ErrorCollector::class);
 $app->Enable(Translations::class, [
     'languages' => require __DIR__ . '/app/Languages.php',
 ]);
+$app->Enable(WeblateConnector::class, [
+    'provider' => Weblate::class,
+    'project' => 'osekai-inex',
+    'name' => 'Osekai',
+    'colour' => '#3d63c2',
+    'texts' => ['linkText' => 'Your translations will be credited to your osu! account on Osekai.'],
+    'database_component' => 'medal-solutions',
+    'source' => 'https://github.com/Osekai/inex/blob/main/',
+]);
 if (AppConfig::Get("USE_MEMCACHE")) {
     $app->Enable(Memcache::class);
+}
+// the archive's uploads, renames and deletes, see app/Archive.php
+if (AppConfig::Get("USE_S3")) {
+    $app->Enable(S3::class);
 }
 
 return $app;

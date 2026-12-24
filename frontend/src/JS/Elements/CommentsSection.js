@@ -140,8 +140,8 @@ class CommentsSection extends HTMLElement {
         return outer;
     }
 
-    CreateComment(comment, toplevel = true) {
-        let inner, replies, upvote, voteCount, reply, extra, viewReplies;
+    CreateComment(comment, toplevel = true, onRemoved = null) {
+        let inner, replies, upvote, voteCount, reply, extra, viewReplies, viewRepliesText;
         let className = "comment-reply";
         if (toplevel) {
             className = "comment-outer";
@@ -166,10 +166,9 @@ class CommentsSection extends HTMLElement {
                             D2.LucideIcon("ellipsis");
                         });
                         if (toplevel && comment.Replies > 0) {
-                            const replyCount = comment.Replies;
                             viewReplies = D2.Custom("button", "view-replies right", () => {
                                 D2.LucideIcon("chevron-down");
-                                D2.Text("span", plural(replyCount, { one: "# Reply", other: "# Replies" }));
+                                viewRepliesText = D2.Text("span", this.ReplyCount(comment));
                             });
                         }
                     });
@@ -178,7 +177,7 @@ class CommentsSection extends HTMLElement {
             });
         });
         inner.classList.toggle("pinned", comment.Is_Pinned == 1);
-        this.CreateMenu(comment, extra, outer);
+        this.CreateMenu(comment, extra, outer, onRemoved);
 
         if (CurrentUser() === null) {
             upvote.classList.add("disabled");
@@ -199,6 +198,18 @@ class CommentsSection extends HTMLElement {
         };
         let loaded = false;
 
+        const changeReplyCount = (difference) => {
+            comment.Replies += difference;
+            if (viewReplies === undefined) {
+                return;
+            }
+            viewRepliesText.innerText = this.ReplyCount(comment);
+            if (comment.Replies <= 0) {
+                viewReplies.remove();
+            }
+        };
+        const replyRemoved = () => changeReplyCount(-1);
+
         reply.addEventListener("click", () => {
             const wasOpen = this.openReply !== null && this.openReply.parentElement === replies;
             this.CloseReply();
@@ -208,7 +219,8 @@ class CommentsSection extends HTMLElement {
             const input = this.CreateInput(t`Leave a reply`, comment, (newReply) => {
                 this.openReply = null;
                 input.remove();
-                addReply(this.CreateComment(newReply, false));
+                addReply(this.CreateComment(newReply, false, replyRemoved));
+                changeReplyCount(1);
             });
             replies.prepend(input);
             resize.observe(input);
@@ -231,7 +243,7 @@ class CommentsSection extends HTMLElement {
                         element.remove();
                     }
                     for (const item of resp.content) {
-                        addReply(this.CreateComment(item, false));
+                        addReply(this.CreateComment(item, false, replyRemoved));
                     }
                     loaded = true;
                     outer.classList.add("replies-opened");
@@ -241,6 +253,11 @@ class CommentsSection extends HTMLElement {
             });
         }
         return outer;
+    }
+
+    ReplyCount(comment) {
+        const replyCount = comment.Replies;
+        return plural(replyCount, { one: "# Reply", other: "# Replies" });
     }
 
     CloseReply() {
@@ -285,12 +302,15 @@ class CommentsSection extends HTMLElement {
         LinkUrls(D2.StyledText("div", SanitizeHTML(html), "content"));
     }
 
-    CreateMenu(comment, button, outer) {
+    CreateMenu(comment, button, outer, onRemoved) {
         const user = CurrentUser();
         const url = "/api/comments/" + comment.ID;
         const remove = () => {
             this.data = this.data.filter((item) => item !== comment);
             outer.remove();
+            if (onRemoved !== null) {
+                onRemoved();
+            }
         };
 
         const menu = D2.Div("dropdown-content", () => {

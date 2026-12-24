@@ -34,11 +34,45 @@ class ImportOld extends Task
         "Badges_Data",
         "Badges_Users",
         "Home_Donations",
-        "Translations_Weblate_Links",
-        "Translations_Weblate_Contributions",
-        "Snapshots_Versions",
+        "Tirian_Weblate_Links",
+        "Tirian_Weblate_Contributions",
+        "Tirian_Weblate_Units",
+        "Tirian_Weblate_Seen",
+        "Archive_Versions",
+        "Archive_Groups",
+        "Archive_Versions_Screenshots",
+        "Archive_Versions_Download_Mirrors",
+        "Archive_Submissions",
+        "Archive_Featured",
+        "Archive_Changelog",
         "UserFeedback_Bug",
         "UserFeedback_Feedback",
+        "Profiles_Data",
+        "Profiles_Goals",
+        "Profiles_Timeline",
+        "Profiles_Banners",
+        "Profiles_Banners_Themes",
+        "Profiles_Visits",
+    ];
+
+    // the ones that had another name on the old site
+    const OLD_NAMES = [
+        "Tirian_Weblate_Links" => "Translations_Weblate_Links",
+        "Tirian_Weblate_Contributions" => "Translations_Weblate_Contributions",
+        "Tirian_Weblate_Units" => "Translations_Units",
+        "Tirian_Weblate_Seen" => "Translations_Seen",
+        "Archive_Versions" => "Snapshots_Versions",
+        "Archive_Groups" => "Snapshots_Groups",
+        "Archive_Versions_Screenshots" => "Snapshots_Versions_Screenshots",
+        "Archive_Versions_Download_Mirrors" => "Snapshots_Versions_Download_Mirrors",
+        "Archive_Submissions" => "Snapshots_Submissions",
+        "Archive_Featured" => "Snapshots_Featured",
+        "Archive_Changelog" => "Snapshots_Changelog",
+    ];
+
+    // new column => old column
+    const OLD_COLUMNS = [
+        "Notifications" => ["Ref_Archive" => "Ref_Snapshots"],
     ];
 
     // big enough that filling it with its indexes on takes forever, so they come off and go back after
@@ -68,6 +102,8 @@ class ImportOld extends Task
         foreach (self::TABLES as $table) {
             $this->Copy($table);
         }
+        // comments say which table they're on
+        Connection::execSimpleOperation("UPDATE Common_Comments SET Target_Table = 'Archive_Versions' WHERE Target_Table = 'Snapshots_Versions'");
         $this->Roles();
         $this->Sessions();
     }
@@ -81,14 +117,21 @@ class ImportOld extends Task
             return;
         }
 
+        $oldTable = self::OLD_NAMES[$table] ?? $table;
         $new = $this->Columns(FrameworkConfig::Get("DB_NAME"), $table);
-        $old = $this->Columns($this->old, $table);
+        $old = $this->Columns($this->old, $oldTable);
         if (count($old) == 0) {
-            throw new RuntimeException($this->old . " has no " . $table . ", or DB_USER can't read it");
+            throw new RuntimeException($this->old . " has no " . $oldTable . ", or DB_USER can't read it");
         }
 
         $columns = [];
-        foreach ($old as $name => $type) {
+        $oldColumns = [];
+        foreach ($old as $oldName => $type) {
+            $name = $oldName;
+            $renamed = array_search($oldName, self::OLD_COLUMNS[$table] ?? []);
+            if ($renamed !== false) {
+                $name = $renamed;
+            }
             if (!isset($new[$name])) {
                 throw new RuntimeException("$table.$name isn't in the new database, add it to the migration");
             }
@@ -96,16 +139,18 @@ class ImportOld extends Task
                 $this->Log("$table.$name was $type, it's " . $new[$name] . " here");
             }
             $columns[] = "`" . $name . "`";
+            $oldColumns[] = "`" . $oldName . "`";
         }
 
         $list = implode(", ", $columns);
+        $oldList = implode(", ", $oldColumns);
         $order = "";
         if (isset(self::LATE_INDEXES[$table])) {
             $this->DropIndexes($table);
             // the order they're stored in, anything else moves rows around all the time
             $order = " ORDER BY User_ID, Medal_ID";
         }
-        Connection::execSimpleOperation("INSERT INTO `$table` ($list) SELECT $list FROM `" . $this->old . "`.`$table`" . $order);
+        Connection::execSimpleOperation("INSERT INTO `$table` ($list) SELECT $oldList FROM `" . $this->old . "`.`$oldTable`" . $order);
         $rows = Connection::execSimpleSelect("SELECT COUNT(*) AS Count FROM `$table`");
         $this->Log($table . ": " . $rows[0]["Count"]);
         $this->AddIndexes($table);
@@ -173,7 +218,7 @@ class ImportOld extends Task
             Connection::execOperation(
                 "INSERT INTO Tirian_Roles (`Key`, Name, Short_Name, Colour, Permissions, Blocked_Permissions) VALUES (?, ?, ?, ?, ?, ?)",
                 "ssssss",
-                [$key, $role["Name_Long"], $role["Name_Short"], $role["Colour"], $role["Permissions"] ?? "[]", $role["Blocked_Permissions"] ?? "[]"]
+                [$key, $role["Name_Long"], $role["Name_Short"], $role["Colour"], $this->Permissions($role["Permissions"]), $this->Permissions($role["Blocked_Permissions"])]
             );
             $ids[$role["ID"]] = Connection::getLastInsertId();
             $this->Log("Role " . $key);
@@ -192,6 +237,12 @@ class ImportOld extends Task
             $count++;
         }
         $this->Log("Role assignments: " . $count);
+    }
+
+    // snapshots.* is archive.* now
+    private function Permissions($json)
+    {
+        return str_replace('"snapshots.', '"archive.', $json ?? "[]");
     }
 
     // the cookies people have keep working, only the hash of the key is stored now

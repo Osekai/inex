@@ -6,6 +6,7 @@
         "vendor/tirian/framework/frontend",
         "vendor/tirian/framework/services",
         "vendor/tirian/framework/src/Plugins/ErrorCollector/Services/ErrorCollector",
-        "site/Services/Ampra"
+        "site/Services/Ampra",
+        "site/Services/Imagepier"
     ]
 }

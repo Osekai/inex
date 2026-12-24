@@ -15,15 +15,15 @@ class Notifications
         }
 
         $medal = null;
-        $snapshot = null;
+        $archive = null;
         $user = null;
         $receivers = [];
 
         if ($comment["Target_Table"] == "Medals_Data") {
             $medal = $comment["Target_ID"];
         }
-        if ($comment["Target_Table"] == "Snapshots_Versions") {
-            $snapshot = $comment["Target_ID"];
+        if ($comment["Target_Table"] == "Archive_Versions") {
+            $archive = $comment["Target_ID"];
         }
         if ($comment["Target_Table"] == "Profiles_Data") {
             $user = $comment["Target_ID"];
@@ -44,9 +44,9 @@ class Notifications
                 continue;
             }
             Connection::execOperation(
-                "INSERT INTO Notifications (SenderID, ReceiverID, Type, Ref_Users, Ref_Medals, Ref_Snapshots, Ref_Comments, Ref_Comments_Reply, Date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())",
+                "INSERT INTO Notifications (SenderID, ReceiverID, Type, Ref_Users, Ref_Medals, Ref_Archive, Ref_Comments, Ref_Comments_Reply, Date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())",
                 "iisiiiii",
-                [$comment["User_ID"], $receiver, $type, $user, $medal, $snapshot, $comment["ID"], $comment["Parent_Comment_ID"]]
+                [$comment["User_ID"], $receiver, $type, $user, $medal, $archive, $comment["ID"], $comment["Parent_Comment_ID"]]
             );
         }
     }
@@ -55,13 +55,14 @@ class Notifications
 
     static function Get($userId, $offset = 0)
     {
+        // replies inside a medal's solution used to save ones that link to nothing
         // not Merged_Users, mysql puts that whole view together just for these few names
         $rows = Connection::execSelect("
             SELECT Notifications.*,
                 COALESCE(NULLIF(SenderTracked.Name, ''), SenderLoggedIn.Name) AS Sender_Name,
                 COALESCE(NULLIF(ProfileTracked.Name, ''), ProfileLoggedIn.Name) AS Profile_Name,
                 Medals_Data.Name AS Medal_Name,
-                Snapshots_Versions.Version AS Snapshot_Version,
+                Archive_Versions.Version AS Archive_Version,
                 Comment.User_ID AS Comment_User_ID, Comment.Text AS Comment_Text,
                 Parent.User_ID AS Parent_User_ID, Parent.Text AS Parent_Text
             FROM Notifications
@@ -70,10 +71,11 @@ class Notifications
             LEFT JOIN Rankings_Users ProfileTracked ON ProfileTracked.ID = Notifications.Ref_Users
             LEFT JOIN System_Users ProfileLoggedIn ON ProfileLoggedIn.User_ID = Notifications.Ref_Users
             LEFT JOIN Medals_Data ON Medals_Data.Medal_ID = Notifications.Ref_Medals
-            LEFT JOIN Snapshots_Versions ON Snapshots_Versions.ID = Notifications.Ref_Snapshots
+            LEFT JOIN Archive_Versions ON Archive_Versions.ID = Notifications.Ref_Archive
             LEFT JOIN Common_Comments Comment ON Comment.ID = Notifications.Ref_Comments AND Comment.Deleted = 0
             LEFT JOIN Common_Comments Parent ON Parent.ID = Notifications.Ref_Comments_Reply AND Parent.Deleted = 0
             WHERE Notifications.ReceiverID = ? AND Notifications.SenderID != ?
+                AND COALESCE(Notifications.Ref_Medals, Notifications.Ref_Archive, Notifications.Ref_Users) IS NOT NULL
             ORDER BY Notifications.Date DESC
             LIMIT ? OFFSET ?
         ", "iiii", [$userId, $userId, self::PER_PAGE, $offset]);
@@ -85,7 +87,7 @@ class Notifications
     private static function Shape($row)
     {
         $item = [];
-        foreach (["ID", "SenderID", "ReceiverID", "Type", "Ref_Users", "Ref_Medals", "Ref_Snapshots", "Ref_Comments", "Ref_Comments_Reply", "Date", "Read", "Dismissed"] as $column) {
+        foreach (["ID", "SenderID", "ReceiverID", "Type", "Ref_Users", "Ref_Medals", "Ref_Archive", "Ref_Comments", "Ref_Comments_Reply", "Date", "Read", "Dismissed"] as $column) {
             $item[$column] = $row[$column];
         }
 
@@ -99,9 +101,9 @@ class Notifications
         if ($row["Medal_Name"] !== null) {
             $item["Ref_Medals_Data"] = ["Medal_ID" => $row["Ref_Medals"], "Name" => $row["Medal_Name"]];
         }
-        $item["Ref_Snapshots_Data"] = null;
-        if ($row["Snapshot_Version"] !== null) {
-            $item["Ref_Snapshots_Data"] = ["ID" => $row["Ref_Snapshots"], "Version" => $row["Snapshot_Version"]];
+        $item["Ref_Archive_Data"] = null;
+        if ($row["Archive_Version"] !== null) {
+            $item["Ref_Archive_Data"] = ["ID" => $row["Ref_Archive"], "Version" => $row["Archive_Version"]];
         }
         $item["Ref_Comments_Data"] = null;
         if ($row["Comment_User_ID"] !== null) {
@@ -117,7 +119,7 @@ class Notifications
     static function UnreadCount($userId)
     {
         $rows = Connection::execSelect(
-            "SELECT COUNT(*) AS Count FROM Notifications WHERE `Read` = 0 AND ReceiverID = ? AND SenderID != ?",
+            "SELECT COUNT(*) AS Count FROM Notifications WHERE `Read` = 0 AND ReceiverID = ? AND SenderID != ? AND COALESCE(Ref_Medals, Ref_Archive, Ref_Users) IS NOT NULL",
             "ii",
             [$userId, $userId]
         );

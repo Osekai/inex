@@ -55,6 +55,26 @@ class Medals
         return $medals;
     }
 
+    // [context, comment, text] of every solution for weblate, site/Tasks/PushMedalSolutions.php
+    // the context has to be the one All() looks translations up with
+    static function SolutionStrings()
+    {
+        $medals = Connection::execSimpleSelect("
+        SELECT Medals_Data.Medal_ID, Medals_Data.Name, Medals_Configuration.Solution
+        FROM Medals_Data
+        INNER JOIN Medals_Configuration ON Medals_Configuration.Medal_ID = Medals_Data.Medal_ID
+        WHERE Medals_Configuration.Solution IS NOT NULL AND Medals_Configuration.Solution != ''
+        ORDER BY Medals_Data.Medal_ID
+        ");
+
+        $strings = [];
+        foreach ($medals as $medal) {
+            // context keeps each solution tied to its medal, the name shows up in weblate so translators know which it is
+            $strings[] = ["medal " . $medal['Medal_ID'], $medal['Name'], $medal['Solution']];
+        }
+        return $strings;
+    }
+
     static function Get($id)
     {
         $rows = Connection::execSelect("

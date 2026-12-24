@@ -40,6 +40,7 @@ export class MedalEditor {
                         inputs.Supports_Lazer = D2.Checkbox("Supports Lazer", medal.Supports_Lazer == 1).input;
                         inputs.Supports_Stable = D2.Checkbox("Supports Stable", medal.Supports_Stable == 1).input;
                         inputs.Is_Restricted = D2.Checkbox("Restrict Beatmaps", medal.Is_Restricted == 1).input;
+                        inputs.Is_Restricted.parentElement.style.marginTop = "10px";
                     });
                 });
                 D2.Div("row", () => {
@@ -117,7 +118,8 @@ export class MedalEditor {
             } else if (input.type === "datetime-local") {
                 values[key] = input.value.replace("T", " ");
             } else {
-                values[key] = input.value;
+                // solutions are saved with windows line endings, the code field gives back unix ones
+                values[key] = input.value.replace(/\r?\n/g, "\r\n");
             }
         }
         return values;

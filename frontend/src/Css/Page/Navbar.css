@@ -190,6 +190,13 @@ body {
     color: #fff;
 }
 
+/* dev only, without it the rest of the navbar fits on a phone */
+@media (max-width: 420px) {
+    .navbar-pfp-container .navbar-dev-button {
+        display: none;
+    }
+}
+
 .navbar-dev-login {
     display: flex;
     flex-direction: column;

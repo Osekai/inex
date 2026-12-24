@@ -18,13 +18,32 @@ class Api
     }
 
     // by id or username, a name that's only numbers counts as an id
-    static function FindUser($idOrName)
+    static function FindUser($idOrName, $gamemode = "")
     {
         $idOrName = trim((string)$idOrName);
         if ($idOrName === "") {
             return null;
         }
-        return self::Get("/users/" . rawurlencode($idOrName) . "/");
+        if (!in_array($gamemode, ["osu", "taiko", "fruits", "mania"], true)) {
+            $gamemode = "";
+        }
+        return self::Get("/users/" . rawurlencode($idOrName) . "/" . $gamemode);
+    }
+
+    // every mode's statistics, only the many users endpoint has them
+    static function GetUserRulesets($id)
+    {
+        $users = self::Get("/users?ids[]=" . (int)$id);
+        return $users["users"][0]["statistics_rulesets"] ?? null;
+    }
+
+    static function Search($query)
+    {
+        $result = self::Get("/search?mode=user&query=" . urlencode($query));
+        if ($result === null) {
+            return null;
+        }
+        return $result['user']['data'] ?? [];
     }
 
     static function Beatmap($id)

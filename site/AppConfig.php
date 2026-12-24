@@ -22,8 +22,10 @@ class AppConfig extends AppConfigProvider
         $this->Key("AMPRA_TOKEN", "string", default: "");
         $this->Key("AMPRA_SERVER", "string", default: "");
 
-        // where translators on the homepage link to
-        $this->Key("WEBLATE_URL", "string", default: "");
+        // where the archive's screenshots and downloads are, empty is https://s3.osekai.net/
+        $this->Key("S3_URL_PATH", "string", default: "");
+        // uploading, renaming and deleting in the archive, needs the S3 keys and the aws sdk
+        $this->Key("USE_S3", "bool", default: false);
 
         // the database from before tirian, only Single.ImportOld reads it
         $this->Key("OLD_DB_NAME", "string", default: "");

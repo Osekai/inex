@@ -10,11 +10,25 @@ const CLUBS = [
     { name: "No Club", rank: 0, colour: "#ffffff44" },
 ];
 
+// how many medals a club takes when this many are out
+function GetCount(existing) {
+    return Math.ceil(existing * (this.rank / 100));
+}
+
+// the club above this one, null at the top
+function Next() {
+    const index = CLUBS.findIndex((item) => item.rank === this.rank);
+    if (index === 0) {
+        return null;
+    }
+    return GetClub(CLUBS[index - 1].rank);
+}
+
 export function GetClub(percentage) {
     const club = CLUBS.find((item) => percentage >= item.rank) ?? CLUBS[CLUBS.length - 1];
     let className = "colnoclub";
     if (club.rank > 0) {
         className = "col" + club.rank + "club";
     }
-    return { ...club, className, icon: "/img/clubs/" + club.rank + ".png" };
+    return { ...club, className, icon: "/img/clubs/" + club.rank + ".png", GetCount, Next };
 }

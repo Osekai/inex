@@ -2,11 +2,11 @@
 
 use App\Home\Donations;
 use App\Home\Member;
-use App\Home\Translators;
-use Site\AppConfig;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Plugins\Translations\Languages;
+use Tirian\Plugins\WeblateConnector\Translators;
+use Tirian\Plugins\WeblateConnector\WeblateConnector;
 
 View::Layout("Base");
 
@@ -14,10 +14,7 @@ Embed::SetTitle("Osekai");
 Embed::SetDescription(trText("Osekai is a collection of apps for osu!, primarily oriented towards medal hunters and all-mode players!"));
 Embed::SetBannerImage("/img/home/saros-embed.jpg");
 
-$weblateUrl = AppConfig::Get("WEBLATE_URL");
-if ($weblateUrl == "") {
-    $weblateUrl = "https://weblate.untone.uk";
-}
+$weblateUrl = WeblateConnector::Url();
 
 $developers = [
     new Member(10379965, "Tanza", "Project Lead"),
@@ -31,7 +28,7 @@ $developers = [
 $staff = [
     new Member(18152711, "MegaMix_Craft", ""),
     new Member(10238680, "chromb", ""),
-    new Member(16487835, "ILuvSkins", "Snapshots Manager"),
+    new Member(16487835, "ILuvSkins", "Archive Manager"),
     new Member(12453848, "glassive", "Community Manager"),
     (new Member(1699875, "Remyria", "Community Manager"))->SetActive(false),
 ];
@@ -110,9 +107,9 @@ $donators = Donations::Grouped();
         </div>
         <div style="--hue: 230;">
             <a href="/archive">
-                <img src="/img/home/apps/snapshots.png" alt="Archive">
+                <img src="/img/home/apps/archive.png" alt="Archive">
                 <div>
-                    <img src="/img/branding/app-fill/snapshots.svg">
+                    <img src="/img/branding/app-fill/archive.svg">
                     <h2>Archive</h2>
                 </div>
                 <p><?= tr("Explore and download a dedicated archive of past osu! versions, from 2007 to now!") ?></p>
@@ -250,7 +247,7 @@ $donators = Donations::Grouped();
         <img src="/img/branding/app/rankings.svg">
         <img src="/img/branding/app/badges.svg">
         <img src="/img/branding/app/profiles.svg">
-        <img src="/img/branding/app/snapshots.svg">
+        <img src="/img/branding/app/archive.svg">
     </div>
     <small><?= tr("Made with ❤️ by the Osekai team.") ?></small>
 </div>

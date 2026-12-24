@@ -1230,11 +1230,13 @@ body {
     gap: 6px;
 
     .button {
-        flex: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 6px;
         justify-content: center;
         align-items: center;
         gap: 6px;
-        white-space: nowrap;
+        line-height: 1.2;
     }
     .button i {
         font-size: 18px;

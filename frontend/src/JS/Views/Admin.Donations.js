@@ -1,5 +1,5 @@
 import { D2, DoRequest, DoRequestWithLoader, View } from "tirian";
-import { PushToast } from "tirian/ui";
+import { Modal, ModalButton, ModalIcon, PushToast } from "tirian/ui";
 import "../../Css/Views/AdminDonations.css";
 
 const CURRENCIES = ["GBP", "EUR", "USD"];
@@ -44,13 +44,21 @@ function RenderList(outer, users) {
                         if (donation.Note != null) D2.Text("p", donation.Note, "description");
                     });
                     let del = D2.Text("button", "Delete", "lumen-button border");
-                    del.addEventListener("click", async () => {
-                        let resp = await DoRequest("POST", "/api/admin/donations/" + donation.ID + "/delete");
-                        if (!resp.success) {
-                            PushToast({theme: "error", content: resp.message});
-                            return;
-                        }
-                        RenderList(outer, resp.content);
+                    del.addEventListener("click", () => {
+                        let modal = new Modal("Delete this donation?", FormatMoney(donation.Amount, donation.Currency) + " from " + user.Name + ", this cannot be undone!", [
+                            new ModalButton("Delete", async () => {
+                                modal.close();
+                                let resp = await DoRequest("POST", "/api/admin/donations/" + donation.ID + "/delete");
+                                if (!resp.success) {
+                                    PushToast({theme: "error", content: resp.message});
+                                    return;
+                                }
+                                RenderList(outer, resp.content);
+                            }),
+                            new ModalButton("Cancel", () => {
+                                modal.close();
+                            }),
+                        ], new ModalIcon("triangle-alert", "#ff623e"));
                     });
                 });
             }

@@ -1,0 +1,24 @@
+.banner {
+    background: white;
+    color: black;
+    position: relative;
+}
+
+body {
+    height: fit-content !important;
+}
+html {
+    height: fit-content !important;
+}
+:root {
+    background: transparent;
+    >* {
+        background: transparent;
+    }
+}
+
+
+body, html {
+    background: transparent !important;
+    background-color: tranparent !important;
+}

@@ -16,6 +16,10 @@ class Feedback extends DataController
     #[API(path: 'bug', route: ['requireLogin', 'sameOrigin', 'csrf', 'rateLimit' => [10, 600]])]
     function Bug()
     {
+        if ($this->Text('problem') === '') {
+            return Response::UserError(trText("Please describe the problem first"));
+        }
+
         // TODO: we probably shouldn't send *all* of this, lol - bit too much info for osekai (fine for anthera)
         $item = [
             "UserAgent" => $_SERVER['HTTP_USER_AGENT'] ?? $this->Text('userAgent'),
@@ -48,6 +52,10 @@ class Feedback extends DataController
     #[API(path: 'feedback', route: ['requireLogin', 'sameOrigin', 'csrf', 'rateLimit' => [10, 600]])]
     function Feedback()
     {
+        if ($this->Text('feedback') === '' && !$this->Decimal('rating')) {
+            return Response::UserError(trText("Please leave a rating or write something first"));
+        }
+
         $item = [
             "Feedback" => $this->Text('feedback'),
             "Rating" => $this->Decimal('rating'),

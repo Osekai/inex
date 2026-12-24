@@ -1,0 +1,849 @@
+#medal-graph {
+    width: 100%;
+}
+.profiles-loader {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.header-img {
+    width: 100%;
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 400px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        max-width: calc(400px * (1200 / 300));
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        mask-image: linear-gradient(to right, #0000, #000, #000, #0000);
+    }
+
+    img.blurred {
+        max-width: 9999px;
+        min-width: 100vw;
+        filter: blur(10px);
+        position: absolute;
+        z-index: -2;
+    }
+
+    mask-image: linear-gradient(to bottom, #fff, #fff4 50%, #fff0 100%);
+}
+
+.user-header {
+    display: flex;
+    align-items: center;
+    height: 200px;
+
+    img {
+        height: 200px;
+        border-radius: calc(var(--border-radius) * 1.5);
+    }
+
+    .name {
+        margin-left: 30px;
+
+        > div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            img {
+                height: 32px;
+                border-radius: calc(var(--border-radius) / 2);
+            }
+
+            h1 {
+                font-size: 38px;
+            }
+
+            .groups {
+                display: flex;
+                gap: 4px;
+            }
+        }
+
+        > span {
+            margin-top: 3px;
+            font-size: 26px;
+            display: inline-block;
+
+            > i {
+                line-height: 1;
+            }
+        }
+    }
+
+    .panels {
+        margin-left: auto;
+        display: flex;
+        gap: 16px;
+
+        > div {
+            &[otab-button]:hover {
+                &:not(:has(.toolbar-area:hover)) {
+                    background: color-mix(in srgb, var(--col-l3) 50%, transparent);
+                    transform: translateY(-5px);
+                    cursor: pointer;
+                    border-color: var(--col-l3);
+
+                    .rank-image {
+
+                        animation: spin 1s ease;
+
+                    }
+                }
+            }
+
+            transition: all 0.2s ease;
+
+            height: 185px;
+            background: color-mix(in srgb, var(--col-l2) 50%, transparent);
+            width: 300px;
+            backdrop-filter: blur(10px);
+            outline: color-mix(in srgb, var(--col-l6) 50%, transparent) solid 1px;
+            border-radius: calc(var(--border-radius) * 1.5);
+
+            > div {
+                width: 100%;
+                height: 100%;
+            }
+        }
+    }
+}
+
+@keyframes spin {
+    0% {
+        transform: perspective(160px) rotateY(0deg);
+    }
+    100% {
+        transform: perspective(160px) rotateY(360deg);
+    }
+}
+
+.panel-stats {
+
+
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+
+
+    > p, .toolbar-area * {
+        font-size: 16px;
+        font-weight: 500;
+        text-transform: uppercase;
+        color: #FFFA;
+        margin-bottom: 4px;
+    }
+
+    .toolbar-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .toolbar-area > div {
+        margin-left: auto;
+        display: flex;
+        align-content: center;
+        gap: 10px;
+
+        button {
+            color: #fffa !important;
+            font-weight: 600;
+
+            &.otab-button-active {
+                color: var(--col-sat-2) !important;
+                font-weight: 800;
+            }
+        }
+    }
+
+    .cunt {
+        flex: 1;
+        position: relative;
+        padding-top: 6px;
+    }
+
+    .mainarea {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.2s ease;
+
+
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+
+        &.otab-hidden {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+    }
+
+
+    h3 {
+        display: flex;
+        align-content: center;
+        gap: 6px;
+        align-items: center;
+
+        img {
+            height: 16px;
+            border-radius: calc(var(--border-radius) * 0.4286);
+        }
+    }
+
+    > h1 {
+        font-size: 32px;
+        font-weight: 400;
+    }
+
+    > h3 {
+        font-size: 22px;
+        font-weight: 200;
+    }
+
+    .footerarea {
+        display: flex;
+        justify-content: space-between;
+        margin-top: auto;
+    }
+
+    strong {
+        font-weight: 800;
+    }
+
+    &.panel-medals-outer {
+        border-radius: calc(var(--border-radius) * 1.5);
+        border: 3px solid var(--maincol);
+
+        h1 {
+            font-size: 32px;
+
+            strong {
+
+                color: #fff0;
+                background: var(--maincol);
+                background-clip: text;
+                width: auto;
+                font-weight: 900;
+            }
+        }
+
+        h2 {
+            margin-top: -3px;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        h3 {
+            margin-top: 2px;
+            opacity: 0.7;
+            gap: 3px;
+            font-size: 16px;
+            font-weight: 400;
+
+            strong {
+                font-weight: 500;
+            }
+        }
+
+        position: relative;
+
+        .rank-image {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            height: 100px;
+            display: flex;
+        }
+
+        .next-medals {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+
+            img {
+                height: 16px;
+                transform: scale(2);
+                margin-left: 8px;
+            }
+        }
+
+        .club-progress-bar {
+            position: absolute;
+            bottom: -4px;
+            left: 20px;
+            right: 20px;
+
+            outline: 5px solid var(--col-l2);
+
+        }
+
+    }
+}
+
+.club-progress-bar {
+    border-radius: 90px;
+    background-image: url("/img/clubbar.svg");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    display: flex;
+    align-content: center;
+    justify-content: flex-start;
+    height: 4px;
+    position: relative;
+    corner-shape: round !important;
+
+    > div {
+        corner-shape: round !important;
+        background: var(--maincol);
+        height: 7px;
+        margin-top: -2px;
+        z-index: 9;
+        border-radius: calc(var(--border-radius) * 0.6429);
+        outline: 2px solid var(--col-l2);
+        position: relative;
+
+        &:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to right, #fff0, #fff);
+            mix-blend-mode: overlay;
+            opacity: 0.4;
+        }
+    }
+}
+
+
+.main-profile {
+    display: flex;
+    flex-direction: column;
+
+    > .tabs {
+        margin-bottom: 24px;
+        display: flex;
+        gap: 40px;
+        > * {
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 6px 0px;
+            gap: 6px;
+            font-size: 17px;
+
+            i {
+                font-size: 28px;
+                line-height: 31px;
+            }
+            .brand-icon, [brand] {
+                height: 28px;
+                width: 28px;
+            }
+            transition: all 0.2s ease;
+            cursor: pointer;
+            &:before {
+                content: "";
+                height: 4px;
+                background: var(--col-l5);
+                position: absolute;
+                bottom: -8px;
+                left: 10px;
+                right: 10px;
+                border-radius: 90px;
+                corner-shape: round;
+                transition: all 0.2s ease;
+            }
+
+            &.otab-button-active {
+                &:before {
+                    background: linear-gradient(to right,
+                    var(--col-sat-1),
+                    var(--col-sat-2));
+                    left: 0;
+                    right: 0;
+                }
+                color: var(--col-sat-2);
+            }
+        }
+
+        a {
+            margin-left: auto;
+        }
+
+        > gamemode-selector {
+            margin-left: auto;
+            padding: 3px;
+            gap: 2px;
+            cursor: default;
+
+            &:before {
+                display: none;
+            }
+
+            i {
+                font-size: 18px;
+                line-height: 20px;
+            }
+
+            + a {
+                margin-left: 0;
+            }
+        }
+    }
+}
+
+.profile-page {
+    display: flex;
+    gap: 20px;
+
+    > * {
+        flex: 1;
+        min-width: 0;
+
+        &.left {
+            max-width: 500px;
+        }
+    }
+
+    &.otab-hidden {
+        display: none;
+    }
+}
+
+
+.medals-top-panel {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 0px;
+    outline: 1px solid var(--col-l3);
+
+    background: linear-gradient(170deg,
+    color-mix(in srgb, var(--maincol) 30%, transparent),
+    color-mix(in srgb, var(--maincol) 0%, transparent) 70%
+    ), var(--col-l2);
+    margin-bottom: 0px;
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+
+
+        > .top {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+
+            img {
+                width: 100px;
+            }
+
+            > div {
+                margin-left: 20px;
+
+                h1 {
+                    font-size: 34px;
+                    font-weight: 300;
+                    color: var(--maincol);
+                }
+
+                h3 {
+                    font-size: 21px;
+                    font-weight: 500;
+                    color: var(--col-text-l1);
+
+                    span {
+                        font-weight: 700;
+                    }
+                }
+
+                h4 {
+                    font-size: 18px;
+                    font-weight: 400;
+                    color: var(--col-text-l1);
+                }
+            }
+        }
+
+        > .ranks {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+
+            > div {
+                display: flex;
+                align-items: center;
+                gap: 3px;
+                font-size: 20px;
+
+                span {
+                    font-weight: 900;
+                }
+            }
+
+            img {
+                height: 30px;
+                border-radius: calc(var(--border-radius) * 0.7143);
+            }
+
+            img {
+                margin-right: 6px;
+            }
+        }
+
+        > .bottom {
+            margin-top: auto;
+
+            > .next-content {
+                display: flex;
+                align-items: center;
+                margin-bottom: 8px;
+
+                * {
+                    font-size: 17px;
+                }
+
+                .left {
+                    white-space: nowrap;
+                    display: flex;
+                    gap: 4px;
+                }
+
+                .right {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+
+                    h4 {
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+                    }
+
+                    img {
+                        height: 36px;
+                    }
+                }
+            }
+        }
+
+        flex: 1;
+        max-width: 500px;
+    }
+
+    #medal-graph {
+        flex: 1;
+
+        .graph-outer {
+            background: color-mix(in srgb, var(--col-d0) 30%, transparent);
+            border-radius: 0px;
+            outline: 0px solid red;
+            border: 0px solid red;
+        }
+    }
+
+    overflow: hidden;
+}
+
+.medals-favourite {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    margin: 16px 0px;
+
+    > .medal-item, > .medals-favourite-outer > .medal-item {
+        color: inherit;
+        flex: 1;
+        background: var(--col-l3);
+
+        medal-icon {
+            height: 80px;
+            width: 80px;
+        }
+
+        padding: 20px;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+
+        > div {
+            margin-left: 20px;
+
+            p {
+                font-size: 20px;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 3px;
+            }
+
+            h1 {
+                font-size: 30px;
+                font-weight: 300;
+                color: var(--maincol);
+            }
+
+            h4 {
+                font-size: 18px;
+                font-weight: 400;
+                color: var(--col-text-l1);
+            }
+
+            > div {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+        }
+    }
+}
+
+
+/* mobile */
+@media (max-width: 1100px) {
+    .user-header {
+        .panels > div {
+            width: 240px;
+        }
+    }
+
+    .medals-top-panel {
+        flex-direction: column;
+
+        .content {
+            max-width: none;
+        }
+
+        #medal-graph {
+            flex: none;
+        }
+    }
+}
+
+@media (max-width: 900px) {
+    .profile-page {
+        flex-direction: column;
+
+        > * {
+            flex: none;
+            width: 100%;
+
+            &.left {
+                max-width: none;
+            }
+        }
+    }
+
+    .medals-favourite {
+        flex-direction: column;
+    }
+
+    .user-header {
+        height: auto;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 20px 0;
+
+        img {
+            height: 120px;
+        }
+
+        .name {
+            margin-left: 0;
+
+            > div h1 {
+                font-size: 30px;
+            }
+
+            > span {
+                font-size: 20px;
+            }
+        }
+
+        .panels {
+            margin-left: 0;
+            width: 100%;
+            flex-wrap: wrap;
+
+            > div {
+                flex: 1 1 240px;
+                width: auto;
+            }
+        }
+    }
+
+    .header-img {
+        height: 300px;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-profile > .tabs {
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+
+        > * {
+            font-size: 15px;
+        }
+
+        > gamemode-selector {
+            margin-left: 0;
+            order: 5;
+        }
+
+        a {
+            margin-left: 0;
+        }
+    }
+
+    .user-header {
+        img {
+            height: 90px;
+            border-radius: var(--border-radius);
+        }
+
+        .name > div {
+            gap: 6px;
+
+            img {
+                height: 20px;
+                border-radius: calc(var(--border-radius) * 0.2857);
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+        }
+
+        .name > span {
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        .panels > div {
+            flex-basis: 100%;
+            height: 150px;
+        }
+    }
+
+    .panel-stats {
+        padding: 12px;
+
+        > p, .toolbar-area * {
+            font-size: 13px;
+        }
+
+        > h1 {
+            font-size: 24px;
+        }
+
+        > h3 {
+            font-size: 16px;
+        }
+
+        .footerarea {
+            font-size: 14px;
+        }
+
+        &.panel-medals-outer {
+            h1 {
+                font-size: 24px;
+            }
+
+            h2 {
+                font-size: 15px;
+            }
+
+            h3 {
+                font-size: 13px;
+            }
+
+            .rank-image {
+                height: 60px;
+                top: 12px;
+                right: 12px;
+            }
+
+            .next-medals img {
+                height: 12px;
+            }
+        }
+    }
+
+    .medals-top-panel .content {
+        padding: 14px;
+
+        > .top {
+            img {
+                width: 70px;
+            }
+
+            > div {
+                margin-left: 12px;
+
+                h1 {
+                    font-size: 26px;
+                }
+
+                h3 {
+                    font-size: 17px;
+                }
+
+                h4 {
+                    font-size: 15px;
+                }
+            }
+        }
+
+        > .ranks {
+            flex-wrap: wrap;
+            gap: 10px 16px;
+        }
+
+        > .bottom > .next-content {
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+    }
+
+    .medals-favourite > .medal-item,
+    .medals-favourite > .medals-favourite-outer > .medal-item {
+        padding: 14px;
+
+        medal-icon {
+            height: 60px;
+            width: 60px;
+        }
+
+        > div h1 {
+            font-size: 24px;
+        }
+    }
+}
+
+.rank-unconfirmed {
+    opacity: 0.4;
+    cursor: help;
+}

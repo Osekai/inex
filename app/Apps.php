@@ -21,10 +21,6 @@ class Apps
         if ($active) {
             $folder = "app-fill";
         }
-        // the archive was called snapshots before
-        if ($app == "archive") {
-            $app = "snapshots";
-        }
         return "/img/branding/" . $folder . "/" . $app . ".svg";
     }
 

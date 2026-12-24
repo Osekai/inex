@@ -10,6 +10,7 @@
 @import "./Components/RadioButton.css";
 @import "./Components/Toggle.css";
 @import "./Components/Tag.css";
+@import "./Components/Range.css";
 @import "./Elements/Warning.css";
 @import "./Page/Layout.css";
 @import "./UI/Overlay.css";

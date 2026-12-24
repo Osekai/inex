@@ -169,6 +169,8 @@ ORDER BY Play_Time_Stdev DESC";
             // it's a column of the ranking itself there
             if ($rankingType === "medals_rarity") {
                 $searchColumns["Medal Name"] = "Name";
+                // and there are no users in it
+                unset($searchColumns["User ID"], $searchColumns["Country"]);
             }
 
             if (isset($searchColumns[$options['queryColumn']])) {
@@ -209,6 +211,11 @@ ORDER BY Play_Time_Stdev DESC";
         }
 
         $big = in_array($rankingType, self::BIG, true);
+        // people with the same score need a fixed order, or they can end up on two pages or on none
+        $tieColumn = "ID";
+        if ($rankingType === "medals_rarity") {
+            $tieColumn = "Medal_ID";
+        }
         $unorderedSQL = substr($result['sql'], 0, strrpos($result['sql'], "ORDER BY"));
 
         // build main query with ROW_NUMBER for ranking
@@ -219,7 +226,7 @@ ORDER BY Play_Time_Stdev DESC";
             }
             $rankedSQL = "
             SELECT 
-                ROW_NUMBER() OVER (ORDER BY $orderByClause, ID) AS `Rank`,
+                ROW_NUMBER() OVER (ORDER BY $orderByClause, $tieColumn) AS `Rank`,
                 $columns
             FROM (
                 $unorderedSQL
@@ -227,7 +234,7 @@ ORDER BY Play_Time_Stdev DESC";
         } else {
             $rankedSQL = "
             SELECT 
-                ROW_NUMBER() OVER (ORDER BY $orderByClause) AS `Rank`,
+                ROW_NUMBER() OVER (ORDER BY $orderByClause, $tieColumn) AS `Rank`,
                 ranked.*
             FROM (
                 " . $result['sql'] . "

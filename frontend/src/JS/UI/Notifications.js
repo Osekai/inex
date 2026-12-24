@@ -41,7 +41,7 @@ function GetTypes() {
         "comment": new Type("comment", {
             "medals": Strings(() => t`<0/> commented on a medal`, (title) => title),
             "users": Strings(() => t`<0/> commented on your profile`),
-            "snapshots": Strings(() => t`<0/> commented on a version on Archive`, (title) => title),
+            "archive": Strings(() => t`<0/> commented on a version on Archive`, (title) => title),
         }, "message-square", 278),
         "reply": new Type("reply", {
             "medals": Strings(() => t`<0/> replied to your comment`, (title) => t`on ${title}`),
@@ -61,7 +61,7 @@ function GetTypes() {
                 });
                 return translateWithValues(message, { title, titlePossessive, titleEnding: nameEnding(title) });
             }),
-            "snapshots": Strings(() => t`<0/> replied to your comment`, (title) => t`on ${title} on Archive`),
+            "archive": Strings(() => t`<0/> replied to your comment`, (title) => t`on ${title} on Archive`),
         }, "messages-square", 331),
     };
 }
@@ -81,14 +81,14 @@ function GenerateNotification(n) {
         reftype = "medals";
         title = n.Ref_Medals_Data?.Name ?? "";
         link = `/medals/${n.Ref_Medals}`;
-    } else if (n.Ref_Snapshots !== null) {
-        reftype = "snapshots";
-        title = n.Ref_Snapshots_Data?.Version ?? "";
-        link = `/archive/${n.Ref_Snapshots}`;
+    } else if (n.Ref_Archive !== null) {
+        reftype = "archive";
+        title = n.Ref_Archive_Data?.Version ?? "";
+        link = `/archive/${n.Ref_Archive}`;
     } else if (n.Ref_Users !== null) {
         reftype = "users";
         title = n.Ref_Users_Data?.Name ?? "";
-        link = `/user/${n.Ref_Users}`;
+        link = `/profiles/${n.Ref_Users}`;
     }
 
     const type = GetTypes()[n.Type];
@@ -97,10 +97,12 @@ function GenerateNotification(n) {
     }
     const user = {
         name: n.SenderData.Name.toString(),
-        link: "/user/" + n.SenderData.User_ID,
+        link: "/profiles/" + n.SenderData.User_ID,
     };
 
     const div = D2.DivLink(link, "notification");
+    // these stay in this tab, without the hover popup
+    div.setAttribute("no-url-replace", "");
     div.style.setProperty("--ahue", type.accent);
     if (n.Read === 0) {
         div.classList.add("unread");

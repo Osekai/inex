@@ -204,8 +204,16 @@ export default class Rankings extends View {
             return;
         }
 
+        // a new search or option starts over, the url would still ask for the old page
+        if (!fromPagination) {
+            insertParam("ranking", page + 1);
+        }
+
         const data = response.content.data;
         if (data.length === 0) {
+            if (page === 0) {
+                this.paginations[0].setTotal(0);
+            }
             this.table.replaceChildren(D2.Div("ranking-empty", () => {
                 D2.Text("p", t`No results found`);
             }));

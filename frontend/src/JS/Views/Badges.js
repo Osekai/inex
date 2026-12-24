@@ -213,7 +213,8 @@ export default class Badges extends View {
             this.grid.grid.classList.remove("searchbegin");
         }, 100);
 
-        this.searchBar.addEventListener("keyup", () => {
+        // input, so pasting with the mouse searches too
+        this.searchBar.addEventListener("input", () => {
             this.grid.grid.classList.add("searchbegin");
             search();
         });

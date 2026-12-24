@@ -2,6 +2,17 @@ import { t } from "@lingui/core/macro";
 import { D2 } from "tirian";
 import { CurrentLanguage, Languages, SetLanguage } from "tirian/translations";
 import { GetSetting, SetSetting } from "tirian/utils";
+import { WeblateLink } from "tirian/weblate";
+import { CurrentUser } from "../Utils/User.js";
+
+// the framework's ones can't be extracted from here, so they're translated here
+WeblateLink.strings = {
+    title: t`Weblate account`,
+    description: t`Link it to get credited for your translations`,
+    link: t`Link Weblate`,
+    linkedTo: (username) => t`Linked to ${username}`,
+    unlink: t`Unlink`,
+};
 
 function CreateSetting(title, description, input) {
     return D2.Div("setting", () => {
@@ -132,4 +143,8 @@ export function InitSettings() {
             CreateOptions("global.profileLinks", "osekai", { osekai: "Osekai", osu: "osu!" });
         });
     });
+
+    if (CurrentUser() !== null) {
+        new WeblateLink(document.getElementById("settings"));
+    }
 }

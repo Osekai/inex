@@ -14,7 +14,13 @@ class AdvancedCodeField extends HTMLElement {
         }
         this.view = new EditorView({
             doc: this.pending,
-            extensions: [basicSetup, html(), EditorView.lineWrapping, dracula],
+            extensions: [
+                basicSetup, html(), EditorView.lineWrapping, dracula,
+                // bubbles so forms can tell something changed
+                EditorView.updateListener.of((update) => {
+                    if (update.docChanged) this.dispatchEvent(new Event("valuechange", { bubbles: true }));
+                }),
+            ],
             parent: this,
         });
     }

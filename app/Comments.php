@@ -101,11 +101,26 @@ class Comments
         ]);
     }
 
-    // what the comment is on, only medals can be commented on for now
+    // what the comment is on
     private static function Title($comment)
     {
         if ($comment["Target_Table"] == "Medals_Data") {
             return Medals::Get($comment["Target_ID"])["Name"];
+        }
+        if ($comment["Target_Table"] == "Profiles_Data") {
+            // not everyone is in our database, so fall back to something generic
+            $target = Connection::execSelect("SELECT Name FROM Merged_Users WHERE User_ID = ?", "i", [$comment["Target_ID"]]);
+            if (count($target) > 0) {
+                return $target[0]["Name"] . "'s profile";
+            }
+            return "a profile";
+        }
+        if ($comment["Target_Table"] == "Archive_Versions") {
+            $version = Connection::execSelect("SELECT Version FROM Archive_Versions WHERE ID = ?", "i", [$comment["Target_ID"]]);
+            if (count($version) > 0) {
+                return $version[0]["Version"];
+            }
+            return "a version on Archive";
         }
         $rows = Connection::execSelect(
             "SELECT Medals_Data.Name FROM Medals_Data INNER JOIN Medals_Configuration ON Medals_Configuration.Medal_ID = Medals_Data.Medal_ID WHERE Medals_Configuration.Solution LIKE ? AND Medals_Configuration.Solution LIKE ?",
@@ -162,6 +177,9 @@ class Comments
     {
         if ($comment["Target_Table"] == "Medals_Data") {
             return "/medals/" . $comment["Target_ID"];
+        }
+        if ($comment["Target_Table"] == "Archive_Versions") {
+            return "/archive/" . $comment["Target_ID"];
         }
         if ($comment["Target_Table"] == "Custom") {
             // whichever medal has it in its solution
