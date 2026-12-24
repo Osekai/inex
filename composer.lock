@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ed94a65a0208bdc8c0c225fa7cca0dd3",
+    "content-hash": "a8650f524c49f260f1ba932e217b08da",
     "packages": [
         {
             "name": "bramus/router",
@@ -2789,16 +2789,16 @@
         },
         {
             "name": "tirian/framework",
-            "version": "0.0.7",
+            "version": "0.0.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework.git",
-                "reference": "b37219c6ed703ce74c81cf013b3be41e8bae79cf"
+                "reference": "822cddb4f1bdff7970a72d8dff32c55dcdfe004d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UNTONE-DEVELOPMENT/tirian-framework/zipball/b37219c6ed703ce74c81cf013b3be41e8bae79cf",
-                "reference": "b37219c6ed703ce74c81cf013b3be41e8bae79cf",
+                "url": "https://api.github.com/repos/UNTONE-DEVELOPMENT/tirian-framework/zipball/822cddb4f1bdff7970a72d8dff32c55dcdfe004d",
+                "reference": "822cddb4f1bdff7970a72d8dff32c55dcdfe004d",
                 "shasum": ""
             },
             "require": {
@@ -2824,10 +2824,10 @@
                 ]
             },
             "support": {
-                "source": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework/tree/0.0.7",
+                "source": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework/tree/0.0.9",
                 "issues": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework/issues"
             },
-            "time": "2026-12-22T18:18:12+00:00"
+            "time": "2026-12-24T14:15:08+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

@@ -7,7 +7,7 @@
         }
     ],
     "require": {
-        "tirian/framework": "~0.0.7",
+        "tirian/framework": "~0.0.9",
         "jfcherng/php-diff": "^6.16"
     },
     "autoload": {
