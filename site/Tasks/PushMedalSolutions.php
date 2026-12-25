@@ -2,7 +2,7 @@
 
 namespace Site\Tasks;
 
-use App\Medals;
+use Site\DataControllers\Medals;
 use Tirian\Plugins\WeblateConnector\Sources;
 use Tirian\Plugins\WeblateConnector\WeblateConnector;
 use Tirian\Task;
@@ -14,7 +14,7 @@ class PushMedalSolutions extends Task
 
     function Run()
     {
-        // medal solutions live in their own component, the folder is the one app/Medals.php looks them up in
+        // medal solutions live in their own component, the folder is the one site/DataControllers/Medals.php looks them up in
         $this->Log(Sources::Push(WeblateConnector::DatabaseComponent(), "medal-solutions", [Medals::class, "SolutionStrings"]));
     }
 }

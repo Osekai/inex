@@ -1,6 +1,6 @@
 <?php
 
-use App\Profiles\Banners;
+use Site\DataControllers\Profiles\Banners;
 use Tirian\API\Response;
 use Tirian\Routing;
 

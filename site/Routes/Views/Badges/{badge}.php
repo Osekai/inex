@@ -1,6 +1,6 @@
 <?php
 
-use App\Badges;
+use Site\DataControllers\Badges;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Routing;
@@ -11,7 +11,10 @@ View::Script("Badges");
 // the js opens the badge, this is only for the embed
 $badge = null;
 if (isset(Routing::$arguments["badge"])) {
-    $badge = Badges::Get(Routing::$arguments["badge"]);
+    $response = Badges::Get(Routing::$arguments["badge"]);
+    if ($response->success) {
+        $badge = $response->content;
+    }
 }
 
 if ($badge === null) {

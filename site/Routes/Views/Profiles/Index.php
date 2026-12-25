@@ -1,6 +1,6 @@
 <?php
 
-use App\User;
+use Site\DataControllers\Users;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Plugins\Session\Session;
@@ -24,7 +24,7 @@ Embed::AddTags("profiles,user_profile,badges,graph,chart,goals");
 
         <?php
         if (Session::LoggedIn()) {
-            $you = User::Current();
+            $you = Users::Current();
             ?>
             <a href="/profiles/<?= intval($you['id']) ?>" class="your-profile">
                 <img src="https://a.ppy.sh/<?= intval($you['id']) ?>">

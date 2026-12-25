@@ -3,9 +3,9 @@
 require_once __DIR__ . '/vendor/autoload.php';
 
 use App\AdminAccess;
-use App\Auth;
 use App\Weblate;
 use Site\AppConfig;
+use Site\DataControllers\Users;
 use Tirian\App;
 use Tirian\Plugins\Admin\Admin;
 use Tirian\Plugins\Deploy\Deploy;
@@ -25,7 +25,7 @@ $app->Enable(Session::class);
 $app->Enable(Roles::class);
 $app->Enable(OauthLogin::class, [
     'provider' => 'osu',
-    'on_login' => [Auth::class, 'OnLogin'],
+    'on_login' => [Users::class, 'OnLogin'],
 ]);
 $app->Enable(Admin::class, [
     'provider' => AdminAccess::class,

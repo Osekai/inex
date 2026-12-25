@@ -5,7 +5,7 @@ import { Graph } from "../UI/Graph.js";
 import { MedalData } from "./MedalData.js";
 
 const COLLAPSED = "medals-extra-state";
-// same as OWNERS_PER_PAGE in App\Medals
+// same as OWNERS_PER_PAGE in Site\DataControllers\Medals
 const PAGE_SIZE = 100;
 
 // adoption and owners, plus the panels around them

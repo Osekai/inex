@@ -1,6 +1,6 @@
 <?php
 
-use App\Rankings;
+use Site\DataControllers\Rankings;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Routing;

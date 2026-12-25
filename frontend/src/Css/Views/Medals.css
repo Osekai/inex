@@ -1222,6 +1222,7 @@ body {
 }
 .medals__filter-options {
     flex: 0;
+    contain: size;
     overflow: hidden;
     opacity: 0;
     margin-left: -6px;

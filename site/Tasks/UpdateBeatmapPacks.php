@@ -2,7 +2,7 @@
 
 namespace Site\Tasks;
 
-use App\BeatmapPacks;
+use Site\DataControllers\Medals\BeatmapPacks;
 use Tirian\Task;
 
 class UpdateBeatmapPacks extends Task

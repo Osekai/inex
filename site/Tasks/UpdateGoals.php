@@ -2,7 +2,7 @@
 
 namespace Site\Tasks;
 
-use App\Profiles\Goals;
+use Site\DataControllers\Profiles\Goals;
 use Tirian\Database\Connection;
 use Tirian\Task;
 

@@ -1,6 +1,6 @@
 <?php
 
-use App\Profiles;
+use Site\DataControllers\Profiles;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Plugins\Roles\Roles;

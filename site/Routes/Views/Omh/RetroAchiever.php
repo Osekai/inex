@@ -1,6 +1,6 @@
 <?php
 
-use App\Medals;
+use Site\DataControllers\Medals;
 use Tirian\Database\Connection;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
@@ -61,7 +61,7 @@ $retroMedals = [
     "Jack of All Trades",
 ];
 
-$medals = Medals::All();
+$medals = Medals::GetAll()->content;
 
 // same order as eclipse (grouping desc, then ordering)
 usort($medals, function ($a, $b) {

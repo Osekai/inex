@@ -1,12 +1,12 @@
 <?php
 
 use App\Apps;
-use App\Notifications;
-use App\User;
+use Site\DataControllers\Notifications;
+use Site\DataControllers\Users;
 use Tirian\Config\FrameworkConfig;
 
 return function () {
-    $user = User::Current();
+    $user = Users::Current();
     $avatar = "https://osu.ppy.sh/assets/images/avatar-guest.8a2df920.png";
     if ($user !== null) {
         $avatar = $user["avatar_url"];

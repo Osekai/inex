@@ -1,7 +1,7 @@
 <?php
 
-use App\Medals;
-use App\User;
+use Site\DataControllers\Medals;
+use Site\DataControllers\Users;
 use Site\AppConfig;
 use Tirian\Database\Connection;
 use Tirian\Frontend\Embed;
@@ -12,7 +12,7 @@ use Tirian\Plugins\Translations\Translations;
 Embed::SetSiteName("Osekai");
 Embed::AddTags("achievements,osekai,solutions,tips,osu,medals,solution,osu!,osugame,game");
 
-$user = User::Current();
+$user = Users::Current();
 if ($user !== null) {
     $user["roles"] = Roles::For($user["id"]);
 }

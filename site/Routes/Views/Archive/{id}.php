@@ -1,7 +1,9 @@
 <?php
 
 use App\Archive;
-use App\Archive\Featured;
+use Site\DataControllers\Archive\Featured;
+use Site\DataControllers\Archive\Groups;
+use Site\DataControllers\Archive\Versions;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Permissions;
@@ -13,8 +15,8 @@ if (isset(Routing::$arguments["id"]) && !ctype_digit(Routing::$arguments["id"]))
     return 404;
 }
 
-$archive = Archive::GetAll();
-$groups = Archive::GetGroups();
+$archive = Versions::GetAll();
+$groups = Groups::GetAll();
 
 $cur_version = null;
 if (isset(Routing::$arguments["id"])) {

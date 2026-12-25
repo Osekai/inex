@@ -7,7 +7,7 @@ const SOLUTION = {
     attributes: ["advice", "important", "extra", "section", "ref"],
 };
 
-// a row from App\Medals::All(), with what the page knows about it
+// a row from Site\DataControllers\Medals::GetAll(), with what the page knows about it
 export class Medal {
     Obtained = false;
     // its button in the sidebar

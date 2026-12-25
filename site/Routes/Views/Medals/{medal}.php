@@ -1,7 +1,7 @@
 <?php
 
-use App\Medals;
-use App\User;
+use Site\DataControllers\Medals;
+use Site\DataControllers\Users;
 use Tirian\Database\Connection;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
@@ -10,8 +10,8 @@ use Tirian\Routing;
 
 // the js opens the medal, this is only for the embed
 $name = Routing::$arguments["medal"] ?? null;
-$medals = Medals::All();
-$user = User::Current();
+$medals = Medals::GetAll()->content;
+$user = Users::Current();
 
 View::Layout("Base");
 View::Script("Medals");

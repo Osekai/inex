@@ -1,6 +1,6 @@
 <?php
 
-use App\Auth;
+use Site\DataControllers\Users;
 use App\Osu\Api;
 use Tirian\Config\FrameworkConfig;
 use Tirian\Database\Connection;
@@ -25,6 +25,6 @@ if (isset($_GET["fresh"])) {
     Connection::execOperation("DELETE FROM Rankings_Users WHERE ID = ?", "i", [$user["id"]]);
 }
 
-Auth::Register($user["id"], $user["username"]);
+Users::Register($user["id"], $user["username"]);
 Session::Login($user["id"]);
 View::Redirect(Session::ReturnPath("/"));

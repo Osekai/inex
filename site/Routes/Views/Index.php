@@ -1,6 +1,6 @@
 <?php
 
-use App\Home\Donations;
+use Site\DataControllers\Donations;
 use App\Home\Member;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;

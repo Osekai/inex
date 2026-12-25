@@ -160,7 +160,7 @@ app.get('/banner/:userid/:id.png', async (req, res) => {
     }
 });
 
-// php sends this when a banner changes, see App\Profiles\Banners
+// php sends this when a banner changes, see Site\DataControllers\Profiles\Banners
 async function Invalidate(data) {
     var id = data.id;
     var userid = data.userid;
