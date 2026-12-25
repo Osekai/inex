@@ -42,7 +42,7 @@ $app->Enable(WeblateConnector::class, [
     'colour' => '#3d63c2',
     'texts' => ['linkText' => 'Your translations will be credited to your osu! account on Osekai.'],
     'database_component' => 'medal-solutions',
-    'source' => 'https://github.com/Osekai/inex/blob/main/',
+    'source' => 'https://github.com/Osekai/inex/blob/tirian/',
 ]);
 if (AppConfig::Get("USE_MEMCACHE")) {
     $app->Enable(Memcache::class);
