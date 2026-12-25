@@ -7,7 +7,7 @@
         }
     ],
     "require": {
-        "tirian/framework": "~1.0.0",
+        "tirian/framework": "~1.0.1",
         "jfcherng/php-diff": "^6.16",
         "aws/aws-sdk-php": "^3.415"
     },

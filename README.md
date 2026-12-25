@@ -19,7 +19,7 @@
 
 
 ##### PHP requirements:
-Composer should warn you about any missing ones, remember to run `composer install` after installing composer! You'll also need `curl`, `intl`, `mysqli` and `pdo_mysql`, which it won't warn you about.
+Composer should warn you about any missing ones, remember to run `composer install` after installing composer! You'll also need `curl`, `gd`, `intl`, `mysqli` and `pdo_mysql`, which it won't warn you about.
 
 ##### Optional Requirements:
 - Memcached (and `memcached` php extension)

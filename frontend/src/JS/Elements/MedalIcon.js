@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { D2, PageData } from "tirian";
 import { rgbToHsl, Timings } from "tirian/utils";
 import "../../Css/Elements/MedalIcon.css";
@@ -98,7 +99,7 @@ class MedalIcon extends HTMLElement {
     }
 
     ShowImage(url) {
-        this.base = D2.Image("base", url);
+        this.base = D2.Image("base", url, null, t`medal`);
         this.Show([["base-wrapper", this.base]]);
         this.WaitFor(this.base);
     }
