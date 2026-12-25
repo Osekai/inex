@@ -65,9 +65,8 @@ export default class Bio {
         let save;
         let previousParent = D2._currentParent;
         D2._currentParent = this.els.editor;
-        AdvancedTextFieldV2.SetStrings({loading: t`Loading editor...`});
+        AdvancedTextFieldV2.SetStrings({loading: t`Loading editor...`, resize: t`Resize editor`});
         field = document.createElement("advanced-text-field-v2");
-        field.setAttribute("height", "400px");
         this.els.editor.appendChild(field);
         field.setContent(this.main.profile.Bio);
 
