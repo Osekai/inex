@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "69848fc403d5d80c0aee352b3684b6a1",
+    "content-hash": "6062ac2e04c4f6d0746d83e9d6c712b6",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -3635,16 +3635,16 @@
         },
         {
             "name": "tirian/framework",
-            "version": "1.0.2",
+            "version": "1.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework.git",
-                "reference": "f188c24c472f5f24eece290a65472918ecd59a99"
+                "reference": "bab88a54c230760d78f92d0a1d20d9d5dc8ece5a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UNTONE-DEVELOPMENT/tirian-framework/zipball/f188c24c472f5f24eece290a65472918ecd59a99",
-                "reference": "f188c24c472f5f24eece290a65472918ecd59a99",
+                "url": "https://api.github.com/repos/UNTONE-DEVELOPMENT/tirian-framework/zipball/bab88a54c230760d78f92d0a1d20d9d5dc8ece5a",
+                "reference": "bab88a54c230760d78f92d0a1d20d9d5dc8ece5a",
                 "shasum": ""
             },
             "require": {
@@ -3671,10 +3671,10 @@
                 ]
             },
             "support": {
-                "source": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework/tree/1.0.2",
+                "source": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework/tree/1.0.3",
                 "issues": "https://github.com/UNTONE-DEVELOPMENT/tirian-framework/issues"
             },
-            "time": "2026-12-25T14:35:42+00:00"
+            "time": "2026-12-25T16:06:32+00:00"
         },
         {
             "name": "vlucas/phpdotenv",
