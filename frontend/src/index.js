@@ -10,16 +10,8 @@ import { InitBugReporter } from "./JS/UI/BugReporter.js";
 import { InitProcess } from "./JS/UI/Process.js";
 import { CurrentUser } from "./JS/Utils/User.js";
 
-// the site's own spinner instead of tirian's, it's in the Base layout
-D2.Loader = (small = true) => {
-    return D2.Div("loader-centered", (loader) => {
-        const spinner = document.getElementById("spinner").content.querySelector("svg").cloneNode(true);
-        if (small === true) {
-            spinner.classList.add("spinner-small");
-        }
-        loader.appendChild(spinner);
-    });
-};
+// the site's spinner is in the Base layout, D2 picks it up from there
+D2.LoaderClass = "loader-centered";
 
 const tirian = new Tirian();
 tirian.dragScroll = true;

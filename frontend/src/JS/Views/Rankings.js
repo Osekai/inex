@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { D2, DoRequestCache, PaginationEl, View } from "tirian";
-import { getParam, getSections, insertParam, removeParam, Timings } from "tirian/utils";
+import { getParam, getSections, groupBy, insertParam, removeParam, Timings } from "tirian/utils";
 import { RankingColumns } from "../Rankings/RankingColumns.js";
 import {
     GetCategoryLabel,
@@ -49,7 +49,7 @@ export default class Rankings extends View {
     // links to all the other rankings
     ShowPages() {
         const pages = document.getElementById("pages");
-        const categories = Map.groupBy(Object.keys(RankingTypes), (key) => RankingTypes[key].category);
+        const categories = groupBy(Object.keys(RankingTypes), (key) => RankingTypes[key].category);
         for (const [category, keys] of categories) {
             const name = category.toLowerCase().replaceAll(" ", "-");
             pages.appendChild(D2.CustomPlus("div", "test", {"otab-name": name}, () => {

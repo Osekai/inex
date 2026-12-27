@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { D2, DoRequest, Icons, View } from "tirian";
 import { PushToast } from "tirian/ui";
+import { groupBy } from "tirian/utils";
 import { GetCategoryLabel, GetTypeName, RankingTypes } from "../Rankings/RankingTypes.js";
 import "tirian/icons/lucide-thin.css";
 import "../../Css/Views/RankingsHome.css";
@@ -23,7 +24,7 @@ export default class RankingsHome extends View {
     }
 
     ShowCategories() {
-        const categories = Map.groupBy(Object.keys(RankingTypes), (key) => RankingTypes[key].category);
+        const categories = groupBy(Object.keys(RankingTypes), (key) => RankingTypes[key].category);
         for (const [category, keys] of categories) {
             document.getElementById("rankings-home-panels").appendChild(D2.Div("category-panel", () => {
                 D2.Div("", () => {

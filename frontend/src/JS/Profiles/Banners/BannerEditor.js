@@ -254,10 +254,7 @@ export class BannerEditor {
     static TrackLoad(iframe, outer) {
         let overlay = document.createElement("div");
         overlay.className = "banner-frame-loader";
-        // the site's spinner, it's in the Base layout
-        let spinner = document.getElementById("spinner").content.querySelector("svg").cloneNode(true);
-        spinner.classList.add("spinner-small");
-        overlay.appendChild(spinner);
+        overlay.appendChild(D2.Spinner(true));
         outer.appendChild(overlay);
         iframe.classList.add("loading");
 

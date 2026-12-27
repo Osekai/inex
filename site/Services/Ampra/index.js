@@ -94,10 +94,6 @@ export default class Ampra extends Service {
         return channel;
     }
 
-    SiteUrl() {
-        return this.config.URL.replace(/\/+$/, "");
-    }
-
     Connected() {
         const ws = this.client.ws;
         return this.client.isReady() && ws.shards.every((shard) => shard.status === Status.Ready);

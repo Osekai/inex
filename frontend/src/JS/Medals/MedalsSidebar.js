@@ -1,5 +1,5 @@
 import { D2 } from "tirian";
-import { GetSetting, OnSetting, SetSetting } from "tirian/utils";
+import { GetSetting, groupBy, OnSetting, SetSetting } from "tirian/utils";
 import { GamemodeName } from "../Utils/Gamemode.js";
 import { MedalData } from "./MedalData.js";
 import { MatchesSearch, ParseSearch } from "./MedalsSearch.js";
@@ -33,7 +33,7 @@ export class MedalsSidebar {
     // resolves once every icon is there
     Load() {
         const icons = [];
-        const groups = Map.groupBy(MedalData.Medals, (medal) => medal.Grouping);
+        const groups = groupBy(MedalData.Medals, (medal) => medal.Grouping);
         const names = [...groups.keys()].sort((a, b) => this.GroupOrder(a) - this.GroupOrder(b));
         this.element.replaceChildren(...names.map((name) => this.CreateGroup(name, groups.get(name), icons)));
 
@@ -60,7 +60,7 @@ export class MedalsSidebar {
     }
 
     CreateGroup(name, medals, icons) {
-        const gamemodes = Map.groupBy(medals, (medal) => medal.GamemodeKey());
+        const gamemodes = groupBy(medals, (medal) => medal.GamemodeKey());
         const header = D2.Text("h1", name);
         const group = D2.Div("medals__medal-section", header);
 
@@ -86,7 +86,7 @@ export class MedalsSidebar {
         this.delay += 0.01;
 
         // one grid for each Ordering, like on osu!
-        const grids = Map.groupBy(medals, (medal) => medal.Ordering);
+        const grids = groupBy(medals, (medal) => medal.Ordering);
         const order = [...grids.keys()].sort((a, b) => a - b);
         this.MakeCollapsible(section, header, group + "/" + GamemodeName(gamemode), () => {
             for (const ordering of order) {
