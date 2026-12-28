@@ -15,21 +15,30 @@ use Tirian\Plugins\Memcache\Memcache;
 
 class Profiles extends DataController
 {
-    static function Get($id, $gamemode = "") {
+    // banners can be a lot older, and don't have statistics_rulesets
+    static function Get($id, $gamemode = "", $banner = false) {
         if(is_object($id)) return new Response(true, "Probably already a user", $id);
 
         // osu api calls catch "fruits"
         if ($gamemode == "catch") $gamemode = "fruits";
 
         $x = new Timings("profiles_fetch");
-        $user = Memcache::Layer("profiles_user_fetch_" . $id . "_" . $gamemode, function() use ($id, $gamemode) {
-            $user = Api::FindUser($id, $gamemode);
-            if (!is_array($user)) return $user;
+        if ($banner) {
+            $user = Memcache::Layer("profiles_banner_fetch_" . $id . "_" . $gamemode, function() use ($id, $gamemode) {
+                return Api::FindUser($id, $gamemode);
+            }, 1800);
+        } else {
+            // short, people refresh to see their new medals
+            $user = Memcache::Layer("profiles_user_fetch_" . $id . "_" . $gamemode, function() use ($id, $gamemode) {
+                // the single user endpoint doesn't have per mode stats, goals need them
+                if (ctype_digit((string)$id)) return Api::UserWithRulesets($id, $gamemode);
 
-            // the single user endpoint doesn't have per mode stats, goals need them
-            $user['statistics_rulesets'] = Api::GetUserRulesets($user['id']);
-            return $user;
-        });
+                $user = Api::FindUser($id, $gamemode);
+                if (!is_array($user)) return $user;
+                $user['statistics_rulesets'] = Api::GetUserRulesets($user['id']);
+                return $user;
+            }, 10);
+        }
         $x->Finish();
 
         // the osu api gives back a non array when the user is missing

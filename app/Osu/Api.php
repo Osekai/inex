@@ -30,6 +30,19 @@ class Api
         return self::Get("/users/" . rawurlencode($idOrName) . "/" . $gamemode);
     }
 
+    // FindUser and GetUserRulesets at the same time, only works with an id
+    static function UserWithRulesets($id, $gamemode = "")
+    {
+        if (!in_array($gamemode, ["osu", "taiko", "fruits", "mania"], true)) {
+            $gamemode = "";
+        }
+        [$user, $users] = self::GetMany(["/users/" . (int)$id . "/" . $gamemode, "/users?ids[]=" . (int)$id]);
+        if ($user !== null) {
+            $user["statistics_rulesets"] = $users["users"][0]["statistics_rulesets"] ?? null;
+        }
+        return $user;
+    }
+
     // every mode's statistics, only the many users endpoint has them
     static function GetUserRulesets($id)
     {
@@ -63,28 +76,62 @@ class Api
 
     private static function Get($path)
     {
+        return self::GetMany([$path])[0];
+    }
+
+    // all at once, the answers are in the same order as the paths
+    private static function GetMany($paths)
+    {
         $token = self::Token();
         if ($token === null) {
-            return null;
+            return array_fill(0, count($paths), null);
         }
 
         $timing = new Timings("osu! api");
-        $timing->SetDescription(e($path));
-        $curl = curl_init("https://osu.ppy.sh/api/v2" . $path);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($curl, CURLOPT_TIMEOUT, 15);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, ["Accept: application/json", "Authorization: Bearer " . $token]);
-        $body = curl_exec($curl);
-        $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $timing->SetDescription(e(implode(", ", $paths)));
+        $multi = curl_multi_init();
+        $curls = [];
+        foreach ($paths as $path) {
+            $curl = curl_init("https://osu.ppy.sh/api/v2" . $path);
+            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($curl, CURLOPT_TIMEOUT, 15);
+            curl_setopt($curl, CURLOPT_HTTPHEADER, ["Accept: application/json", "Authorization: Bearer " . $token]);
+            curl_multi_add_handle($multi, $curl);
+            $curls[] = $curl;
+        }
+
+        do {
+            $code = curl_multi_exec($multi, $running);
+            if ($running > 0) {
+                curl_multi_select($multi);
+            }
+        } while ($running > 0 && $code == CURLM_OK);
         $timing->Finish();
 
-        if ($body === false || $status != 200) {
-            if ($status != 404) {
-                error_log("osu! api: $path answered $status");
+        // a timeout halfway through still has a 200, only this says it failed
+        $failed = [];
+        while ($info = curl_multi_info_read($multi)) {
+            if ($info["result"] != CURLE_OK) {
+                $failed[] = $info["handle"];
             }
-            return null;
         }
-        return json_decode($body, true);
+
+        $answers = [];
+        foreach ($curls as $i => $curl) {
+            $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+            $body = curl_multi_getcontent($curl);
+            curl_multi_remove_handle($multi, $curl);
+
+            if (in_array($curl, $failed, true) || $status != 200) {
+                if ($status != 404) {
+                    error_log("osu! api: " . $paths[$i] . " answered $status");
+                }
+                $answers[] = null;
+                continue;
+            }
+            $answers[] = json_decode($body, true);
+        }
+        return $answers;
     }
 
     private static function Token()

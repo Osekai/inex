@@ -35,7 +35,7 @@ class Banners extends DataController
         $data = $data[0];
 
         $theme = Connection::execSelect("SELECT * FROM Profiles_Banners_Themes WHERE `Key` = ?", "s", [$data['Theme_Key']])[0];
-        $userData = Profiles::Get($data['User_ID'], $data['Gamemode'] ?? "");
+        $userData = Profiles::Get($data['User_ID'], $data['Gamemode'] ?? "", true);
         // restricted or deleted on osu!, there's nothing to draw
         if (!$userData->success) return new Response(false, "not found");
         $data['User'] = $userData->content;
@@ -128,7 +128,7 @@ class Banners extends DataController
             "Theme_Key" => $theme['Key'],
             "Settings" => $settings,
             "Gamemode" => $gamemode,
-            "User" => Profiles::Get($userId, $gamemode)->content,
+            "User" => Profiles::Get($userId, $gamemode, true)->content,
             "Theme" => $theme,
         ];
 
