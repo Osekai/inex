@@ -12,6 +12,11 @@ function LoadIcons() {
         icons = fetch(PageData("medal-icons")).then((response) => {
             const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
             return new Response(stream).json();
+        }, (e) => {
+            // no connection, the pngs are used instead and the next icon tries again
+            icons = null;
+            console.warn("Couldn't load the medal icons", e);
+            return { medals: {}, bases: {} };
         }).finally(() => {
             timing.End();
         });

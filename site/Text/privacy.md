@@ -1,7 +1,7 @@
 # Osekai Privacy Policy
 
 **Effective Date:** 5th July, 2026
-**Last Updated:** 5th July, 2026
+**Last Updated:** 28th December, 2026
 
 Osekai ("the service") is operated by UNTONE ("we," "us," "our"). This Privacy Policy explains how we collect, use, and share your personal data when you use Osekai.
 
@@ -21,6 +21,9 @@ We collect only the data needed to operate and improve the platform. This includ
 - Profile data (e.g. timeline entries, goals)
 - Content you submit, such as comments and beatmap suggestions
 - Other data generated through your use of the platform's features
+- Usage data: pages and features you use, when, how long they took to load, the page or site you came from, your browser and device type, your country, and your user ID if you're logged in
+
+If you're not logged in, we count visits using a code made from your IP address and browser. It changes every day and can't be turned back into your IP address, which isn't saved with your usage data.
 
 ## 2. How Your Data is Used
 
@@ -31,6 +34,9 @@ We use your data to:
 - Allow social interaction between users (comments, suggestions)
 - Handle account login and sessions
 - Keep the platform functioning smoothly and securely
+- Understand how Osekai is used, so we can fix and improve it
+
+We collect usage data ourselves, on our own servers, and don't use it for advertising or share it with anyone. Our legal basis for it is legitimate interests: knowing what's used, what's slow and what's broken.
 
 We do not sell or rent your personal data.
 
@@ -50,6 +56,7 @@ We also use localStorage for local preferences (not used for tracking or analyti
 
 - Data is stored via Cloudflare
 - You can delete comments and submitted content; these are typically removed from storage within 1–4 weeks
+- Usage data is kept for as long as Osekai runs, so we can compare over time
 - Account deletion is available by request (email us). When deleted, your data and content will be removed, unless retention is legally required
 
 ## 6. Third-Party Services

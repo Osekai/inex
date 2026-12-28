@@ -64,7 +64,7 @@ body {
     position: fixed;
     bottom: 30px;
     right: 30px;
-    width: 100vw;
+    width: calc(100vw - 60px);
     max-width: 400px;
     display: flex;
     flex-direction: column;
@@ -92,6 +92,9 @@ body {
         width: 100%;
         backdrop-filter: blur(10px);
         .alert-content {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
             color: inherit;
             padding: 20px;
             h1 {

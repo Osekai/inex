@@ -69,6 +69,10 @@ export default class Banners {
 
     async loadList(openId = null) {
         let userBanners = await DoRequest("POST", "/api/profiles/" + this.main.profile.User.id + "/banners/all");
+        // not always json, even when the request worked
+        if (userBanners?.success !== true) {
+            return;
+        }
         this.userBanners = userBanners['content'];
 
         this.els.list.innerHTML = "";

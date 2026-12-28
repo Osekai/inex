@@ -3,11 +3,13 @@
 require_once __DIR__ . '/vendor/autoload.php';
 
 use App\AdminAccess;
+use App\Analytics;
 use App\Weblate;
 use Site\AppConfig;
 use Site\DataControllers\Users;
 use Tirian\App;
 use Tirian\Plugins\Admin\Admin;
+use Tirian\Plugins\CycloneAnalytics\CycloneAnalytics;
 use Tirian\Plugins\Deploy\Deploy;
 use Tirian\Plugins\ErrorCollector\ErrorCollector;
 use Tirian\Plugins\Memcache\Memcache;
@@ -31,6 +33,9 @@ $app->Enable(Admin::class, [
     'provider' => AdminAccess::class,
 ]);
 $app->Enable(ErrorCollector::class);
+$app->Enable(CycloneAnalytics::class, [
+    'provider' => Analytics::class,
+]);
 $app->Enable(Deploy::class);
 $app->Enable(Translations::class, [
     'languages' => require __DIR__ . '/app/Languages.php',
