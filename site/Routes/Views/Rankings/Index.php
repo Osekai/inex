@@ -1,5 +1,7 @@
 <?php
 
+use Site\DataControllers\Rankings;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 
@@ -7,7 +9,37 @@ View::Layout("Base");
 View::Script("RankingsHome");
 
 Embed::SetTitle(trText("Osekai Rankings • The best alternative ranking for osu!"));
-Embed::SetDescription(trText("the best place to find alternative osu! rankings for medals, ranked maps, and more!"));
+Embed::SetDescription(trText("Explore interactive player rankings across medals, mapping, all-mode pp, and more"));
+
+if (DiscordCard::Wanted()) {
+    $top = function ($rows, $column, $after = "") {
+        $lines = [];
+        foreach (array_slice($rows, 0, 5) as $row) {
+            $lines[] = $row["Rank"] . ". " . DiscordCard::Link($row["Name"], "/profiles/" . $row["ID"]) . " · **" . number_format((float)$row[$column]) . $after . "**";
+        }
+        return implode("\n", $lines);
+    };
+
+    $card = new DiscordCard("#47b4eb");
+    $card->Header("Osekai Rankings", "/rankings", [], "", null, "", DiscordCard::Escape(Embed::$description));
+    $card->Gallery([["url" => "/img/home/apps/rankings.png"]]);
+    $card->Line();
+
+    $card->LongText("### " . DiscordCard::Link(trText("Medals"), "/rankings/medals_users") . "\n" . $top(Rankings::Top("medals_users"), "Count_Medals"));
+    $card->Line();
+    $card->Fold("All Mode pp", trText("Standard Deviation"), function ($card) use ($top) {
+        $card->LongText($top(Rankings::Top("pp", "stdev"), "PP_Stdev", "pp"));
+    });
+    $card->Fold(trText("Mapsets"), "Ranked", function ($card) use ($top) {
+        $card->LongText($top(Rankings::Top("mapsets", "ranked"), "Count_Maps_Ranked"));
+    });
+    $card->Fold(trText("Badges"), "", function ($card) use ($top) {
+        $card->LongText($top(Rankings::Top("badges"), "Count_Badges"));
+    });
+
+    $card->Buttons([trText("View rankings") => "/rankings"]);
+    Embed::SetDiscordCard($card);
+}
 ?>
 <div class="page-container-inner rankings-home">
     <div>

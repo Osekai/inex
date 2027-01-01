@@ -1,6 +1,7 @@
 <?php
 
 use Site\DataControllers\Rankings;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Routing;
@@ -63,6 +64,56 @@ switch ($ranking) {
         Embed::SetTitle("Osekai Rankings / All Mode / " . trText("Playtime"));
         Embed::SetDescription(trText("users ranked by playtime - total and standard deviated!"));
         break;
+}
+
+if (DiscordCard::Wanted()) {
+    // the first type is the default, like in RankingTypes.js
+    $cardRankings = [
+        "medals_users" => ["columns" => ["" => "Count_Medals"]],
+        "medals_rarity" => ["columns" => ["" => "Frequency"], "times" => 100, "decimals" => 4, "after" => "%"],
+        "pp" => ["columns" => ["stdev" => "PP_Stdev", "total" => "PP_Total"], "after" => "pp"],
+        "level" => ["columns" => ["stdev" => "Level_Stdev", "total" => "Level_Total"], "decimals" => 2],
+        "accuracy" => ["columns" => ["stdev" => "Accuracy_Stdev", "total" => "Accuracy_Total"], "decimals" => 2],
+        "replays" => ["columns" => ["" => "Count_Replays_Watched"]],
+        "mapsets" => ["columns" => ["ranked" => "Count_Maps_Ranked", "loved" => "Count_Maps_Loved"]],
+        "subscribers" => ["columns" => ["" => "Count_Subscribers"]],
+        "badges" => ["columns" => ["" => "Count_Badges"]],
+        "playtime" => ["columns" => ["stdev" => "Play_Time_Stdev", "total" => "Play_Time_Total"], "times" => 1 / 60, "after" => "h"],
+    ];
+    $typeNames = [
+        "" => "",
+        "stdev" => trText("Standard Deviation"),
+        "total" => trText("Total"),
+        "ranked" => "Ranked",
+        "loved" => "Loved",
+    ];
+    $cardRanking = $cardRankings[$ranking];
+    $type = array_key_first($cardRanking["columns"]);
+    $url = "/rankings/" . $ranking;
+    if (is_string($_GET["type"] ?? null) && isset($cardRanking["columns"][$_GET["type"]])) {
+        $type = $_GET["type"];
+        $url .= "?type=" . $type;
+    }
+
+    $lines = [];
+    foreach (Rankings::Top($ranking, $type) as $row) {
+        $link = "/profiles/" . ($row["ID"] ?? "");
+        if ($ranking === "medals_rarity") {
+            $link = "/medals/" . $row["Medal_ID"];
+        }
+        $value = (float)$row[$cardRanking["columns"][$type]] * ($cardRanking["times"] ?? 1);
+        $lines[] = $row["Rank"] . ". " . DiscordCard::Link($row["Name"], $link) . " · **" . number_format($value, $cardRanking["decimals"] ?? 0) . ($cardRanking["after"] ?? "") . "**";
+    }
+
+    $card = new DiscordCard("#47b4eb");
+    $card->Header(Embed::$title, $url, [], "", null, "", DiscordCard::Escape(Embed::$description));
+    if ($typeNames[$type] !== "") {
+        $card->Small("**" . $typeNames[$type] . "**");
+    }
+    $card->Line();
+    $card->Text(implode("\n", $lines));
+    $card->Buttons([trText("View ranking") => $url]);
+    Embed::SetDiscordCard($card);
 }
 
 ?>

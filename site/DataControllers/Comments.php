@@ -8,6 +8,7 @@ use Site\AppConfig;
 use Tirian\API\Response;
 use Tirian\Data\DataController;
 use Tirian\Database\Connection;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
 use Tirian\Plugins\Roles\Roles;
 use Tirian\Plugins\Session\Session;
@@ -46,6 +47,23 @@ class Comments extends DataController
             return new Response(true, "ok", self::Fetch("Common_Comments.Target_Table = ? AND Common_Comments.Target_ID = ? AND Common_Comments.Parent_Comment_ID IS NULL", "si", [$table, $id]));
         }
         return new Response(true, "ok", self::Fetch("Common_Comments.Target_Table = ? AND Common_Comments.Target_ID = ? AND Common_Comments.Parent_Comment_ID = ?", "sii", [$table, $id, $parent]));
+    }
+
+    static function ForCard($id, $table)
+    {
+        $texts = [];
+        foreach (array_slice(self::GetFor($id, $table)->content, 0, 3) as $comment) {
+            $name = "**" . DiscordCard::Link($comment["Username"] ?? trText("Unknown"), "/profiles/" . $comment["User_ID"]) . "**";
+            if ($comment["VoteCount"] > 0) {
+                $name .= " · +" . $comment["VoteCount"];
+            }
+            $text = trim(preg_replace('/\s+/u', " ", $comment["Text"]));
+            if (mb_strlen($text) > 200) {
+                $text = rtrim(mb_substr($text, 0, 199)) . "…";
+            }
+            $texts[] = $name . "\n> " . DiscordCard::Escape($text);
+        }
+        return $texts;
     }
 
     private static function Fetch($where, $types, $values)

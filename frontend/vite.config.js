@@ -89,7 +89,10 @@ export default tirian({
     },
     build: {
         rollupOptions: {
-            input: getThemeEntries(),
+            input: {
+                ...getThemeEntries(),
+                "medal-graph": fileURLToPath(new URL("./src/JS/Medals/MedalGraph.js", import.meta.url)),
+            },
         },
     },
 }, keepTesseractNames);

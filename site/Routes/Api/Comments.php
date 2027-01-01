@@ -11,7 +11,7 @@ use Tirian\Plugins\Session\Session;
 // /api/comments/...
 class Comments extends ApiRoutes
 {
-    #[API(path: '{table}/{id}/get')]
+    #[API(method: 'GET|POST', path: '{table}/{id}/get')]
     function Get($table, $id)
     {
         $parent = null;

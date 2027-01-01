@@ -6,6 +6,7 @@ use App\Osu\Api;
 use Tirian\API\Response;
 use Tirian\Data\DataController;
 use Tirian\Database\Connection;
+use Tirian\Plugins\Memcache\Memcache;
 
 class Rankings extends DataController
 {
@@ -309,6 +310,13 @@ ORDER BY Play_Time_Stdev DESC";
         }
 
         return new Response(true, "ok", ["data" => $data, "max" => $totalCount, "sql" => $rankedSQL, "params" => $allParams, "types" => $allTypes]);
+    }
+
+    static function Top($rankingType, $type = "")
+    {
+        return Memcache::Layer("rankings_card_" . $rankingType . "_" . $type, function () use ($rankingType, $type) {
+            return self::Get($rankingType, ["type" => $type], 10)->content["data"];
+        }, 600);
     }
 
     // $id can be a username too

@@ -359,6 +359,64 @@ class Medals extends DataController
         return new Response(true, "Success", $suggestions);
     }
 
+    // old votes don't have a date, so they use the one of their comment or beatmap
+    static function Popular($days, $limit)
+    {
+        return Connection::execSelect("
+            SELECT Medals_Data.Medal_ID, Medals_Data.Name, SUM(Activity.Score) AS Score
+            FROM (
+                -- or one long argument wins
+                SELECT Target_ID AS Medal_ID, COUNT(DISTINCT User_ID) * 2 AS Score
+                FROM Common_Comments
+                WHERE Target_Table = 'Medals_Data' AND Deleted = 0 AND Date > DATE_SUB(NOW(), INTERVAL ? DAY)
+                GROUP BY Target_ID
+
+                UNION ALL
+
+                SELECT Medal_ID, COUNT(*) * 3 AS Score
+                FROM Medals_Beatmaps
+                WHERE Deleted = 0 AND Beatmap_Submitted_Date > DATE_SUB(NOW(), INTERVAL ? DAY)
+                GROUP BY Medal_ID
+
+                UNION ALL
+
+                SELECT Common_Comments.Target_ID AS Medal_ID, COUNT(*) AS Score
+                FROM Common_Comments
+                INNER JOIN Common_Votes ON Common_Votes.Target_Table = 'Common_Comments' AND Common_Votes.Target_ID = Common_Comments.ID
+                WHERE Common_Comments.Target_Table = 'Medals_Data' AND Common_Comments.Deleted = 0
+                    AND COALESCE(Common_Votes.Date, Common_Comments.Date) > DATE_SUB(NOW(), INTERVAL ? DAY)
+                GROUP BY Common_Comments.Target_ID
+
+                UNION ALL
+
+                SELECT Medals_Beatmaps.Medal_ID, COUNT(*) AS Score
+                FROM Medals_Beatmaps
+                INNER JOIN Common_Votes ON Common_Votes.Target_Table = 'Medals_Beatmaps' AND Common_Votes.Target_ID = Medals_Beatmaps.ID
+                WHERE Medals_Beatmaps.Deleted = 0
+                    AND COALESCE(Common_Votes.Date, Medals_Beatmaps.Beatmap_Submitted_Date) > DATE_SUB(NOW(), INTERVAL ? DAY)
+                GROUP BY Medals_Beatmaps.Medal_ID
+            ) Activity
+            INNER JOIN Medals_Data ON Medals_Data.Medal_ID = Activity.Medal_ID
+            GROUP BY Medals_Data.Medal_ID, Medals_Data.Name
+            ORDER BY Score DESC, Medals_Data.Medal_ID DESC
+            LIMIT ?
+        ", "iiiii", [$days, $days, $days, $days, $limit], "medals_popular_activity_" . $days . "_" . $limit, 3600);
+    }
+
+    static function MostDiscussed($days, $limit)
+    {
+        return Connection::execSelect("
+            SELECT Medals_Data.Medal_ID, Medals_Data.Name, COUNT(*) AS Count
+            FROM Common_Comments
+            INNER JOIN Medals_Data ON Medals_Data.Medal_ID = Common_Comments.Target_ID
+            WHERE Common_Comments.Target_Table = 'Medals_Data' AND Common_Comments.Deleted = 0
+                AND Common_Comments.Date > DATE_SUB(NOW(), INTERVAL ? DAY)
+            GROUP BY Medals_Data.Medal_ID, Medals_Data.Name
+            ORDER BY Count DESC
+            LIMIT ?
+        ", "ii", [$days, $limit], "medals_discussed_" . $days . "_" . $limit, 3600);
+    }
+
     static function GetFor($userId)
     {
         $tracked = Connection::execSelect("SELECT ID FROM Rankings_Users WHERE ID = ? AND Is_Restricted = 0", "i", [$userId]);

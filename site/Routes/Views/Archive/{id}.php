@@ -1,10 +1,13 @@
 <?php
 
 use App\Archive;
+use App\Text;
 use Site\DataControllers\Archive\Featured;
 use Site\DataControllers\Archive\Groups;
 use Site\DataControllers\Archive\Versions;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
+use Tirian\Frontend\Markdown;
 use Tirian\Frontend\View;
 use Tirian\Permissions;
 use Tirian\Plugins\Session\Session;
@@ -39,12 +42,141 @@ if (isset($_GET['legacy'])) {
 
 if ($cur_version == null) {
     Embed::SetTitle("Osekai Archive");
-    Embed::SetDescription(trText("archiving osu! versions from 2007 to now"));
+    Embed::SetDescription(trText("Explore and download a dedicated archive of past osu! versions, from 2007 to now!"));
+
+    if (DiscordCard::Wanted()) {
+        $published = [];
+        $downloads = 0;
+        $archivers = [];
+        foreach ($archive->content as $version) {
+            if ($version['Published'] != 1) continue;
+            $published[] = $version;
+            $downloads += (int)$version['Analytics_Downloads'];
+            if ($version['Meta_Archiver_ID'] !== null) {
+                $archivers[$version['Meta_Archiver_ID']] = true;
+            }
+        }
+
+        $link = function ($version, $after = "") {
+            return ["text" => trim($version['Meta_Name'] . " " . $version['Version']), "url" => "/archive/" . $version['ID'], "after" => $after];
+        };
+
+        $card = new DiscordCard("#4763eb");
+        $card->Header("Osekai Archive", "/archive", [], "", null, "", DiscordCard::Escape(Embed::$description));
+        $card->Gallery([["url" => "/img/home/apps/archive.png"]]);
+        $card->Small(implode(" · ", [
+            "**" . trText("{count, plural, one {# version} other {# versions}}", ["count" => count($published)]) . "**",
+            trText("{count, plural, one {# download} other {# downloads}}", ["count" => $downloads]),
+            trText("{count, plural, one {# archiver} other {# archivers}}", ["count" => count($archivers)]),
+        ]));
+        $card->Line();
+
+        $popular = $published;
+        usort($popular, function ($a, $b) {
+            return $b['Analytics_Downloads'] <=> $a['Analytics_Downloads'];
+        });
+        $links = [];
+        foreach (array_slice($popular, 0, 5) as $version) {
+            $links[] = $link($version, "(" . trText("{count, plural, one {# download} other {# downloads}}", ["count" => (int)$version['Analytics_Downloads']]) . ")");
+        }
+        if (count($links) > 0) {
+            $card->LongText("### " . trText("Most Downloaded"));
+            $card->LinkList($links);
+            $card->Line();
+        }
+
+        $links = [];
+        foreach (Featured::GetActive()->content as $feature) {
+            $links[] = $link(["ID" => $feature['Version_ID']] + $feature);
+        }
+        $card->Fold(trText("Featured"), "", function ($card) use ($links) {
+            $card->LinkList(array_slice($links, 0, 5));
+        });
+
+        $recent = [];
+        foreach ($published as $version) {
+            if ($version['Meta_Archival_Date'] !== null) {
+                $recent[] = $version;
+            }
+        }
+        usort($recent, function ($a, $b) {
+            return $b['Meta_Archival_Date'] <=> $a['Meta_Archival_Date'];
+        });
+        $links = array_map($link, array_slice($recent, 0, 5));
+        $card->Fold(trText("Recently Added"), "", function ($card) use ($links) {
+            $card->LinkList($links);
+        });
+
+        $links = [];
+        foreach ($published as $version) {
+            if (substr($version['Release_Date'], 5, 5) === date("m-d")) {
+                $links[] = $link($version, "(" . substr($version['Release_Date'], 0, 4) . ")");
+            }
+        }
+        $card->Fold(trText("On This Day"), "", function ($card) use ($links) {
+            $card->LinkList(array_slice($links, 0, 10));
+        });
+
+        $card->Buttons([trText("Browse versions") => "/archive"]);
+        Embed::SetDiscordCard($card);
+    }
 } else {
     Embed::SetTitle("Osekai Archive / " . $cur_version['Version']);
     Embed::SetDescription(trText("osu! {version}, released {date}", ["version" => $cur_version['Version'], "date" => $cur_version['Release_Date']]));
     if ($cur_version['Thumbnail'] != null) {
         Embed::SetImage($cur_version['Thumbnail']);
+    }
+
+    if ($cur_version['Published'] == 1 && DiscordCard::Wanted()) {
+        $full = Versions::Get($cur_version['ID'])->content;
+        $url = "/archive/" . $full['ID'];
+
+        $title = $full['Version'];
+        if ($full['Meta_Name'] != null) {
+            $title = $full['Meta_Name'] . " " . $full['Version'];
+        }
+
+        $images = [];
+        foreach ($full['Screenshots'] as $screenshot) {
+            $images[] = [
+                "url" => $screenshot['Thumb'],
+                "alt" => $screenshot['Game_Screen'],
+            ];
+        }
+
+        $card = new DiscordCard("#4763eb");
+        $card->Header($title, $url);
+        $card->Gallery(array_slice($images, 0, DiscordCard::MAX_IMAGES));
+
+        $info = [];
+        foreach ($groups->content as $group) {
+            if ($group['ID'] == $full['Group_ID']) {
+                $info[] = "**" . DiscordCard::Escape($group['Group_Name']) . "**";
+            }
+        }
+        $info[] = trText("{count, plural, one {# download} other {# downloads}}", ["count" => (int)$full['Analytics_Downloads']]);
+        $info[] = trText("{count, plural, one {# view} other {# views}}", ["count" => (int)$full['Analytics_Views']]);
+        $card->Small(implode(" · ", $info));
+        $card->Line();
+
+        $card->Fold(trText("Description"), "", function ($card) use ($full) {
+            foreach (Text::DiscordBlocks(Markdown::Parse($full['Meta_Description'], false)) as $block) {
+                $card->LongText($block);
+            }
+        });
+        $card->Buttons([trText("View version") => $url]);
+
+        // midnight would be the day before west of the uk
+        $released = DiscordCard::Date(strtotime($full['Release_Date'] . " 12:00 UTC"));
+        if ($full['Archiver_Name'] != null) {
+            $card->Small(trText("Released {date}, archived by {user}", [
+                "date" => $released,
+                "user" => DiscordCard::Link($full['Archiver_Name'], "/profiles/" . $full['Meta_Archiver_ID']),
+            ]));
+        } else {
+            $card->Small(trText("Released {date}", ["date" => $released]));
+        }
+        Embed::SetDiscordCard($card);
     }
 }
 

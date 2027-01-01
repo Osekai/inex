@@ -1,0 +1,27 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Outfit", sans-serif;
+}
+
+body {
+    --col-d0: #3f3f46;
+    --col-d1: #242429;
+    --col-d2: #242429;
+    --col-text-l2: #b5bac1;
+    --col-text-l3: #949ba4;
+    width: 550px;
+    height: 200px;
+
+    .graph-outer {
+        height: 200px;
+        border: none;
+        border-radius: 0px;
+        pointer-events: none;
+    }
+
+    .graph-y-axis {
+        width: 52px;
+    }
+}

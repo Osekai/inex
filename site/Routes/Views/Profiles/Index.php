@@ -1,6 +1,9 @@
 <?php
 
+use Site\DataControllers\Profiles\Leaderboard;
+use Site\DataControllers\Profiles\Visits;
 use Site\DataControllers\Users;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Plugins\Session\Session;
@@ -9,8 +12,43 @@ View::Layout("Base");
 View::Script("ProfilesHome");
 
 Embed::SetTitle("Osekai Profiles");
-Embed::SetDescription(trText("Check out Osekai Profiles! Featuring stats, medals, goals, timeline, and more, for every single osu! user!"));
+Embed::SetDescription(trText("Get in-depth information about your osu! profile, map out your past in a timeline, and create future goals!"));
 Embed::AddTags("profiles,user_profile,badges,graph,chart,goals");
+
+if (DiscordCard::Wanted()) {
+    $card = new DiscordCard("#4789eb");
+    $card->Header("Osekai Profiles", "/profiles", [], "", null, "", DiscordCard::Escape(Embed::$description));
+    $card->Gallery([["url" => "/img/home/apps/profiles.png"]]);
+    $card->Line();
+
+    $links = [];
+    foreach (Visits::MostVisited(10, 14)->content as $row) {
+        if ($row["Name"] === null) continue;
+        $links[] = ["text" => $row["Name"], "url" => "/profiles/" . $row["User_ID"], "after" => "(" . trText("{count, plural, one {# view} other {# views}}", ["count" => (int)$row["Visits"]]) . ")"];
+    }
+    if (count($links) > 0) {
+        $card->LongText("### " . trText("Most Viewed"));
+        $card->LinkList(array_slice($links, 0, 5));
+        $card->Line();
+    }
+
+    $top = function ($rows, $after = "") {
+        $lines = [];
+        foreach (array_slice($rows, 0, 5) as $row) {
+            $lines[] = $row["Rank"] . ". " . DiscordCard::Link($row["Name"], "/profiles/" . $row["ID"]) . " · **" . number_format((float)$row["Value"]) . $after . "**";
+        }
+        return implode("\n", $lines);
+    };
+    $card->Fold(trText("Performance"), "All-Mode", function ($card) use ($top) {
+        $card->LongText($top(Leaderboard::Get("")->content, "spp"));
+    });
+    $card->Fold(trText("Medals"), "", function ($card) use ($top) {
+        $card->LongText($top(Leaderboard::Get("", "medals")->content));
+    });
+
+    $card->Buttons([trText("Find a profile") => "/profiles"]);
+    Embed::SetDiscordCard($card);
+}
 ?>
 
 <div class="page-container-inner profiles-home" no-url-replace>

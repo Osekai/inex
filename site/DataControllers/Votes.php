@@ -23,7 +23,7 @@ class Votes extends DataController
             Connection::execOperation("DELETE FROM Common_Votes WHERE Target_ID = ? AND Target_Table = ? AND User_ID = ?", "isi", $values);
             return new Response(true, "vote_remove", "vote_remove");
         }
-        Connection::execOperation("INSERT IGNORE INTO Common_Votes (Target_ID, Target_Table, User_ID) VALUES (?, ?, ?)", "isi", $values);
+        Connection::execOperation("INSERT IGNORE INTO Common_Votes (Target_ID, Target_Table, User_ID, Date) VALUES (?, ?, ?, NOW())", "isi", $values);
         return new Response(true, "vote_add", "vote_add");
     }
 

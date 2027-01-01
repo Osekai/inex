@@ -1,6 +1,8 @@
 <?php
 
 use Site\DataControllers\Badges;
+use Site\DataControllers\Rankings;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
 use Tirian\Frontend\View;
 use Tirian\Routing;
@@ -19,7 +21,53 @@ if (isset(Routing::$arguments["badge"])) {
 
 if ($badge === null) {
     Embed::SetTitle("Osekai Badges");
-    Embed::SetDescription(trText("view (almost) all of osu!'s badges"));
+    Embed::SetDescription(trText("Check out every badge across the entirety of osu!, along with which players have them, and when they got them!"));
+
+    if (DiscordCard::Wanted()) {
+        $badges = Badges::GetAll()->content;
+        $players = [];
+        foreach ($badges as $row) {
+            foreach ($row["Users"] as $badgeUser) {
+                $players[$badgeUser["User_ID"]] = true;
+            }
+        }
+
+        $card = new DiscordCard("#b147eb");
+        $card->Header("Osekai Badges", "/badges", [], "", null, "", DiscordCard::Escape(Embed::$description));
+        $card->Gallery([["url" => "/img/home/apps/badges.png"]]);
+        $card->Small(implode(" · ", [
+            "**" . trText("{count, plural, one {# badge} other {# badges}}", ["count" => count($badges)]) . "**",
+            trText("{count, plural, one {# player} other {# players}}", ["count" => count($players)]),
+        ]));
+        $card->Line();
+
+        $links = [];
+        foreach (array_slice($badges, 0, 5) as $row) {
+            $links[] = [
+                "text" => $row["Description"] ?? $row["RealName"],
+                "url" => "/badges/" . rawurlencode($row["Name"]),
+                "after" => "(" . trText("{count, plural, one {# player} other {# players}}", ["count" => count($row["Users"])]) . ")",
+            ];
+        }
+        $card->LongText("### " . trText("Newest Badges"));
+        $card->LinkList($links);
+        $card->Line();
+
+        $links = [];
+        foreach (array_slice(Rankings::Top("badges"), 0, 5) as $row) {
+            $links[] = [
+                "text" => $row["Name"],
+                "url" => "/profiles/" . $row["ID"],
+                "after" => "(" . trText("{count, plural, one {# badge} other {# badges}}", ["count" => (int)$row["Count_Badges"]]) . ")",
+            ];
+        }
+        $card->Fold(trText("Most Badges"), "", function ($card) use ($links) {
+            $card->LinkList($links);
+        });
+
+        $card->Buttons([trText("Browse badges") => "/badges"]);
+        Embed::SetDiscordCard($card);
+    }
 } else {
     $userCount = count($badge["Users"]);
     $date = date("F j, Y", strtotime((string)$badge["First_Date_Awarded"]));
@@ -36,6 +84,31 @@ if ($badge === null) {
         trText("{count, plural, one {# player} other {# players}}: {users}", ["count" => $userCount, "users" => $previewStr])
     );
     Embed::SetBannerImage($badge["Image_URL"]);
+
+    if (DiscordCard::Wanted()) {
+        $url = "/badges/" . rawurlencode($badge["Name"]);
+
+        $card = new DiscordCard("#b147eb");
+        $card->Header($badge["Description"], $url);
+        $card->Gallery([["url" => "/embed/badges/" . rawurlencode($badge["Name"]) . ".png"]]);
+        $card->Small(implode(" · ", [
+            "**" . trText("{count, plural, one {# player} other {# players}}", ["count" => $userCount]) . "**",
+            trText("First awarded {date}", ["date" => DiscordCard::Date(strtotime($badge["First_Date_Awarded"] . " UTC"))]),
+        ]));
+        $card->Line();
+
+        $links = [];
+        foreach ($badge["Users"] as $badgeUser) {
+            if ($badgeUser["Username"] === null) continue;
+            $links[] = ["text" => $badgeUser["Username"], "url" => "/profiles/" . $badgeUser["User_ID"]];
+        }
+        $card->Fold(trText("Users"), $previewStr, function ($card) use ($links) {
+            $card->LinkList(array_slice($links, 0, 15));
+        });
+
+        $card->Buttons([trText("View badge") => $url]);
+        Embed::SetDiscordCard($card);
+    }
 }
 ?>
 <div class="badges__outer">

@@ -1,10 +1,16 @@
 <?php
 
+use App\Text;
+use Site\DataControllers\Comments;
 use Site\DataControllers\Medals;
+use Site\DataControllers\Medals\MedalBeatmaps;
 use Site\DataControllers\Users;
 use Tirian\Database\Connection;
+use Tirian\Frontend\DiscordCard;
 use Tirian\Frontend\Embed;
+use Tirian\Frontend\Markdown;
 use Tirian\Frontend\View;
+use Tirian\Internals\ServiceStatus;
 use Tirian\Permissions;
 use Tirian\Routing;
 
@@ -19,13 +25,176 @@ View::PageData("medals", $medals);
 View::PageData("mods", Connection::execSimpleSelect("SELECT * FROM Common_Mods"));
 
 Embed::SetTitle("Osekai INEX / Medals");
-Embed::SetDescription(trText("osu! medal solutions"));
+Embed::SetDescription(trText("Explore solutions, leave comments, and suggest beatmaps on every medal across osu!, all in one place!"));
+$current = null;
 foreach ($medals as $medal) {
     if ($name !== null && ($medal["Name"] == $name || (string)$medal["Medal_ID"] === $name)) {
         Embed::SetTitle("Osekai Medals / " . $medal["Name"]);
         Embed::SetDescription($medal["Description"]);
         Embed::SetImage("/assets/medals/web/" . $medal["Link"]);
+        $current = $medal;
     }
+}
+
+if ($current !== null && DiscordCard::Wanted()) {
+    $url = "/medals/" . rawurlencode($current["Name"]);
+
+    $text = DiscordCard::Escape($current["Description"]);
+    foreach (explode("\n", Text::Plain($current["Instructions"])) as $line) {
+        if ($line === "") continue;
+        $text .= "\n*" . DiscordCard::Escape($line) . "*";
+    }
+
+    $card = new DiscordCard("#eb47a9");
+    $card->Header(
+        $current["Name"],
+        $url,
+        [],
+        "",
+        "/embed/medals/" . $current["Medal_ID"] . ".png",
+        $current["Name"],
+        $text
+    );
+
+    $modes = ["osu" => "osu!", "taiko" => "osu!taiko", "fruits" => "osu!catch", "catch" => "osu!catch", "mania" => "osu!mania"];
+    $info = ["**" . DiscordCard::Escape($current["Grouping"]) . "**", $modes[$current["Gamemode"] ?? ""] ?? trText("Any gamemode")];
+    if ($current["Supports_Stable"] == 1 && $current["Supports_Lazer"] == 1) {
+        $info[] = "Stable & Lazer";
+    } elseif ($current["Supports_Stable"] == 1) {
+        $info[] = trText("Stable only");
+    } elseif ($current["Supports_Lazer"] == 1) {
+        $info[] = trText("Lazer only");
+    }
+    $card->Small(implode(" · ", $info));
+    $card->Line();
+
+    $card->Fold(trText("Solution"), "", function ($card) use ($current) {
+        $solution = Markdown::Parse($current["Solution_Translated"] ?? $current["Solution"], false);
+        foreach (Text::DiscordBlocks($solution) as $block) {
+            $card->LongText($block);
+        }
+        if ($current["Mods"] !== null) {
+            $card->LongText("### " . trText("Mods") . "\n`" . str_replace(",", "` `", $current["Mods"]) . "`");
+        }
+        if (preg_match('#<img[^>]+src="(https://[^"]+\.(?:gif|png|jpe?g|webp))"#i', $solution, $image)) {
+            $card->Gallery([["url" => html_entity_decode($image[1])]]);
+        }
+    });
+
+    $links = [];
+    foreach (MedalBeatmaps::GetFor($current["Medal_ID"])->content as $beatmap) {
+        if ($beatmap["Song_Title"] === null) continue;
+        $votes = "";
+        if ($beatmap["VoteCount"] > 0) {
+            $votes = "(+" . $beatmap["VoteCount"] . ")";
+        }
+        $links[] = [
+            "text" => $beatmap["Song_Title"] . " [" . $beatmap["Difficulty_Name"] . "]",
+            "url" => "https://osu.ppy.sh/b/" . $beatmap["Beatmap_ID"],
+            "after" => $votes,
+        ];
+    }
+    $card->Fold(trText("Beatmaps"), trText("{count, plural, one {# beatmap} other {# beatmaps}}", ["count" => count($links)]), function ($card) use ($links) {
+        $card->LinkList(array_slice($links, 0, 10));
+    });
+
+    $comments = Comments::ForCard($current["Medal_ID"], "Medals_Data");
+    $card->Fold(trText("Top Comments"), "", function ($card) use ($comments) {
+        foreach ($comments as $comment) {
+            $card->LongText($comment);
+        }
+    });
+
+    $heldBy = "";
+    if ($current["Frequency"] !== null) {
+        $heldBy = trText("Held by {percentage}% of users", ["percentage" => (string)round($current["Frequency"] * 100, 4)]);
+    }
+    $card->Fold(trText("Adoption"), $heldBy, function ($card) use ($current) {
+        $card->Text("### " . trText("{count, plural, one {# user} other {# users}}", ["count" => (int)$current["Count_Achieved_By"]]));
+        // a picture that doesn't load can break the whole embed
+        if (ServiceStatus::Get("Imagepier")["alive"] && count(Medals::Adoption($current["Medal_ID"])) > 1) {
+            $card->Gallery([["url" => "/medals/" . $current["Medal_ID"] . "/graph.png"]]);
+        }
+    });
+
+    $buttons = [trText("View medal") => $url];
+    if (preg_match('/^[\w-]{11}$/', $current["Video_URL"] ?? "")) {
+        $buttons[trText("Watch video")] = "https://www.youtube.com/watch?v=" . $current["Video_URL"];
+    }
+    $card->Buttons($buttons);
+
+    $dates = [];
+    if ($current["Date_Released"] !== null) {
+        // midnight would be the day before west of the uk
+        $released = strtotime(substr($current["Date_Released"], 0, 10) . " 12:00 UTC");
+        $dates[] = trText("Released {date}", ["date" => DiscordCard::Date($released)]);
+    }
+    if ($current["First_Achieved_Username"] !== null && $current["First_Achieved_Date"] !== null) {
+        $dates[] = trText("First achieved by {user} on {date}", [
+            "user" => DiscordCard::Link($current["First_Achieved_Username"], "/profiles/" . $current["First_Achieved_User_ID"]),
+            "date" => DiscordCard::Date(strtotime($current["First_Achieved_Date"] . " UTC")),
+        ]);
+    }
+    if (count($dates) > 0) {
+        $card->Small(implode(" · ", $dates));
+    }
+    Embed::SetDiscordCard($card);
+}
+
+if ($current === null && DiscordCard::Wanted()) {
+    $beatmapCount = Connection::execSimpleSelect("SELECT COUNT(*) AS Count FROM Medals_Beatmaps WHERE Deleted = 0")[0]["Count"];
+
+    $card = new DiscordCard("#eb47a9");
+    $card->Header("Osekai Medals", "/medals", [], "", null, "", DiscordCard::Escape(Embed::$description));
+    $card->Gallery([["url" => "/img/home/apps/medals.png"]]);
+    $card->Small(implode(" · ", [
+        "**" . trText("{count, plural, one {# medal} other {# medals}}", ["count" => count($medals)]) . "**",
+        trText("{count, plural, one {# beatmap} other {# beatmaps}}", ["count" => (int)$beatmapCount]),
+    ]));
+    $card->Line();
+
+    $popular = [];
+    foreach (Medals::Popular(30, 5) as $medal) {
+        $popular[] = ["text" => $medal["Name"], "url" => "/medals/" . $medal["Medal_ID"]];
+    }
+    if (count($popular) > 0) {
+        $card->LongText("### " . trText("Popular This Month"));
+        $card->LinkList($popular);
+        $card->Line();
+    }
+
+    $new = [];
+    foreach ($medals as $medal) {
+        if (strtotime((string)$medal["Date_Released"]) >= strtotime("-1 month")) {
+            $new[] = ["text" => $medal["Name"], "url" => "/medals/" . $medal["Medal_ID"]];
+        }
+    }
+    $card->Fold(trText("New Medals"), trText("{count, plural, one {# medal} other {# medals}}", ["count" => count($new)]), function ($card) use ($new) {
+        $card->LinkList(array_slice($new, 0, 10));
+    });
+
+    $discussed = [];
+    foreach (Medals::MostDiscussed(30, 5) as $medal) {
+        $discussed[] = ["text" => $medal["Name"], "url" => "/medals/" . $medal["Medal_ID"], "after" => "(" . trText("{count, plural, one {# comment} other {# comments}}", ["count" => (int)$medal["Count"]]) . ")"];
+    }
+    $card->Fold(trText("Most Discussed"), trText("This month"), function ($card) use ($discussed) {
+        $card->LinkList($discussed);
+    });
+
+    $rarest = $medals;
+    usort($rarest, function ($a, $b) {
+        return $a["Count_Achieved_By"] <=> $b["Count_Achieved_By"];
+    });
+    $links = [];
+    foreach (array_slice($rarest, 0, 5) as $medal) {
+        $links[] = ["text" => $medal["Name"], "url" => "/medals/" . $medal["Medal_ID"], "after" => "(" . round($medal["Frequency"] * 100, 4) . "%)"];
+    }
+    $card->Fold(trText("Rarest Medals"), "", function ($card) use ($links) {
+        $card->LinkList($links);
+    });
+
+    $card->Buttons([trText("Browse medals") => "/medals"]);
+    Embed::SetDiscordCard($card);
 }
 ?>
 <div class="medals__loader">

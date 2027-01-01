@@ -14,6 +14,7 @@ const MAX_PAGES = 4;
 const MAX_QUEUE = 50;
 
 var browserPromise = null;
+var stopping = false;
 var activePages = 0;
 var waiting = [];
 
@@ -36,12 +37,15 @@ function GetBrowser() {
             handleSIGHUP: false
         }).then(function (browser) {
             browser.on('disconnected', function () {
-                console.log("browser disconnected, will relaunch");
                 browserPromise = null;
+                if (stopping) return;
+                console.log("browser disconnected, relaunching");
+                GetBrowser();
             });
             return browser;
         });
-        promise.catch(function () {
+        promise.catch(function (error) {
+            console.log("browser didn't launch:", error.message);
             browserPromise = null;
         });
         browserPromise = promise;
@@ -72,14 +76,14 @@ function ReleaseSlot() {
     }
 }
 
-async function Screenshot(url) {
+async function Screenshot(url, scale = 1) {
     await AcquireSlot();
     var page = null;
     try {
         var browser = await GetBrowser();
         page = await browser.newPage();
 
-        await page.setViewport({width: 1280, height: 720});
+        await page.setViewport({width: 1280, height: 720, deviceScaleFactor: scale});
         await page.goto(url, { waitUntil: 'load', timeout: 10000 });
         await page.evaluateHandle('document.fonts.ready');
         await new Promise(r => setTimeout(r, 1000)); // let it actually paint
@@ -92,7 +96,7 @@ async function Screenshot(url) {
             };
         });
 
-        await page.setViewport({width: size.width, height: size.height});
+        await page.setViewport({width: size.width, height: size.height, deviceScaleFactor: scale});
 
         const screenshot = await page.screenshot({ type: 'png', omitBackground: true });
 
@@ -177,6 +181,12 @@ async function Invalidate(data) {
     await cache.delete("banner:0:" + userid);
 }
 
+// cached in site/Routes/Views/Medals/{medal}/Graph[.]png.php
+async function MedalGraph(data) {
+    var screenshot = await Screenshot(BASE_URL + "/medals/" + data.ID + "/graph", 2);
+    return Buffer.from(screenshot).toString("base64");
+}
+
 
 export default class Imagepier extends Service {
     server = null;
@@ -185,7 +195,10 @@ export default class Imagepier extends Service {
         BASE_URL = this.config.URL;
         console.log("rendering banners from", BASE_URL);
 
+        GetBrowser();
+
         Messages.On("invalidate", Invalidate);
+        Messages.On("medal/graph", MedalGraph);
 
         this.server = app.listen(PORT, '127.0.0.1', () => {
             console.log(`Screenshot server running at http://127.0.0.1:${PORT}`);
@@ -193,6 +206,7 @@ export default class Imagepier extends Service {
     }
 
     async Stop() {
+        stopping = true;
         if (this.server !== null) {
             this.server.close();
         }
